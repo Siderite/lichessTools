@@ -3,6 +3,7 @@ History of features added to LiChess Tools in time (reversed order)
 28 Nov
 
 - LT ChatGPT help
+- reply to team updates
 
 25 Nov
 

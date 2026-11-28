@@ -9,7 +9,7 @@ All four manifests ship the same script set. `manifest.json`, `manifest.json.chr
 | Content-script block | `run_at` | `world` | contents |
 |---|---|---|---|
 | 1 | `document_start` | `MAIN` | 27 files, in this order: `cash.min.js`, `cash.extra.js`, `lichessTools.js`, `lichessTools-location.js`, `lichessTools-translator.js`, `lichessTools-network.js`, `lichessTools-storage.js`, `lichessTools-comm.js`, `lichessTools-cache.js`, `lichessTools-api.js`, `lichessTools-toolBase.js`, `lichessTools-indexedDbStorage.js`, `lichessTools-apiSemaphore.js`, `lichessTools-maxSizedMap.js`, then the 13 `lichessTools-chessMetrics-*.js` files in dependency order: `Material`, `Scoring`, `MoveGen`, `FenDistance`, `PawnStructure`, `ChessMetrics`, `EuweKramer`, `BrilliantMoveAnalyzer`, `ChessKmapsEvaluator`, `ChessActivityEvaluator`, `CoordinationCalculator`, `ChessPositionValuator`, `PositionDifficultyEvaluator` |
-| 2 | `document_start` | `MAIN` | `dragDropTouch.js`, `zip.js`, `URLpolyfill.js`, then the whole `tools/` script set, ending with `lichessTools-init.js` (176 js entries in the block) |
+| 2 | `document_start` | `MAIN` | `dragDropTouch.js`, `zip.js`, `URLpolyfill.js`, then the whole `tools/` script set, ending with `lichessTools-init.js` (182 js entries in the block) |
 | 3 | `document_end` | `MAIN` | `lichessTools-start.js` |
 | 4 | `document_start` | *no `world` key → isolated world* | `lichessTools-comm-proxy.js` |
 
@@ -21,7 +21,7 @@ Outside the content scripts:
 Order matters because each file only appends itself to one global namespace as it executes:
 - `lichessTools-toolBase.js:121` and `lichessTools.js:2028` assign `window.LiChessTools = LiChessTools`.
 - `lichessTools-toolBase.js:116` seeds `LiChessTools.Tools = { ToolBase, PageToolBase }`; each `tools/*/tool.js` adds its class to that object.
-- `lichessTools-init.js:1` builds the singleton: `window.lichessTools = new LiChessTools(window, cash)` (`cash` is the global exported by `cash.min.js`), then issues 171 `loadTool(...)` calls (169 active; `InterceptTimeouts` and `FixChessvision` are commented out), and finishes with `lichessTools.init()`.
+- `lichessTools-init.js:1` builds the singleton: `window.lichessTools = new LiChessTools(window, cash)` (`cash` is the global exported by `cash.min.js`), then issues 177 `loadTool(...)` calls (175 active; `InterceptTimeouts` and `FixChessvision` are commented out), and finishes with `lichessTools.init()`.
 - `lichessTools-start.js` runs at `document_end`: it waits until `window.site?.info` exists (polling every 100 ms) and then calls `lichessTools.start(window.site)` after a further 100 ms delay.
 - Infrastructure tools still load first inside `init.js` (`PageInitData`, `EmitCeval`, `EmitRedraw`, `InterceptEventHandlers`, `FixAbortController`, ...), then feature tools, then command tools, and `Preferences`, `KeyShortcuts` / `KeyboardHelp` last.
 
@@ -226,7 +226,7 @@ pinned by `test/brilliancyInterestingShapes.check.js`.
 
 ## Entry points, polyfills and vendored files
 
-- `lichessTools-init.js` — instantiates the singleton (`new LiChessTools(window, cash)`), then `loadTool()` 171 times (169 active, `InterceptTimeouts` and `FixChessvision` commented out), then `lichessTools.init()`. The order is the dependency order: emitters and fixes first (`PageInitData`, `Crowdin`, `FontIcons`, `EmitCeval`, `EmitRedraw`, `EmitContentLoaded`, `SoundOptions`, `MuteOwnMoves`, `AddNotifications`, `Dialog`, `DailyQuote`, `Feedback`, `EmitEsmLoaded`, `InterceptEventHandlers`, `FixAbortController`, `FixSnabdom`, `FixChessgroundResize`, `FixWakeLock`, `EmitChapterChange`, `EmitCommentChange`, `EmitPuzzleChange`, ...), library tools (`ChessOps`, `D3`, `NoUiSlider`, `Stockfish`), then feature tools, then command tools, finally `Preferences`, `KeyShortcuts`, `KeyboardHelp`.
+- `lichessTools-init.js` — instantiates the singleton (`new LiChessTools(window, cash)`), then `loadTool()` 177 times (175 active, `InterceptTimeouts` and `FixChessvision` commented out), then `lichessTools.init()`. The order is the dependency order: emitters and fixes first (`PageInitData`, `Crowdin`, `FontIcons`, `EmitCeval`, `EmitRedraw`, `EmitContentLoaded`, `SoundOptions`, `MuteOwnMoves`, `AddNotifications`, `Dialog`, `DailyQuote`, `Feedback`, `EmitEsmLoaded`, `InterceptEventHandlers`, `FixAbortController`, `FixSnabdom`, `FixChessgroundResize`, `FixWakeLock`, `EmitChapterChange`, `EmitCommentChange`, `EmitPuzzleChange`, ...), library tools (`ChessOps`, `D3`, `NoUiSlider`, `Stockfish`), then feature tools, then command tools, finally `Preferences`, `KeyShortcuts`, `KeyboardHelp`.
 - `lichessTools-start.js` — `document_end` entry: polls until `window.site?.info` exists, then `lichessTools.start(window.site)` 100 ms later. This is where tools get the Lichess page objects.
 - `dragDropTouch.js` — exposes `LiChessTools.enableMobileDragAndDrop`, a wrapper around Microsoft's DragDropTouch singleton (`_ISPRESSHOLDMODE = false`, `_PRESSHOLDAWAIT = 400`, `_PRESSHOLDMARGIN = 25`, `_PRESSHOLDTHRESHOLD = 0`, `_CTXMENU = 900`). Only caller: `tools/resizeExplorer`.
 - `zip.js` — `LiChessTools.zip(text)` / `LiChessTools.unzip(text)`; an LZ-string-style codec (Pieroxy, WTFPL) used by `Storage` for values above the zip threshold, marked by the `LTPK` prefix.

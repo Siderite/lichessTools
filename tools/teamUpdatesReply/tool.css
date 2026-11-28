@@ -1,0 +1,20 @@
+body.lichessTools a.lichessTools-replyToUpdate {
+  position: absolute;
+  bottom: 1em;
+  left:  2em;
+  font-size: .9em;
+  display: flex;
+  align-items: center;
+}
+
+body.lichessTools a.lichessTools-replyToUpdate::before {
+  margin-right: .4em;
+}
+
+body.lichessTools .team-update__convo__update:has(a.lichessTools-replyToUpdate) {
+  position: relative;
+}
+
+body.lichessTools .team-update__convo__update:has(a.lichessTools-replyToUpdate) .team-update__convo__update__body {
+  padding-bottom: 2em;
+}

@@ -137,6 +137,13 @@ counts first then drops that class 500 ms later when a pill is due - the window 
 tools whose own `start` runs after this one hand in their trophies before the row shows the pill's
 number - or straight away when the row keeps Lichess's render.
 
+## Team Updates Reply
+
+`teamUpdatesReply` - every team update block, the latest one on a team page and each entry
+of the team updates page, gets a "Reply" link under its body. The link goes to the inbox chat
+page of the member that wrote the update, which is where a reply to a team announcement
+actually belongs; your own updates get no link, as your inbox chat answers nothing.
+
 ## Global Switch
 
 `enableLichessTools` preference — Global enable/disable of the entire extension. Can also disable for "today" with auto-re-enable tomorrow.
