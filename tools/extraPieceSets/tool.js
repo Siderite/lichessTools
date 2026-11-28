@@ -219,7 +219,7 @@
       moreButton
         .off('click',this.addPieces)
         .on('click',this.addPieces);
-      const isCollapsed = moreButton.text() != '-';
+      const isCollapsed = moreButton.text() == lt.translator.noarg('showMore');
       let searchContainer = list.parent().find('div.lichessTools-extraPieceSets')
       if (isCollapsed) {
         list.find('button.lichessTools-extraPieceSets').remove();
@@ -281,6 +281,7 @@
       const currentSetName = lt.storage.get('extraPieceSets-set');
       const categories = Object.keys(this.options);
       let index=0;
+      const pieces = ['rook','knight','bishop','queen','king','pawn'];
       for (const category of categories) {
         if (category == 'lichess') continue; // don't duplicate lichess pieces
         if (!this.options[category]) {
@@ -293,7 +294,6 @@
           if (list
                 .find('button.lichessTools-extraPieceSets')
                 .filter((i,e)=>$(e).attr('data-setName')==pieceSet.name).length) continue;
-          const url = this.getUrl(pieceSet,'knight','white');
           const title = category + ' ' + pieceSet.name.replace('_'+category,'');
           template.clone()
             .attr('title',trans.pluralSame('pieceSetTitle',title))
@@ -305,7 +305,11 @@
             .on('click',()=>this.setPieceSet(pieceSet.name))
             .appendTo(list)
             .find('piece')
-            .css('background-image','url('+url+')');
+            .each((i,e)=>{
+              const piece = pieces[i];
+              const url = this.getUrl(pieceSet,piece,'white');
+              $(e).css('background-image','url('+url+')');
+            });
         }
         index++;
       }
