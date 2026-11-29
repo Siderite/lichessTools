@@ -112,6 +112,7 @@
             ? engine.assets.root + '/' + engine.assets.js
             : 'npm/lila-stockfish-web/' + engineRoot;
           this.lt.global.console.debug('SF', 'loading engine ' + engineId + (engine ? ' (' + engine.name + ')' : '') + ' from ' + assetUrl);
+          this.engine = engine;
           const url = this.origin + '/assets/' + assetUrl;
           this.lt.global.exports = this.lt.global.exports || {};
           this._module = await import(url);
@@ -159,8 +160,8 @@
           }
           if (this._initialThreads) this.setOption('Threads', this._initialThreads);
           if (this._initialHash) this.setOption('Hash', this._initialHash);
+          this.lt.global.console.debug('SF', 'Engine loaded');
         }
-        this.lt.global.console.debug('SF', 'Engine loaded');
         return this;
       } catch (e) {
         this.lt.announce(this.lt.translator.noarg('couldNotLoadStockfish'));
