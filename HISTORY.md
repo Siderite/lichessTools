@@ -1,5 +1,9 @@
 History of features added to LiChess Tools in time (reversed order)
 
+29 Nov
+
+- xpgn command in PGN Editor
+
 28 Nov
 
 - LT ChatGPT help

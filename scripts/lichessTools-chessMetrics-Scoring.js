@@ -34,6 +34,33 @@
     static tapered(mg, eg, phase) {
       return mg + (eg - mg) * phase;
     }
+    // One mate constant for the whole repo. Two conversions live here because two scales
+    // are in use: ours folds a mate distance at 100 cp per move (what
+    // ChessMetrics.getCentipawnOnlyValue has always emitted), while the XPGN emitter
+    // keeps the UCI move distance against the same 10000, which is what python-chess
+    // Mate(n).score(mate_score=10000) returns. Pick one at the call site, never both.
+    static MATE_CP = 10000;
+    static mateCp(mateMoves) {
+      const n = Math.abs(+mateMoves || 0);
+      const sign = +mateMoves < 0 ? -1 : 1;
+      return sign * (Scoring.MATE_CP - 100 * n);
+    }
+    static xpgnMateCp(mateMoves) {
+      const n = Math.abs(+mateMoves || 0);
+      const sign = +mateMoves < 0 ? -1 : 1;
+      return sign * (Scoring.MATE_CP - n);
+    }
+    // XPGN's continuous regret dial: a win-percent drop turned into 0..1 activity,
+    // about 10 win points saturates. Zero regret is exactly zero activity.
+    static regretActivity(winPctRegret) {
+      if (!winPctRegret) return 0;
+      return 1 - Math.exp(-Math.max(0, +winPctRegret) / 10);
+    }
+    // The saturating magnitude of a centipawn gap (eval-vs-material discrepancy), used
+    // for colouring and hotspot scaling where a raw centipawn number does not compare.
+    static normalizedGap(cp) {
+      return 1 - Math.exp(-Math.abs(cp || 0) / 400);
+    }
   }
 
   LiChessTools.Scoring = Scoring;

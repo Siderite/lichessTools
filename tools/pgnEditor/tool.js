@@ -90,7 +90,13 @@
         'evaluateNeedsAnalysis': 'Evaluate can only be used on the analysis or study pages - Lichess limitation',
         'selectGamesSyntaxText': 'Usage: select <start> [count]',
         'downloadedText': 'Downloaded',
-        'multipleVariantsMessage': 'Multiple variants detected! Proceed at your own risk'
+        'multipleVariantsMessage': 'Multiple variants detected! Proceed at your own risk',
+        'commandPrompt': '"extractFen", "splitForStudy", "select" <start> [count], "xpgn" [maxplies N]',
+        'xpgnGames': 'Writing XPGN for %s PGNs',
+        'xpgnGames:one': 'Writing XPGN for one PGN',
+        'xpgnPly': 'XPGN ply %1',
+        'xpgnEmpty': 'No PGN to convert',
+        'xpgnGameFailed': 'Skipped game %1: %2'
       },
       'ro-RO': {
         'options.analysis': 'Analiz\u0103',
@@ -167,7 +173,13 @@
         'evaluateNeedsAnalysis': 'Evaluarea poate fi folosit\u0103 doar pe paginile de analiz\u0103 sau studiu - limitare Lichess',
         'selectGamesSyntaxText': 'Utilizare: select <start> [num\u0103r]',
         'downloadedText': 'Desc\u0103rcat',
-        'multipleVariantsMessage': 'Au fost detectate variante multiple! Continu\u0103 pe risc propriu'
+        'multipleVariantsMessage': 'Au fost detectate variante multiple! Continu\u0103 pe risc propriu',
+        'commandPrompt': '"extractFen", "splitForStudy", "select" <start> [count], "xpgn" [maxplies N]',
+        'xpgnGames': 'Scriu XPGN pentru %s PGNuri',
+        'xpgnGames:one': 'Scriu XPGN for un PGN',
+        'xpgnPly': 'XPGN ply %1',
+        'xpgnEmpty': 'Nici un PGN de convertit',
+        'xpgnGameFailed': 'Am s\u0103rit jocul %1: %2'
       }
     }
 
@@ -1259,6 +1271,222 @@ https://www.chessable.com/course/${courseId}/ } *`)
       if (/\bselect\b/i.test(text)) {
         await this.selectGames(textarea,text);
       }
+      if (/\bxpgn\b/i.test(text)) {
+        await this.exportXpgn(textarea,text);
+      }
+    };
+
+    // The XPGN v2 payload of the games in the textarea, written to a .json download that
+    // the xpgn_generator reader takes as-is. The record shape lives in
+    // LiChessTools.XpgnTranslator; what lives here is the walk and the engine calls, which
+    // follow their analyzer: a deep search, a shallow search, and a restricted search only
+    // when the two disagree. Their emitter walks one mainline, so variations are not carried
+    // - run splitForStudy first if the game has any.
+    exportXpgn = async (textarea, text) => {
+      const lt = this.lichessTools;
+      const trans = lt.translator;
+      const X = LiChessTools.XpgnTranslator;
+      const sf = lt.stockfish;
+      const maxPliesMatch = /maxplies\s*=?\s*(\d+)/i.exec(text);
+      const maxPlies = maxPliesMatch ? +maxPliesMatch[1] : null;
+      const pgnText = textarea.val();
+      const { parsePgn } = (await lt.chessops()).pgn;
+      const games = pgnText?.length ? parsePgn(pgnText) : [];
+      if (!games.length) {
+        this.announce(trans.noarg('xpgnEmpty'));
+        return;
+      }
+      this.writeNote(trans.pluralSame('xpgnGames', games.length));
+      await lt.timeout(0);
+      const outGames = [];
+      let gameIndex = 0;
+      for (const game of games) {
+        gameIndex++;
+        if (this._cancelRequested) {
+          this.writeNote(trans.noarg('operationCancelled'));
+          return;
+        }
+        try {
+          const outGame = await this.xpgnGame(game, sf, maxPlies,
+            trans.pluralSame('xpgnGames', games.length));
+          if (!outGame) return;
+          outGames.push(outGame);
+        } catch (ex) {
+          if (ex.ply !== undefined) {
+            this.announce(trans.noarg('xpgnGameFailed')
+              .replace(/%1/g, gameIndex)
+              .replace(/%2/g, (ex.san || '?') + ' ply ' + ex.ply));
+            continue;
+          }
+          throw ex;
+        }
+      }
+      if (!outGames.length) return;
+      const engineName = sf.engine?.name || 'Stockfish';
+      const collection = X.collection('pgnEditor', outGames, engineName);
+      lt.download(X.serialize(collection),
+        'pgnEditor_' + lt.toTimeString(new Date()) + '.xpgn.json', 'application/json');
+      this.announce(trans.noarg('downloadedText'));
+    };
+
+    // The engine facts of one position: their deep search, their shallow search, and their
+    // restricted search only when the shallow best disagrees with the deep one. Ours reports
+    // from the side to move, so scoreOf puts it in their point of view and their mate scale.
+    xpgnEngine = async (sf, fen, whiteToMove) => {
+      const X = LiChessTools.XpgnTranslator;
+      const deep = (await sf.evaluate(fen, { pv: 1, depth: X.DEPTH }))?.[0];
+      if (!deep) return null;
+      const shallow = (await sf.evaluate(fen, { pv: 1, depth: X.SHALLOW_DEPTH }))?.[0];
+      const deepScore = X.scoreOf(deep, whiteToMove);
+      if (!deepScore) return null;
+      const best = X.firstUci(deep);
+      const shallowBest = X.firstUci(shallow);
+      let shallowRegretCp = 0;
+      if (best && shallowBest && best != shallowBest) {
+        const restricted = (await sf.evaluate(fen, {
+          pv: 1, depth: X.DEPTH, moves: [shallowBest],
+        }))?.[0];
+        const deepStm = X.stmCp(deep);
+        const restrictedStm = X.stmCp(restricted);
+        if (restrictedStm !== null && deepStm !== null) {
+          shallowRegretCp = Math.max(0, deepStm - restrictedStm);
+        }
+      }
+      const shallowScore = X.scoreOf(shallow, whiteToMove);
+      return {
+        cp: deepScore.cp,
+        mate: deepScore.mate,
+        best: best,
+        bestSan: this.xpgnSan(fen, best),
+        shallowCp: shallowScore?.cp,
+        shallowBest: shallowBest,
+        shallowBestSan: shallowBest ? this.xpgnSan(fen, shallowBest) : null,
+        shallowRegretCp: shallowRegretCp,
+        stmCp: X.stmCp(deep),
+      };
+    };
+
+    // SAN of a UCI move inside a position, in the notation their record carries.
+    xpgnSan = (fen, uci) => {
+      const co = LiChessTools.chessopsModule;
+      if (!co || !fen || !uci) return null;
+      try {
+        const pos = co.Chess.fromSetup(co.fen.parseFen(fen).unwrap()).unwrap();
+        return co.san.makeSan(pos, co.parseUci(uci));
+      } catch (err) {
+        return null;
+      }
+    };
+
+    // One game as their envelope: the headers carried across, then the plies, where plies[0]
+    // is the start position and plies[i] the position after the i-th half-move. A position
+    // whose engine call answers nothing stops the game, which is what their emitter reports
+    // as a failed game rather than a ply of nulls.
+    xpgnGame = async (game, sf, maxPlies, noteText) => {
+      const lt = this.lichessTools;
+      const trans = lt.translator;
+      const co = await lt.chessops();
+      const { startingPosition } = co.pgn;
+      const { makeFen } = co.fen;
+      const { parseSan, makeSanAndPlay } = co.san;
+      const X = LiChessTools.XpgnTranslator;
+      let pos;
+      try {
+        pos = startingPosition(game.headers).unwrap();
+      } catch (err) {
+        err.san = 'Starting position';
+        err.ply = 0;
+        throw err;
+      }
+      let fen = makeFen(pos.toSetup());
+      let facts = X.gameFacts(fen);
+      if (!facts) return null;
+      const plies = [];
+      const startEngine = facts.gameOver
+        ? X.terminalScore(facts.whiteToMove, facts.checkmate)
+        : await this.xpgnEngine(sf, fen, facts.whiteToMove);
+      if (!startEngine) {
+        const err = Error('No engine answer for the start position');
+        err.san = null;
+        err.ply = 0;
+        throw err;
+      }
+      plies.push(X.ply(fen, startEngine, null));
+      // The regret of a move is measured against the parent's best line, both in the mover's
+      // point of view, so the parent's side-to-move score is carried along the walk.
+      let stmOfParent = startEngine?.stmCp;
+      let node = game.moves;
+      let ply = 0;
+      let lastNote = Date.now();
+      while (node?.children?.length) {
+        if (maxPlies !== null && plies.length - 1 >= maxPlies) break;
+        if (this._cancelRequested) {
+          this.writeNote(trans.noarg('operationCancelled'));
+          return null;
+        }
+        const child = node.children[0];
+        const san = child.data?.san;
+        const moverWhite = pos.turn === 'white';
+        const move = san ? parseSan(pos, san) : null;
+        if (!move) {
+          const err = Error('Cannot replay ' + (san || '?') + ' at ply ' + (ply + 1));
+          err.san = san;
+          err.ply = ply + 1;
+          throw err;
+        }
+        const playedUci = X.uciOf(move);
+        const previous = plies[plies.length - 1];
+        // Their played_move_cp reuses the parent search when the mover played the engine's
+        // own choice, and only then does a restricted search of the move played.
+        let playedCp = null;
+        if (previous.best && previous.best == playedUci && previous.cp !== null
+          && previous.cp !== undefined) {
+          playedCp = previous.cp * (moverWhite ? 1 : -1);
+        } else {
+          const restricted = (await sf.evaluate(fen, {
+            pv: 1, depth: X.DEPTH, moves: [playedUci],
+          }))?.[0];
+          playedCp = X.stmCp(restricted);
+        }
+        const winPctLoss = X.winPctLoss(stmOfParent, playedCp);
+        const nextPos = pos.clone();
+        makeSanAndPlay(nextPos, move);
+        pos = nextPos;
+        ply++;
+        fen = makeFen(pos.toSetup());
+        facts = X.gameFacts(fen);
+        if (!facts) return null;
+        const childEngine = facts.gameOver
+          ? X.terminalScore(facts.whiteToMove, facts.checkmate)
+          : await this.xpgnEngine(sf, fen, facts.whiteToMove);
+        if (!childEngine) {
+          const err = Error('No engine answer at ply ' + ply);
+          err.san = san;
+          err.ply = ply;
+          throw err;
+        }
+        plies.push(X.ply(fen, childEngine, {
+          san: san,
+          uci: playedUci,
+          side: moverWhite ? 'w' : 'b',
+          playedCp: playedCp,
+          winPctLoss: winPctLoss,
+        }));
+        stmOfParent = childEngine?.stmCp;
+        node = child;
+        if (Date.now() - lastNote > 1000) {
+          lastNote = Date.now();
+          this.writeNote(trans.noarg('xpgnPly').replace(/%1/g, ply) + (noteText ? ' - ' + noteText : ''));
+          await lt.timeout(0);
+        }
+      }
+      const headers = {};
+      try {
+        for (const pair of game.headers) headers[pair[0]] = pair[1];
+      } catch (err) {
+        for (const key in game.headers) headers[key] = game.headers[key];
+      }
+      return X.game(headers, plies);
     };
 
     extractFen = async (textarea) => {

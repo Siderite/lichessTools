@@ -345,6 +345,77 @@
       return false;
     }
 
+    // The king's 5x5 neighbourhood counted per enemy piece type, in the XPGN array order
+    // [queen,rook,bishop,knight,pawn]. Kings are skipped on both sides of the rule: a king
+    // meeting the other king in an endgame is not an attack.
+    static getNearPieces(board, kingIdx, isWhite) {
+      const file = kingIdx & 7;
+      const rank = kingIdx >> 3;
+      const near = [0, 0, 0, 0, 0];
+      for (let r = Math.max(0, rank - 2); r <= Math.min(7, rank + 2); r++) {
+        for (let f = Math.max(0, file - 2); f <= Math.min(7, file + 2); f++) {
+          const piece = board.get(r * 8 + f);
+          if (!piece || piece.role === 'king') continue;
+          if (piece.color === (isWhite ? 'white' : 'black')) continue;
+          if (piece.role === 'queen') near[0]++;
+          else if (piece.role === 'rook') near[1]++;
+          else if (piece.role === 'bishop') near[2]++;
+          else if (piece.role === 'knight') near[3]++;
+          else if (piece.role === 'pawn') near[4]++;
+        }
+      }
+      return near;
+    }
+
+    // King safety as one per-side object rather than a single signed letter, so the parts
+    // can be weighed by whoever reads it. rank counts from the king's own edge, shield and
+    // open are XPGN's windows, holes and threats are ours (XPGN has no notion of a hole),
+    // dangerXpgn is their phase-damped score on their attacker weights (Q4 R3 B2 N2 P1,
+    // about 10 weight units saturates), and danger is our composite: an attack term and an
+    // exposure term (holes the friendly pawns no longer cover, files with no pawn at all,
+    // and how far the king has marched past its fourth rank while its shield is gone), both
+    // damped by the same phase factor, so a king marooned in the middle of a queen ending
+    // reads as dangerous even with no piece within two squares. phase is Material.phaseRemaining
+    // (0..1); a missing king returns null, which is what lets this stand in for
+    // ChessKmapsEvaluator.evaluateKingSafety's silent zero.
+    static kingSafety(board, color, phase = null) {
+      const co = PawnStructure.co;
+      if (!board || !co) return null;
+      const isWhite = color === 'white' || color === 'w';
+      const kingIdx = board.king.intersect(isWhite ? board.white : board.black).first();
+      if (kingIdx === null || kingIdx === undefined) return null;
+      const rankIdx = kingIdx >> 3;
+      const near = PawnStructure.getNearPieces(board, kingIdx, isWhite);
+      const attackWeight = 4 * near[0] + 3 * near[1] + 2 * near[2] + 2 * near[3] + near[4];
+      const phase01 = phase === null || phase === undefined
+        ? 1
+        : Math.min(1, Math.max(0, +phase));
+      const rank = isWhite ? rankIdx + 1 : 8 - rankIdx;
+      const shield = PawnStructure.getPawnShield(board, kingIdx, isWhite);
+      const open = PawnStructure.getOpenFilesNearKing(board, kingIdx, isWhite);
+      const holes = PawnStructure.getKingHoles(board, kingIdx, isWhite);
+      const attack01 = Math.min(1, attackWeight / 10);
+      const march01 = Math.min(1, Math.max(0, (rank - 4) / 4));
+      const exposure01 = Math.min(1,
+        (holes / 8) * 0.5 + (open / 3) * 0.25 + march01 * 0.25 * (1 - Math.min(1, shield / 3)));
+      const dampAttack = 0.3 + 0.7 * phase01;
+      const dampExposure = 0.7 + 0.3 * phase01;
+      return {
+        rank: rank,
+        shield: shield,
+        open: open,
+        near: near,
+        holes: holes,
+        threats: PawnStructure.getEnemyThreats(board, kingIdx, isWhite),
+        attackWeight: attackWeight,
+        enemyPiecesNear: near[0] + near[1] + near[2] + near[3] + near[4],
+        march: march01,
+        exposure: exposure01,
+        dangerXpgn: attack01 * dampAttack,
+        danger: Math.min(1, attack01 * 0.5 * dampAttack + exposure01 * 0.8 * dampExposure),
+      };
+    }
+
     static isOpenFile(board, file) {
       return PawnStructure.co.SquareSet.fromFile(file).intersect(board.pawn).isEmpty();
     }

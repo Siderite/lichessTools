@@ -95,7 +95,64 @@
     }
 
     static isSanCheck(node) {
-      return node.san?.includes('+');
+      const san = node?.san;
+      if (!san) return null;
+      return san.includes('+') || san.endsWith('#');
+    }
+
+    // The check and mate answers taken from the position rather than from the move text:
+    // variant SANs carry their own decorations, and a mate SAN ends with '#' where the old
+    // sniff looked for '+', so text alone misses a mating check. node.fen is what the
+    // analysis tree and pgnEditor.enhanceGameWithFens both write, so the FEN path is the
+    // one that holds, and the SAN path is only the fallback for text-only callers.
+    static isCheck(node) {
+      const co = ChessMetrics.chessops;
+      const fen = node?.fen || node?.data?.fen;
+      if (co && fen) {
+        const pos = LiChessTools.MoveGen.positionFromFen(fen, co);
+        if (pos) return pos.isCheck();
+      }
+      return ChessMetrics.isSanCheck(node);
+    }
+
+    static isMate(node) {
+      const co = ChessMetrics.chessops;
+      const fen = node?.fen || node?.data?.fen;
+      if (co && fen) {
+        const pos = LiChessTools.MoveGen.positionFromFen(fen, co);
+        if (pos) return pos.isCheckmate();
+      }
+      return ChessMetrics.isSanMate(node);
+    }
+
+    // The win-point loss of the move into a node, from the mover's point of view and floored
+    // at zero: XPGN's per-move regret axis, and the same number tools/additionalGlyphs marks
+    // a miss on (a mover whose win% drops 20 or more) and tools/extraChart classifies blunders,
+    // mistakes and inaccuracies on (20/10/5 win points of the negation of this). Eval is read as
+    // White's point of view, the way those two tools read node.ceval / node.eval; the mover is
+    // the side to move in the position before the move, taken from that FEN and elsewise from
+    // ply parity. Feeds BlunderActivity.classify and the winPctLoss field of the XPGN record.
+    static moverSign(prevNode) {
+      const fen = prevNode?.fen || prevNode?.data?.fen;
+      if (fen) {
+        const turn = String(fen).split(' ')[1];
+        if (turn === 'w') return 1;
+        if (turn === 'b') return -1;
+      }
+      const ply = prevNode?.ply;
+      if (ply === undefined || ply === null) return null;
+      return +ply % 2 == 0 ? 1 : -1;
+    }
+
+    static getNodeWinPctLoss(node, prevNode) {
+      const after = ChessMetrics.getCentipawnOnlyValue(node?.ceval || node?.eval);
+      const before = ChessMetrics.getCentipawnOnlyValue(prevNode?.ceval || prevNode?.eval);
+      if (after === undefined || before === undefined) return null;
+      const sign = ChessMetrics.moverSign(prevNode);
+      if (!sign) return null;
+      const wAfter = ChessMetrics.centipawnsToWinPercentage(after);
+      const wBefore = ChessMetrics.centipawnsToWinPercentage(before);
+      return Math.max(0, (wBefore - wAfter) * sign);
     }
 
     static isStartFen(fen) {

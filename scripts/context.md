@@ -8,7 +8,7 @@ All four manifests ship the same script set. `manifest.json`, `manifest.json.chr
 
 | Content-script block | `run_at` | `world` | contents |
 |---|---|---|---|
-| 1 | `document_start` | `MAIN` | 27 files, in this order: `cash.min.js`, `cash.extra.js`, `lichessTools.js`, `lichessTools-location.js`, `lichessTools-translator.js`, `lichessTools-network.js`, `lichessTools-storage.js`, `lichessTools-comm.js`, `lichessTools-cache.js`, `lichessTools-api.js`, `lichessTools-toolBase.js`, `lichessTools-indexedDbStorage.js`, `lichessTools-apiSemaphore.js`, `lichessTools-maxSizedMap.js`, then the 13 `lichessTools-chessMetrics-*.js` files in dependency order: `Material`, `Scoring`, `MoveGen`, `FenDistance`, `PawnStructure`, `ChessMetrics`, `EuweKramer`, `BrilliantMoveAnalyzer`, `ChessKmapsEvaluator`, `ChessActivityEvaluator`, `CoordinationCalculator`, `ChessPositionValuator`, `PositionDifficultyEvaluator` |
+| 1 | `document_start` | `MAIN` | 29 files, in this order: `cash.min.js`, `cash.extra.js`, `lichessTools.js`, `lichessTools-location.js`, `lichessTools-translator.js`, `lichessTools-network.js`, `lichessTools-storage.js`, `lichessTools-comm.js`, `lichessTools-cache.js`, `lichessTools-api.js`, `lichessTools-toolBase.js`, `lichessTools-indexedDbStorage.js`, `lichessTools-apiSemaphore.js`, `lichessTools-maxSizedMap.js`, then the 15 `lichessTools-chessMetrics-*.js` files in dependency order: `Material`, `Scoring`, `MoveGen`, `FenDistance`, `PawnStructure`, `ChessMetrics`, `EuweKramer`, `BrilliantMoveAnalyzer`, `ChessKmapsEvaluator`, `ChessActivityEvaluator`, `CoordinationCalculator`, `ChessPositionValuator`, `PositionDifficultyEvaluator`, `BlunderActivity`, `XpgnTranslator` |
 | 2 | `document_start` | `MAIN` | `dragDropTouch.js`, `zip.js`, `URLpolyfill.js`, then the whole `tools/` script set, ending with `lichessTools-init.js` (182 js entries in the block) |
 | 3 | `document_end` | `MAIN` | `lichessTools-start.js` |
 | 4 | `document_start` | *no `world` key → isolated world* | `lichessTools-comm-proxy.js` |
@@ -74,7 +74,7 @@ Each file is an IIFE that ends by hanging its class off the shared namespace (e.
 | **Location** | `lichessTools-location.js` | `LiChessTools.Location` | Wraps `lt.global.location`: getters `href`/`origin`/`hash`/`hostname`/`pathname`, ~34 page detectors (`isDevPage`, `isTvPage(strict)`, `isFriendsPage` vs `isFollowersPage` on `#followers`, `isFavoriteOpponentsPage`, `isBlockedPlayersPage`, `isForumListPage`, `isTeamPageOf`/`isTeamForumPageOf`/`isTeamPageFormOf`/`isAllTeamsListPage`, `isInboxPage`, `isProfileEdit`, `isProfilePageOf`, `isBlogViewPage`, `isBlogEdit`, `isBotsPage`, `isPuzzlePage`, `isPuzzleDashboardPage`, `isLearningPage`, `isAnalysisBoard`, `isStudyList`, `isTimelinePage`, `isBestTvPage`, ...), extractors (`getTvChannel`, `getUrlUser`, `getBlogId`, `getBlogPostInfo`, `getGamesSearchInfo`, `getUrlGameId` — validated against an `a.bookmark[href^="/bookmark/..."]`, `getPuzzleDashboardDays`, `getTeamInfo`) and actions `set(value)` (assigns `href`) / `reload()`. |
 | **Service Worker** | `service_worker.js` | n/a (MV3 background) | `chrome.runtime.onMessage` dispatcher (`handleRequest`, replies `{result, uid}` for arrays or `{...response, uid}` otherwise, errors as `{err}`), handlers keyed by message type: `disconnect`, `sceneChange`, `getScenes` (OBS via `obs-websocket.js`), `pasteBuffer` (one upload per backend in `uploadProviders` for imgur/imgbb/lichess, walked through `hostingChain` from `globalThis.hostingService`, default `imgur`, the default rotates only once the whole chain is exhausted and the thrown error lists every backend), `deleteImage`, `getFile`, `fetchText`, `getVersion`, `getChromeUrl`, `getDataUrl` (blob → data URL, `useProxy` prefixes `https://proxy.site/proxy/`), `getHeadData` (returns url/status/headers incl. content-type, etag, cache-control, server), `openWindow` (800×600 popup centred against `chrome.windows.getCurrent`). |
 
-## Chess-metrics library (the 13 `lichessTools-chessMetrics-*.js` files)
+## Chess-metrics library (the 15 `lichessTools-chessMetrics-*.js` files)
 
 All are chess-logic helpers independent of the DOM; they take chessops boards/setups (`tools/chessops` sets `LiChessTools.chessopsModule`, and each class reads it through a `get co()` returning `LiChessTools.chessopsModule || null`, so they degrade to `null`/no-op when chessops is disabled). Loaded in dependency order in manifest block 1. In the table below each file is named by its suffix: `Material.js` means `lichessTools-chessMetrics-Material.js`.
 
@@ -93,6 +93,58 @@ All are chess-logic helpers independent of the DOM; they take chessops boards/se
 | `CoordinationCalculator.js` | `LiChessTools.CoordinationCalculator` | how well friendly pieces defend each other: `MOVE_CAP = 3` (beyond that the cost is `ISOLATED_PENALTY = 5`), `movementTargets`, `bfsDistances`, `computeConnectionMetric(fen)`, `computeConnectivityScoreCapped(fen)`, `computeSideScoreCapped(board, pieces, control, color)`; board parse memoized through `Cache.memoize`. | analysisContextActions, extraChart |
 | `ChessPositionValuator.js` | `LiChessTools.ChessPositionValuator` | positional valuation ported from Raccoon (Michael Edegware, GPL v3) onto chessops: middlegame/endgame piece values (pawn 128/213 … queen 2538/1380), 64-entry piece-square tables per piece (middlegame + endgame), `MOBILITY_BONUS[phase][piece][count]`, Stockfish-style material imbalance (`QO`/`QT`), isolated/backward/double/unopposed/lever pawn bonuses, outpost tables, `evaluate(fen)`. | extraChart |
 | `PositionDifficultyEvaluator.js` | `LiChessTools.PositionDifficultyEvaluator` | the paper *Quantifying Depth and Complexity of Thinking and Knowledge* (Tamal T. Biswas & Kenneth W. Regan, ICGA Journal 31(1) 2015) as followed by the Chess Engine Lab post *Calculating the Difficulty of a Position using Stockfish*: `mu(a,b) = (a-b)/(a²+b²)`, `normMu`, `kendallTau(x,y)`, `delta(v,best,a=1)` (integral of `dx/(1+a|x|)`), `deltaList`, `nu`, `swing`, `evaluate`. Input is the engine score of each best move at each depth, mate scores already converted by `ChessMetrics.getCentipawnOnlyValue`. | analysisContextActions, cevalLineOptions |
+
+### Additions of this pass (XPGN parity work, verified by `test/xpgnMetrics.check.js`)
+
+- `Material.js`: `boardCounts(fen)` (the board field as a `W`/`B` letter count map, `null`
+  for a malformed one), `xpgnCounts(fen,color)` (piece counts in the XPGN array order
+  [queens,rooks,bishops,knights,pawns]), `xpgnBalance(fen)` (material on `XPGN_VALUE_CP`,
+  whose minors are 330/320 rather than our 310/300), `compositionDistance(fen)` (Manhattan
+  distance of the two piece-count vectors, their total, and their total/16 normalisation),
+  `phaseRemaining(fen)` (the continuous 0..1 non-pawn material ratio, which is the dial
+  `ChessMetrics.getGamePhase` only answers categorically) and `discrepancy(fen,cpWhitePov)`
+  (the centipawn gap of an engine score over that material, plus its saturating form).
+- `Scoring.js`: `MATE_CP` as the one mate constant, `mateCp(moves)` for our convention
+  (hundred centipawns per move, what `getCentipawnOnlyValue` emits) and `xpgnMateCp(moves)`
+  for theirs (python-chess `Mate(n).score(mate_score=10000)` keeps the UCI move distance),
+  `regretActivity(winPct)` (the `1-exp(-regret/10)` curve) and `normalizedGap(cp)`
+  (`1-exp(-|cp|/400)`, the saturating magnitude used for colouring and hotspots).
+- `PawnStructure.js`: `getNearPieces(board,kingIdx,isWhite)` (the king's 5x5 neighbourhood
+  counted per enemy type, kings excluded, in XPGN's array order) and `kingSafety(board,color,phase)`
+  returning `{rank,shield,open,near,holes,threats,attackWeight,enemyPiecesNear,march,exposure,
+  dangerXpgn,danger}`. `dangerXpgn` is their phase-damped number; `danger` adds our exposure
+  term (uncovered holes, pawn-less files, and a king that has marched past its fourth rank), so
+  a marooned king in a queen ending reads dangerous with nothing within two squares. A missing
+  king answers `null` rather than the silent zero of `evaluateKingSafety`.
+- `BlunderActivity.js` (`LiChessTools.BlunderActivity`): `classify(winPctRegret,params)`,
+  `activity(winPctRegret)` and `analyze(entries,params)` over `[{side:'w'|'b',winPctRegret}]`
+  in ply order, returning one entry per ply with the sliding `blunderAnalysis` block their
+  reader names (classification, overall and per-side activity means over the last
+  `windowPlies` moves, and the window's own counts). XPGN's `blunder_analysis.py` imports
+  thresholds its config never defines, so the cut-offs are `DEFAULTS` (5/10/20 win points,
+  the spacing `extraChart` marks at) and accuracy comes from `Scoring.winDeltaToAccuracy`.
+- `XpgnTranslator.js` (`LiChessTools.XpgnTranslator`): the v2 payload builder - `gameFacts(fen)`
+  (turn / check / gameOver / checkmate from chessops, so `check` is a boolean rather than a
+  SAN sniff), `scoreOf(info,whiteToMove)` and `stmCp(info)` (our side-to-move info line in
+  their scale and point of view), `terminalScore(whiteToMove,checkmate)` (their finished
+  position branch, which takes no engine call), `kingFacts(fen,color)` (their four king
+  fields projected out of `kingSafety`), `uciOf(move)` (their uci string from a chessops
+  Move), `firstUci(info)` (the head of an engine pv, array or spaced string), then
+  `ply(fen,engine,move)`, `game(headers,plies)`, `collection(source,games,engineName)`
+  and `serialize(collection)`. Key names, insertion order and the mate scale follow their
+  emitter; the payload is written without spaces like their `json.dump`.
+- `ChessMetrics.js`: `isCheck(node)` / `isMate(node)` answer from the position when a FEN is on
+  the node (chessops `isCheck` / `isCheckmate`) and fall back to the SAN sniff otherwise; the sniff
+  alone misses a mating check, whose SAN ends `#` and not `+`, and answers false for variant SANs.
+  `moverSign(prevNode)` and `getNodeWinPctLoss(node, prevNode)` give the documented per-move regret
+  in win-percent points (mover's point of view, floored at 0) read from `node.ceval || node.eval`,
+  the number `tools/additionalGlyphs` marks a miss on and `tools/extraChart` classifies at 20/10/5.
+- `PositionDifficultyEvaluator.js`: `evaluate(series)` also returns `shallowGap`
+  `{depthFrom,depthTo,bestCpFrom,bestCpTo,rawCp,dampedCp}` - XPGN's proxy for how unsettled the
+  evaluation was, from the depth series it already reads at no extra engine cost: `rawCp` is the
+  change of the best line between the shallowest and deepest depth searched, floored at 0, and
+  `dampedCp` the move-wise version weighed by the paper's `nu` rather than a raw difference. The
+  emitter's restricted-search twin is its `shallowRegretCp` field.
 
 ## Driving `BrilliantMoveAnalyzer` from a test harness (verified 14 Nov 2026)
 

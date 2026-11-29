@@ -87,6 +87,7 @@
         'positionInfoEuweKramerFormation': 'Euwe-Kramer formation',
         'positionInfoWeakSquares': 'Weak squares',
         'positionInfoCoordination': 'Coordination',
+        'positionInfoKingSafety': 'King safety',
         'positionInfoKmapsWhite': 'K-MAPS (White)',
         'positionInfoSharpness': 'Sharpness',
         'positionInfoSharpnessExplorer': 'Explorer',
@@ -155,6 +156,7 @@
         'positionInfoEuweKramerFormation': 'Forma\u0163ia Euwe-Kramer',
         'positionInfoWeakSquares': 'P\u0103trate slabe',
         'positionInfoCoordination': 'Coordonare',
+        'positionInfoKingSafety': 'Siguran\u0163\u0103 rege',
         'positionInfoKmapsWhite': 'K-MAPS (Alb)',
         'positionInfoSharpness': 'Periculozitate',
         'positionInfoSharpnessExplorer': 'Explorator',
@@ -303,6 +305,7 @@
       if (allowPositionMetrics) addRow(trans.noarg('positionInfoEuweKramerFormation'),ekText ? link(ekText,ekUrl) : null);
       const weakRow = allowPositionMetrics ? spinnerRow(trans.noarg('positionInfoWeakSquares')) : null;
       const coordRow = allowPositionMetrics ? spinnerRow(trans.noarg('positionInfoCoordination')) : null;
+      const kingRow = allowPositionMetrics ? spinnerRow(trans.noarg('positionInfoKingSafety')) : null;
       const kmapsRow = allowPositionMetrics ? spinnerRow(trans.noarg('positionInfoKmapsWhite')) : null;
       const engineOn = engineDepth > 0 && allowPositionMetrics;
       const sharpnessRow = allowPositionMetrics ? spinnerRow(trans.noarg('positionInfoSharpness')) : null;
@@ -335,6 +338,16 @@
         const sides = this._positionInfoCoordination.computeConnectivityScoreCapped(fen);
         const score = (side)=> side?.pieces ? lt.global.Math.round(lt.global.Math.min(50,(5 - side.avg)*side.pieces)) : 0;
         return 'W ' + score(sides.white) + ' / B ' + score(sides.black);
+      }));
+      await setRowLazy(kingRow, () => metricAsync('kingSafety', async () => {
+        if (!board) return null;
+        const phase = LiChessTools.Material.phaseRemaining(fen);
+        const whiteSafety = LiChessTools.PawnStructure.kingSafety(board, 'white', phase);
+        const blackSafety = LiChessTools.PawnStructure.kingSafety(board, 'black', phase);
+        if (!whiteSafety || !blackSafety) return null;
+        const fmt = (s) => lt.global.Math.round(s.danger * 100) + '% d, r' + s.rank
+          + ' s' + s.shield + ' o' + s.open + ' h' + s.holes;
+        return 'W ' + fmt(whiteSafety) + '\r\nB ' + fmt(blackSafety);
       }));
       await setRowLazy(kmapsRow,()=> metricAsync('kmaps',async ()=>{
         if (!co) return null;

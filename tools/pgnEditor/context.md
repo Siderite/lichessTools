@@ -148,6 +148,16 @@ Prompt supports:
 - `extractFen` - for each game, list unique FENs (game index + FEN list text)
 - `splitForStudy` - recursively split games over ~3000 moves so each piece fits Lichess study import limit; sets FEN/SetUp on new games; marks split point with comment "Split here."
 - `select <start> [count]` - select textarea range covering those 1-based games (regex over tag blocks)
+- `xpgn` (optional `maxplies N`) - writes the XPGN v2 payload of the games in the textarea to a
+  `pgnEditor_<timestamp>.xpgn.json` download that the xpgn_generator reader takes as-is. Walks the
+  mainline of each game (their emitter carries no variations, so run Split first), asks the local
+  engine for their three searches per position (depth 8, depth 2, and a restricted search only when
+  the two disagree), and lets `LiChessTools.XpgnTranslator` own the field order, the points of view
+  and the mate scale. Needs the engine loaded; cancellable; progress refreshes every second.
+  A position whose engine call answers nothing skips that game.
+  Each played ply carries their four move fields (`san`, `uci`, `side`, `playedCp`) plus our
+  optional `winPctLoss` after them - win points of regret against the parent's best line, the
+  number `BlunderActivity.classify` reads.
 
 ### Count (`countPgn`)
 

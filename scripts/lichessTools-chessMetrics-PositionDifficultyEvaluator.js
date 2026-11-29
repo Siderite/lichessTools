@@ -150,6 +150,21 @@
           swingMove[moveIndex] += value - deltas[lastDepth][moveIndex];
         });
       });
+      // shallowGap - XPGN's proxy for how unsettled the evaluation was, read from this same
+      // depth series rather than from a second engine call: the change of the best line between
+      // the shallowest and the deepest depth searched, floored at 0 because a deeper search does
+      // not un-improve the line it already found, plus the move-wise version of that change
+      // damped by nu - the paper's damping factor, which is what makes it a depth of settledness
+      // rather than a raw centipawn difference. Their emitter's restricted-search twin is the
+      // emitter field shallowRegretCp, which measures the same idea on one disagreeing move.
+      const shallowGap = {
+        depthFrom: depths[0],
+        depthTo: depths[depths.length-1],
+        bestCpFrom: values[0].reduce((max,v)=>Math.max(max,v),-Infinity),
+        bestCpTo: values[lastDepth].reduce((max,v)=>Math.max(max,v),-Infinity),
+      };
+      shallowGap.rawCp = Math.max(0, shallowGap.bestCpTo - shallowGap.bestCpFrom);
+      shallowGap.dampedCp = PositionDifficultyEvaluator.swing(deltas[0],deltas[lastDepth],c);
       return {
         depths: depths,
         moves: moves.map((uci,index)=>({
@@ -165,6 +180,7 @@
         totalSwing: totalSwing,
         effectiveDepth: effectiveDepth,
         difficulty: difficulty,
+        shallowGap: shallowGap,
       };
     };
   }
