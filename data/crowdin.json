@@ -10620,10 +10620,10 @@
     "userPanelWhyRate": "Lichess a ralenti la lecture",
     "userPanelWhy404": "la page n'était pas là",
     "userPanelWhyOther": "erreur de lecture",
-    "options.ltHelp": "LiChess Tools help menu",
-    "lichessToolsHelpTitle": "LiChess Tools - ask for help",
-    "lichessToolsHelpText": "Help",
-    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools"
+    "options.ltHelp": "Menu d’aide de LiChess Tools",
+    "lichessToolsHelpTitle": "LiChess Tools – demander de l’aide",
+    "lichessToolsHelpText": "Aide",
+    "ltHelpPrompt": "Poser une question à ChatGPT au sujet de LiChess Tools"
   },
   "de-DE": {
     "LiChess Tools": "LiChess Tools",
