@@ -68,7 +68,7 @@
         .prependTo(container);
     };
 
-    onChapterAdd = (newChapterId) => {
+    onChapterAdd = ([newChapterId]) => {
       const lt = this.lichessTools;
       const lichess = lt.lichess;
       const $ = lt.$;
@@ -96,16 +96,6 @@
       this.chapterData = null;
     };
 
-    onChapterChange = (chapterId)=>{
-      if (!chapterId) return;
-      const lt = this.lichessTools;
-      const lichess = lt.lichess;
-      const study = lichess.analysis.study;
-      if (this._prevChapters.includes(chapterId)) return;
-      this._prevChapters = study.chapters.list.all().map(c=>c.id);
-      this.onChapterAdd(chapterId);
-    };
-
     async start() {
       const lt = this.lichessTools;
       const value = lt.currentOptions.getValue('chapterInsert');
@@ -121,11 +111,12 @@
       study.chapters.newForm.toggle = lt.unwrapFunction(study.chapters.newForm.toggle, 'chapterInsert');
       $('div.dialog-content div.form-actions button.lichessTools-chapterInsert').remove();
       $('div.dialog-content div.form-actions').addClass('single');
-      lt.pubsub.off('lichessTools.chapterChange',this.onChapterChange);
+      lt.pubsub.off('lichessTools.chapterAdd',this.onChapterAdd);
+      study.onReload = lt.unwrapFunction(study.onReload, 'chapterInsert');
       if (!value) return;
 
       this._prevChapters = study.chapters.list.all().map(c=>c.id);
-      lt.pubsub.on('lichessTools.chapterChange',this.onChapterChange);
+      lt.pubsub.on('lichessTools.chapterAdd',this.onChapterAdd);
 
       study.chapters.newForm.open = lt.wrapFunction(study.chapters.newForm.open, {
         id: 'chapterInsert',

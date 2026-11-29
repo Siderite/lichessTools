@@ -1,7 +1,7 @@
 (() => {
   class ExtendedInteractiveLessonTool extends LiChessTools.Tools.ToolBase {
 
-    dependencies = ['EmitRedraw', 'EmitChapterChange', 'RandomVariation', 'DetectThirdParties','InterceptEventHandlers'];
+    dependencies = ['EmitRedraw', /*'EmitChapterChange',*/ 'RandomVariation', 'DetectThirdParties','InterceptEventHandlers'];
 
     preferences = [
       {
@@ -1447,11 +1447,13 @@
         .find('i.act.lichessTools-reset')
         .remove();
       lt.uiApi.events.off('chat.resize', this.refreshChapterProgress);
+      lt.pubsub.off('lichessTools.chapterAdd', this.refreshChapterProgress);
       $('main.analyse').observer()
         .off('.feedback.good',this.updateFeedbackText)
         .off('.gamebook .comment',this.updateGiveUpButton);
 
       if (this.options.extendedInteractive) {
+        lt.pubsub.on('lichessTools.chapterAdd', this.refreshChapterProgress);
         lt.uiApi.events.on('chat.resize', this.refreshChapterProgress);
         this.refreshChapterProgress();
         study.chapters.editForm.toggle = lt.wrapFunction(study.chapters.editForm.toggle, {
