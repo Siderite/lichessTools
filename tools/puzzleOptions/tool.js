@@ -96,27 +96,17 @@
     };
 
     materialRoles = ['queen', 'rook', 'bishop', 'knight', 'pawn'];
+    prevMaterialFen = null;
+    prevMaterialFlipped = null;
+    prevMaterialNarrow = null;
+    materialStrips = 0;
 
     // Per role the side with more pieces keeps the surplus, which is what Lichess renders.
+    // The helper rejects a board field that is not a whole 8x8 board, so a partial read never
+    // turns into a material difference the board does not show.
     materialStats = (fen)=>{
       const Material = LiChessTools.Material;
-      const counts = {};
-      for (const role of this.materialRoles) counts[role] = [0, 0];
-      for (const ch of String(fen || '').split(' ')[0]) {
-        const role = Material.LETTER_TO_ROLE[ch.toLowerCase()];
-        if (role && role != 'king') counts[role][ch == ch.toLowerCase() ? 1 : 0]++;
-      }
-      const surplus = { white: {}, black: {} };
-      const value = { white: 0, black: 0 };
-      for (const role of this.materialRoles) {
-        const w = counts[role][0];
-        const b = counts[role][1];
-        surplus.white[role] = w > b ? w - b : 0;
-        surplus.black[role] = b > w ? b - w : 0;
-        value.white += surplus.white[role] * Material.VALUE[role];
-        value.black += surplus.black[role] * Material.VALUE[role];
-      }
-      return { surplus: surplus, value: value };
+      return Material.difference(fen, this.materialRoles);
     };
 
     // A side shows the pieces it has more of than its opponent plus its material advantage.
@@ -164,26 +154,37 @@
       return wrap.length > 0 && wrap.is('.orientation-black');
     };
 
+    // The memo only stands while the strips it names are still in the page; Lichess can rebuild
+    // a container and take them away with no position change to notice.
+    materialFresh = (fen, flipped, narrow)=>{
+      const $ = this.lichessTools.$;
+      return fen == this.prevMaterialFen && flipped == this.prevMaterialFlipped &&
+        narrow == this.prevMaterialNarrow &&
+        $('div.material.material-top,div.material.material-bottom').length == this.materialStrips;
+    };
+
     renderMaterial = ()=>{
       const lt = this.lichessTools;
       const $ = lt.$;
       const narrow = this.materialNarrow();
       const container = narrow ? $('.puzzle__board') : $('.puzzle__tools');
-      if (!container.length) return;
+      if (!container.length) return this.clearMaterial();
       const fen = lt.getPositionFromBoard($('main'), true);
-      if (!fen) return;
+      const stats = this.materialStats(fen);
+      // Strips from an earlier position must not survive a position that cannot be read whole,
+      // and the memo must not be left claiming that unread position for the next pass.
+      if (!stats) return this.clearMaterial();
       const flipped = this.materialFlipped();
-      const samePosition = fen == this.prevMaterialFen && flipped == this.prevMaterialFlipped;
-      if (samePosition && narrow == this.prevMaterialNarrow) return;
+      if (this.materialFresh(fen, flipped, narrow)) return;
       this.prevMaterialFen = fen;
       this.prevMaterialFlipped = flipped;
       this.prevMaterialNarrow = narrow;
       this.removeMaterial($('.puzzle__tools'));
       this.removeMaterial($('.puzzle__board'));
-      const stats = this.materialStats(fen);
       const topColor = flipped ? 'white' : 'black';
       this.renderMaterialSide(container, 'top', topColor, stats);
       this.renderMaterialSide(container, 'bottom', topColor == 'white' ? 'black' : 'white', stats);
+      this.materialStrips = $('div.material.material-top,div.material.material-bottom').length;
     };
 
     clearMaterial = ()=>{
@@ -193,6 +194,7 @@
       this.prevMaterialFen = null;
       this.prevMaterialFlipped = null;
       this.prevMaterialNarrow = null;
+      this.materialStrips = 0;
     };
 
     async start() {

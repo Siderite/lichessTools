@@ -1236,7 +1236,7 @@
 
       let turn = '';
       const pieceDict = {};
-      $('piece', container).each((i, p) => {
+      $('piece:not(.fading)', container).each((i, p) => {
         const piece = $(p);
         let res;
         let key;

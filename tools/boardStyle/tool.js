@@ -101,7 +101,7 @@
         };
         if (lastMoves.length==2) {
           let pieceAt = {};
-          container.find('piece').each((i,p)=>{
+          container.find('piece:not(.fading)').each((i,p)=>{
             if (p.cgKey) pieceAt[p.cgKey] = p;
           });
           const lastKeys = [lastMoves[0]?.cgKey, lastMoves[1]?.cgKey];
