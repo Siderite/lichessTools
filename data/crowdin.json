@@ -1035,7 +1035,7 @@
     "lobbyRatingDiffTitle": "أدوات شطرنج الحياة - فرق التقييم",
     "btnCommandText": "الأوامر",
     "btnCommandTitle": "تنفيذ الأوامر",
-    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count]",
+    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count], \"xpgn\" [\"maxplies\" N]",
     "options.showGameCount": "إظهار عدد اللاعبين المقيمة للعبة",
     "gamesPlayedTitle": "%s rated games played",
     "options.voiceInput": "الإدخال الصوتي",
@@ -1515,7 +1515,13 @@
     "options.ltHelp": "LiChess Tools help menu",
     "lichessToolsHelpTitle": "LiChess Tools - ask for help",
     "lichessToolsHelpText": "Help",
-    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools"
+    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools",
+    "positionInfoKingSafety": "King safety",
+    "xpgnGames": "Writing XPGN for %s PGNs",
+    "xpgnGames:one": "Writing XPGN for one PGN",
+    "xpgnPly": "XPGN ply %1",
+    "xpgnEmpty": "No PGN to convert",
+    "xpgnGameFailed": "Skipped game %1: %2"
   },
   "zh-CN": {
     "LiChess Tools": "LiChess Tools",
@@ -2553,7 +2559,7 @@
     "lobbyRatingDiffTitle": "LiChess Tools - 等级分差距",
     "btnCommandText": "命令",
     "btnCommandTitle": "执行命令",
-    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <开始> [数量]",
+    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count], \"xpgn\" [\"maxplies\" N]",
     "options.showGameCount": "显示棋手排位对局数",
     "gamesPlayedTitle": "已进行 %s 场排位对局",
     "options.voiceInput": "语音输入",
@@ -3033,7 +3039,13 @@
     "options.ltHelp": "LiChess Tools 帮助菜单",
     "lichessToolsHelpTitle": "LiChess Tools - 寻求帮助",
     "lichessToolsHelpText": "帮助",
-    "ltHelpPrompt": "向 ChatGPT 询问关于 LiChess Tools 的问题"
+    "ltHelpPrompt": "向 ChatGPT 询问关于 LiChess Tools 的问题",
+    "positionInfoKingSafety": "King safety",
+    "xpgnGames": "Writing XPGN for %s PGNs",
+    "xpgnGames:one": "Writing XPGN for one PGN",
+    "xpgnPly": "XPGN ply %1",
+    "xpgnEmpty": "No PGN to convert",
+    "xpgnGameFailed": "Skipped game %1: %2"
   },
   "zh-TW": {
     "LiChess Tools": "LiChess Tools",
@@ -4071,7 +4083,7 @@
     "lobbyRatingDiffTitle": "LiChess Tools - rating difference",
     "btnCommandText": "Commands",
     "btnCommandTitle": "Execute commands",
-    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count]",
+    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count], \"xpgn\" [\"maxplies\" N]",
     "options.showGameCount": "Show player rated game count",
     "gamesPlayedTitle": "%s rated games played",
     "options.voiceInput": "Voice input",
@@ -4551,7 +4563,13 @@
     "options.ltHelp": "LiChess Tools help menu",
     "lichessToolsHelpTitle": "LiChess Tools - ask for help",
     "lichessToolsHelpText": "Help",
-    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools"
+    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools",
+    "positionInfoKingSafety": "King safety",
+    "xpgnGames": "Writing XPGN for %s PGNs",
+    "xpgnGames:one": "Writing XPGN for one PGN",
+    "xpgnPly": "XPGN ply %1",
+    "xpgnEmpty": "No PGN to convert",
+    "xpgnGameFailed": "Skipped game %1: %2"
   },
   "cs-CZ": {
     "LiChess Tools": "LiChess Tools",
@@ -5589,7 +5607,7 @@
     "lobbyRatingDiffTitle": "Nástroje Lichess - rozdíl v ratingu",
     "btnCommandText": "Příkazy",
     "btnCommandTitle": "Provést příkazy",
-    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count]",
+    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count], \"xpgn\" [\"maxplies\" N]",
     "options.showGameCount": "Zobrazit počet hodnocených her hráče",
     "gamesPlayedTitle": "%s hodnocené hry",
     "options.voiceInput": "Hlasový vstup",
@@ -6069,7 +6087,13 @@
     "options.ltHelp": "LiChess Tools help menu",
     "lichessToolsHelpTitle": "LiChess Tools - ask for help",
     "lichessToolsHelpText": "Help",
-    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools"
+    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools",
+    "positionInfoKingSafety": "King safety",
+    "xpgnGames": "Writing XPGN for %s PGNs",
+    "xpgnGames:one": "Writing XPGN for one PGN",
+    "xpgnPly": "XPGN ply %1",
+    "xpgnEmpty": "No PGN to convert",
+    "xpgnGameFailed": "Skipped game %1: %2"
   },
   "nl-NL": {
     "LiChess Tools": "LiChess gereedschap",
@@ -7107,7 +7131,7 @@
     "lobbyRatingDiffTitle": "LiChess gereedschappen - waardering verschil",
     "btnCommandText": "Opdrachten",
     "btnCommandTitle": "Opdrachten uitvoeren",
-    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count]",
+    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count], \"xpgn\" [\"maxplies\" N]",
     "options.showGameCount": "Toon speler met rating aantal partijen",
     "gamesPlayedTitle": "%s gespeelde partijen met rating",
     "options.voiceInput": "Spraak-invoer",
@@ -7587,7 +7611,13 @@
     "options.ltHelp": "LiChess Tools help menu",
     "lichessToolsHelpTitle": "LiChess Tools - ask for help",
     "lichessToolsHelpText": "Help",
-    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools"
+    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools",
+    "positionInfoKingSafety": "King safety",
+    "xpgnGames": "Writing XPGN for %s PGNs",
+    "xpgnGames:one": "Writing XPGN for one PGN",
+    "xpgnPly": "XPGN ply %1",
+    "xpgnEmpty": "No PGN to convert",
+    "xpgnGameFailed": "Skipped game %1: %2"
   },
   "en-US": {
     "LiChess Tools": "LiChess Tools",
@@ -8625,7 +8655,7 @@
     "lobbyRatingDiffTitle": "LiChess Tools - rating difference",
     "btnCommandText": "Commands",
     "btnCommandTitle": "Execute commands",
-    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count]",
+    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count], \"xpgn\" [\"maxplies\" N]",
     "options.showGameCount": "Show player rated game count",
     "gamesPlayedTitle": "%s rated games played",
     "options.voiceInput": "Voice input",
@@ -9105,7 +9135,13 @@
     "options.ltHelp": "LiChess Tools help menu",
     "lichessToolsHelpTitle": "LiChess Tools - ask for help",
     "lichessToolsHelpText": "Help",
-    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools"
+    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools",
+    "positionInfoKingSafety": "King safety",
+    "xpgnGames": "Writing XPGN for %s PGNs",
+    "xpgnGames:one": "Writing XPGN for one PGN",
+    "xpgnPly": "XPGN ply %1",
+    "xpgnEmpty": "No PGN to convert",
+    "xpgnGameFailed": "Skipped game %1: %2"
   },
   "fr-FR": {
     "LiChess Tools": "LiChess Tools",
@@ -10143,7 +10179,7 @@
     "lobbyRatingDiffTitle": "LiChess Tools - différence de classement",
     "btnCommandText": "Commandes",
     "btnCommandTitle": "Exécuter des commandes",
-    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <début> [nombre]",
+    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count], \"xpgn\" [\"maxplies\" N]",
     "options.showGameCount": "Afficher le nombre de parties classées par le joueur",
     "gamesPlayedTitle": "%s parties classées jouées",
     "options.voiceInput": "Saisie vocale",
@@ -10623,7 +10659,13 @@
     "options.ltHelp": "Menu d’aide de LiChess Tools",
     "lichessToolsHelpTitle": "LiChess Tools – demander de l’aide",
     "lichessToolsHelpText": "Aide",
-    "ltHelpPrompt": "Poser une question à ChatGPT au sujet de LiChess Tools"
+    "ltHelpPrompt": "Poser une question à ChatGPT au sujet de LiChess Tools",
+    "positionInfoKingSafety": "King safety",
+    "xpgnGames": "Writing XPGN for %s PGNs",
+    "xpgnGames:one": "Writing XPGN for one PGN",
+    "xpgnPly": "XPGN ply %1",
+    "xpgnEmpty": "No PGN to convert",
+    "xpgnGameFailed": "Skipped game %1: %2"
   },
   "de-DE": {
     "LiChess Tools": "LiChess Tools",
@@ -11661,7 +11703,7 @@
     "lobbyRatingDiffTitle": "LiChess Tools - Bewertungsunterschied",
     "btnCommandText": "Befehle",
     "btnCommandTitle": "Befehle ausführen",
-    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count]",
+    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count], \"xpgn\" [\"maxplies\" N]",
     "options.showGameCount": "Zeige Spieler bewertete Spielanzahl",
     "gamesPlayedTitle": "%s bewertete Spiele gespielt",
     "options.voiceInput": "Spracheingabe",
@@ -12141,7 +12183,13 @@
     "options.ltHelp": "LiChess Tools help menu",
     "lichessToolsHelpTitle": "LiChess Tools - ask for help",
     "lichessToolsHelpText": "Help",
-    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools"
+    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools",
+    "positionInfoKingSafety": "King safety",
+    "xpgnGames": "Writing XPGN for %s PGNs",
+    "xpgnGames:one": "Writing XPGN for one PGN",
+    "xpgnPly": "XPGN ply %1",
+    "xpgnEmpty": "No PGN to convert",
+    "xpgnGameFailed": "Skipped game %1: %2"
   },
   "el-GR": {
     "LiChess Tools": "LiChess Tools",
@@ -13179,7 +13227,7 @@
     "lobbyRatingDiffTitle": "LiChess Tools - διαφορά βαθμολογίας",
     "btnCommandText": "Εντολές",
     "btnCommandTitle": "Εκτέλεση εντολών",
-    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <αρχή> [πλήθος]",
+    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count], \"xpgn\" [\"maxplies\" N]",
     "options.showGameCount": "Εμφάνιση βαθμολογημένου αριθμού παιχνιδιών",
     "gamesPlayedTitle": "%s Βαθμολογημένα παιχνίδια που παίχτηκαν",
     "options.voiceInput": "Φωνητική είσοδος",
@@ -13659,7 +13707,13 @@
     "options.ltHelp": "LiChess Tools help menu",
     "lichessToolsHelpTitle": "LiChess Tools - ask for help",
     "lichessToolsHelpText": "Help",
-    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools"
+    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools",
+    "positionInfoKingSafety": "King safety",
+    "xpgnGames": "Writing XPGN for %s PGNs",
+    "xpgnGames:one": "Writing XPGN for one PGN",
+    "xpgnPly": "XPGN ply %1",
+    "xpgnEmpty": "No PGN to convert",
+    "xpgnGameFailed": "Skipped game %1: %2"
   },
   "it-IT": {
     "LiChess Tools": "LiChess Tools",
@@ -14697,7 +14751,7 @@
     "lobbyRatingDiffTitle": "Strumenti di LiChess - differenza di rating",
     "btnCommandText": "Comandi",
     "btnCommandTitle": "Esegui comandi",
-    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count]",
+    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count], \"xpgn\" [\"maxplies\" N]",
     "options.showGameCount": "Mostra il numero di partite valutato dal giocatore",
     "gamesPlayedTitle": "%s partite valutate giocate",
     "options.voiceInput": "Ingresso vocale",
@@ -15177,7 +15231,13 @@
     "options.ltHelp": "LiChess Tools help menu",
     "lichessToolsHelpTitle": "LiChess Tools - ask for help",
     "lichessToolsHelpText": "Help",
-    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools"
+    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools",
+    "positionInfoKingSafety": "King safety",
+    "xpgnGames": "Writing XPGN for %s PGNs",
+    "xpgnGames:one": "Writing XPGN for one PGN",
+    "xpgnPly": "XPGN ply %1",
+    "xpgnEmpty": "No PGN to convert",
+    "xpgnGameFailed": "Skipped game %1: %2"
   },
   "no-NO": {
     "LiChess Tools": "Lichess verktøy",
@@ -16215,7 +16275,7 @@
     "lobbyRatingDiffTitle": "LiChess Tools - rating difference",
     "btnCommandText": "Commands",
     "btnCommandTitle": "Execute commands",
-    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count]",
+    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count], \"xpgn\" [\"maxplies\" N]",
     "options.showGameCount": "Show player rated game count",
     "gamesPlayedTitle": "%s rated games played",
     "options.voiceInput": "Voice input",
@@ -16695,7 +16755,13 @@
     "options.ltHelp": "LiChess Tools help menu",
     "lichessToolsHelpTitle": "LiChess Tools - ask for help",
     "lichessToolsHelpText": "Help",
-    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools"
+    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools",
+    "positionInfoKingSafety": "King safety",
+    "xpgnGames": "Writing XPGN for %s PGNs",
+    "xpgnGames:one": "Writing XPGN for one PGN",
+    "xpgnPly": "XPGN ply %1",
+    "xpgnEmpty": "No PGN to convert",
+    "xpgnGameFailed": "Skipped game %1: %2"
   },
   "nb-NO": {
     "LiChess Tools": "LiChess Tools",
@@ -17733,7 +17799,7 @@
     "lobbyRatingDiffTitle": "LiChess Tools - rating difference",
     "btnCommandText": "Commands",
     "btnCommandTitle": "Execute commands",
-    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count]",
+    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count], \"xpgn\" [\"maxplies\" N]",
     "options.showGameCount": "Show player rated game count",
     "gamesPlayedTitle": "%s rated games played",
     "options.voiceInput": "Voice input",
@@ -18213,7 +18279,13 @@
     "options.ltHelp": "LiChess Tools help menu",
     "lichessToolsHelpTitle": "LiChess Tools - ask for help",
     "lichessToolsHelpText": "Help",
-    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools"
+    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools",
+    "positionInfoKingSafety": "King safety",
+    "xpgnGames": "Writing XPGN for %s PGNs",
+    "xpgnGames:one": "Writing XPGN for one PGN",
+    "xpgnPly": "XPGN ply %1",
+    "xpgnEmpty": "No PGN to convert",
+    "xpgnGameFailed": "Skipped game %1: %2"
   },
   "nn-NO": {
     "LiChess Tools": "LiChess Tools",
@@ -19251,7 +19323,7 @@
     "lobbyRatingDiffTitle": "LiChess Tools - rating difference",
     "btnCommandText": "Commands",
     "btnCommandTitle": "Execute commands",
-    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count]",
+    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count], \"xpgn\" [\"maxplies\" N]",
     "options.showGameCount": "Show player rated game count",
     "gamesPlayedTitle": "%s rated games played",
     "options.voiceInput": "Voice input",
@@ -19731,7 +19803,13 @@
     "options.ltHelp": "LiChess Tools help menu",
     "lichessToolsHelpTitle": "LiChess Tools - ask for help",
     "lichessToolsHelpText": "Help",
-    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools"
+    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools",
+    "positionInfoKingSafety": "King safety",
+    "xpgnGames": "Writing XPGN for %s PGNs",
+    "xpgnGames:one": "Writing XPGN for one PGN",
+    "xpgnPly": "XPGN ply %1",
+    "xpgnEmpty": "No PGN to convert",
+    "xpgnGameFailed": "Skipped game %1: %2"
   },
   "fa-IR": {
     "LiChess Tools": "LiChess Tools",
@@ -20769,7 +20847,7 @@
     "lobbyRatingDiffTitle": "LiChess Tools - rating difference",
     "btnCommandText": "Commands",
     "btnCommandTitle": "Execute commands",
-    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count]",
+    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count], \"xpgn\" [\"maxplies\" N]",
     "options.showGameCount": "Show player rated game count",
     "gamesPlayedTitle": "%s rated games played",
     "options.voiceInput": "Voice input",
@@ -21249,7 +21327,13 @@
     "options.ltHelp": "LiChess Tools help menu",
     "lichessToolsHelpTitle": "LiChess Tools - ask for help",
     "lichessToolsHelpText": "Help",
-    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools"
+    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools",
+    "positionInfoKingSafety": "King safety",
+    "xpgnGames": "Writing XPGN for %s PGNs",
+    "xpgnGames:one": "Writing XPGN for one PGN",
+    "xpgnPly": "XPGN ply %1",
+    "xpgnEmpty": "No PGN to convert",
+    "xpgnGameFailed": "Skipped game %1: %2"
   },
   "pl-PL": {
     "LiChess Tools": "LiChess Tools",
@@ -22287,7 +22371,7 @@
     "lobbyRatingDiffTitle": "LiChess Tools ‒ różnica rankingów",
     "btnCommandText": "Polecenia",
     "btnCommandTitle": "Wykonaj polecenia",
-    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count]",
+    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count], \"xpgn\" [\"maxplies\" N]",
     "options.showGameCount": "Pokaż liczbę gier rankingowych graczy",
     "gamesPlayedTitle": "Gra rankingowa %s",
     "options.voiceInput": "Wprowadzanie głosu",
@@ -22767,7 +22851,13 @@
     "options.ltHelp": "LiChess Tools help menu",
     "lichessToolsHelpTitle": "LiChess Tools - ask for help",
     "lichessToolsHelpText": "Help",
-    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools"
+    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools",
+    "positionInfoKingSafety": "King safety",
+    "xpgnGames": "Writing XPGN for %s PGNs",
+    "xpgnGames:one": "Writing XPGN for one PGN",
+    "xpgnPly": "XPGN ply %1",
+    "xpgnEmpty": "No PGN to convert",
+    "xpgnGameFailed": "Skipped game %1: %2"
   },
   "pt-PT": {
     "LiChess Tools": "LiChess Tools",
@@ -23805,7 +23895,7 @@
     "lobbyRatingDiffTitle": "Ferramentas de LiChess - diferença de classificação",
     "btnCommandText": "Comandos",
     "btnCommandTitle": "Executar comandos",
-    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count]",
+    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count], \"xpgn\" [\"maxplies\" N]",
     "options.showGameCount": "Mostrar contagem de partidas valendo pontos",
     "gamesPlayedTitle": "Jogos com rating %s jogados",
     "options.voiceInput": "Entrada por voz",
@@ -24285,7 +24375,13 @@
     "options.ltHelp": "LiChess Tools help menu",
     "lichessToolsHelpTitle": "LiChess Tools - ask for help",
     "lichessToolsHelpText": "Help",
-    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools"
+    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools",
+    "positionInfoKingSafety": "King safety",
+    "xpgnGames": "Writing XPGN for %s PGNs",
+    "xpgnGames:one": "Writing XPGN for one PGN",
+    "xpgnPly": "XPGN ply %1",
+    "xpgnEmpty": "No PGN to convert",
+    "xpgnGameFailed": "Skipped game %1: %2"
   },
   "pt-BR": {
     "LiChess Tools": "LiChess Tools",
@@ -25323,7 +25419,7 @@
     "lobbyRatingDiffTitle": "Ferramentas de LiChess - diferença de classificação",
     "btnCommandText": "Comandos",
     "btnCommandTitle": "Executar comandos",
-    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count]",
+    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count], \"xpgn\" [\"maxplies\" N]",
     "options.showGameCount": "Mostrar contagem de partidas valendo pontos",
     "gamesPlayedTitle": "Jogos com rating %s jogados",
     "options.voiceInput": "Entrada por voz",
@@ -25803,7 +25899,13 @@
     "options.ltHelp": "LiChess Tools help menu",
     "lichessToolsHelpTitle": "LiChess Tools - ask for help",
     "lichessToolsHelpText": "Help",
-    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools"
+    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools",
+    "positionInfoKingSafety": "King safety",
+    "xpgnGames": "Writing XPGN for %s PGNs",
+    "xpgnGames:one": "Writing XPGN for one PGN",
+    "xpgnPly": "XPGN ply %1",
+    "xpgnEmpty": "No PGN to convert",
+    "xpgnGameFailed": "Skipped game %1: %2"
   },
   "ro-RO": {
     "LiChess Tools": "LiChess Tools",
@@ -26841,7 +26943,7 @@
     "lobbyRatingDiffTitle": "LiChess Tools - diferență rating",
     "btnCommandText": "Comenzi",
     "btnCommandTitle": "Execută comenzi",
-    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [număr]",
+    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [număr], \"xpgn\" [\"maxplies\" N]",
     "options.showGameCount": "Arată numărul de partide oficiale al jucătorului",
     "gamesPlayedTitle": "%s partide oficiale jucate",
     "options.voiceInput": "Dictare",
@@ -27321,7 +27423,13 @@
     "options.ltHelp": "Meniu ajutor LiChess Tools",
     "lichessToolsHelpTitle": "LiChess Tools - cere ajutor",
     "lichessToolsHelpText": "Ajutor",
-    "ltHelpPrompt": "Întreabă ChatGPT despre LiChess Tools"
+    "ltHelpPrompt": "Întreabă ChatGPT despre LiChess Tools",
+    "positionInfoKingSafety": "Siguranță rege",
+    "xpgnGames": "Scriu XPGN pentru %s PGN-uri",
+    "xpgnGames:one": "Scriu XPGN pentru un PGN",
+    "xpgnPly": "XPGN ply %1",
+    "xpgnEmpty": "Niciun PGN de convertit",
+    "xpgnGameFailed": "Am sărit jocul %1: %2"
   },
   "ru-RU": {
     "LiChess Tools": "LiChess Tools",
@@ -28359,7 +28467,7 @@
     "lobbyRatingDiffTitle": "LiChess Tools - разница рейтингов",
     "btnCommandText": "Команды",
     "btnCommandTitle": "Выполнить команды",
-    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count]",
+    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count], \"xpgn\" [\"maxplies\" N]",
     "options.showGameCount": "Показать количество рейтинговых партий игрока",
     "gamesPlayedTitle": "%s рейтинг сыгранных игр",
     "options.voiceInput": "Голосовой ввод",
@@ -28839,7 +28947,13 @@
     "options.ltHelp": "LiChess Tools help menu",
     "lichessToolsHelpTitle": "LiChess Tools - ask for help",
     "lichessToolsHelpText": "Help",
-    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools"
+    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools",
+    "positionInfoKingSafety": "King safety",
+    "xpgnGames": "Writing XPGN for %s PGNs",
+    "xpgnGames:one": "Writing XPGN for one PGN",
+    "xpgnPly": "XPGN ply %1",
+    "xpgnEmpty": "No PGN to convert",
+    "xpgnGameFailed": "Skipped game %1: %2"
   },
   "es-ES": {
     "LiChess Tools": "LiChess Tools",
@@ -29877,7 +29991,7 @@
     "lobbyRatingDiffTitle": "LiChess Tools - diferencia de valoración",
     "btnCommandText": "Comandos",
     "btnCommandTitle": "Ejecutar comandos",
-    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count]",
+    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count], \"xpgn\" [\"maxplies\" N]",
     "options.showGameCount": "Mostrar número de partidas por jugador",
     "gamesPlayedTitle": "Partidas por puntos %s jugadas",
     "options.voiceInput": "Entrada de voz",
@@ -30357,7 +30471,13 @@
     "options.ltHelp": "LiChess Tools help menu",
     "lichessToolsHelpTitle": "LiChess Tools - ask for help",
     "lichessToolsHelpText": "Help",
-    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools"
+    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools",
+    "positionInfoKingSafety": "King safety",
+    "xpgnGames": "Writing XPGN for %s PGNs",
+    "xpgnGames:one": "Writing XPGN for one PGN",
+    "xpgnPly": "XPGN ply %1",
+    "xpgnEmpty": "No PGN to convert",
+    "xpgnGameFailed": "Skipped game %1: %2"
   },
   "ta-IN": {
     "LiChess Tools": "LiChess கருவிகள்",
@@ -31395,7 +31515,7 @@
     "lobbyRatingDiffTitle": "LiChess Tools - மதிப்பீட்டு வேறுபாடு",
     "btnCommandText": "Commands",
     "btnCommandTitle": "Execute commands",
-    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count]",
+    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count], \"xpgn\" [\"maxplies\" N]",
     "options.showGameCount": "Show player rated game count",
     "gamesPlayedTitle": "%s rated games played",
     "options.voiceInput": "Voice input",
@@ -31875,7 +31995,13 @@
     "options.ltHelp": "LiChess Tools help menu",
     "lichessToolsHelpTitle": "LiChess Tools - ask for help",
     "lichessToolsHelpText": "Help",
-    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools"
+    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools",
+    "positionInfoKingSafety": "King safety",
+    "xpgnGames": "Writing XPGN for %s PGNs",
+    "xpgnGames:one": "Writing XPGN for one PGN",
+    "xpgnPly": "XPGN ply %1",
+    "xpgnEmpty": "No PGN to convert",
+    "xpgnGameFailed": "Skipped game %1: %2"
   },
   "tr-TR": {
     "LiChess Tools": "LiChess Tools",
@@ -32913,7 +33039,7 @@
     "lobbyRatingDiffTitle": "LiChess Tools - puan farkı",
     "btnCommandText": "Komutlar",
     "btnCommandTitle": "Komutu çalıştır",
-    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <başlangıç> [sayı]",
+    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count], \"xpgn\" [\"maxplies\" N]",
     "options.showGameCount": "Oyuncunun puanlı oyun sayısını göster",
     "gamesPlayedTitle": "%s puanlı oyun oynandı",
     "options.voiceInput": "Sesli giriş",
@@ -33393,7 +33519,13 @@
     "options.ltHelp": "LiChess Tools help menu",
     "lichessToolsHelpTitle": "LiChess Tools - ask for help",
     "lichessToolsHelpText": "Help",
-    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools"
+    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools",
+    "positionInfoKingSafety": "King safety",
+    "xpgnGames": "Writing XPGN for %s PGNs",
+    "xpgnGames:one": "Writing XPGN for one PGN",
+    "xpgnPly": "XPGN ply %1",
+    "xpgnEmpty": "No PGN to convert",
+    "xpgnGameFailed": "Skipped game %1: %2"
   },
   "vi-VN": {
     "LiChess Tools": "LiChess Tools",
@@ -34431,7 +34563,7 @@
     "lobbyRatingDiffTitle": "LiChess Tools - rating difference",
     "btnCommandText": "Commands",
     "btnCommandTitle": "Execute commands",
-    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count]",
+    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count], \"xpgn\" [\"maxplies\" N]",
     "options.showGameCount": "Show player rated game count",
     "gamesPlayedTitle": "%s rated games played",
     "options.voiceInput": "Voice input",
@@ -34911,6 +35043,12 @@
     "options.ltHelp": "LiChess Tools help menu",
     "lichessToolsHelpTitle": "LiChess Tools - ask for help",
     "lichessToolsHelpText": "Help",
-    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools"
+    "ltHelpPrompt": "Ask ChatGPT a question about LiChess Tools",
+    "positionInfoKingSafety": "King safety",
+    "xpgnGames": "Writing XPGN for %s PGNs",
+    "xpgnGames:one": "Writing XPGN for one PGN",
+    "xpgnPly": "XPGN ply %1",
+    "xpgnEmpty": "No PGN to convert",
+    "xpgnGameFailed": "Skipped game %1: %2"
   }
 }

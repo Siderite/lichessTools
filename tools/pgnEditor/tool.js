@@ -39,7 +39,7 @@
         'btnKeepFoundTitle': 'Keep only the found results',
         'btnCommandText': 'Commands',
         'btnCommandTitle': 'Execute commands',
-        'commandPrompt': '"extractFen", "splitForStudy", "select" <start> [count]',
+        'commandPrompt': '"extractFen", "splitForStudy", "select" <start> [count], "xpgn" ["maxplies" N]',
         'extractingFens': 'Extracting FENs',
         'btnCutStuffText': 'Cut',
         'btnCutStuffTitle': 'Cut to ply number, remove junk, annotations, comments, tags, found results or branches',
@@ -91,7 +91,6 @@
         'selectGamesSyntaxText': 'Usage: select <start> [count]',
         'downloadedText': 'Downloaded',
         'multipleVariantsMessage': 'Multiple variants detected! Proceed at your own risk',
-        'commandPrompt': '"extractFen", "splitForStudy", "select" <start> [count], "xpgn" [maxplies N]',
         'xpgnGames': 'Writing XPGN for %s PGNs',
         'xpgnGames:one': 'Writing XPGN for one PGN',
         'xpgnPly': 'XPGN ply %1',
@@ -122,7 +121,7 @@
         'btnKeepFoundTitle': 'P\u0103streaz\u0103 doar rezultatele g\u0103site',
         'btnCommandText': 'Comenzi',
         'btnCommandTitle': 'Execut\u0103 comenzi',
-        'commandPrompt': '"extractFen", "splitForStudy", "select" <start> [num\u0103r]',
+        'commandPrompt': '"extractFen", "splitForStudy", "select" <start> [num\u0103r], "xpgn" ["maxplies" N]',
         'extractingFens': 'Extrag FENuri',
         'btnCutStuffText': 'Taie',
         'btnCutStuffTitle': 'Taie la un num\u0103r de jum\u0103t\u0103\u0163i de mutare, elimin\u0103 gunoi, adnot\u0103ri, comentarii, etichete sau rezultatele g\u0103site',
@@ -174,11 +173,10 @@
         'selectGamesSyntaxText': 'Utilizare: select <start> [num\u0103r]',
         'downloadedText': 'Desc\u0103rcat',
         'multipleVariantsMessage': 'Au fost detectate variante multiple! Continu\u0103 pe risc propriu',
-        'commandPrompt': '"extractFen", "splitForStudy", "select" <start> [count], "xpgn" [maxplies N]',
         'xpgnGames': 'Scriu XPGN pentru %s PGNuri',
         'xpgnGames:one': 'Scriu XPGN for un PGN',
         'xpgnPly': 'XPGN ply %1',
-        'xpgnEmpty': 'Nici un PGN de convertit',
+        'xpgnEmpty': 'Niciun PGN de convertit',
         'xpgnGameFailed': 'Am s\u0103rit jocul %1: %2'
       }
     }
