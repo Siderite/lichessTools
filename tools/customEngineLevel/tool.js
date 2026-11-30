@@ -285,7 +285,7 @@
         ? this.options.practiceDepth || this.options.depth
         : this.options.depth;
       const curDepth = analysis.threatMode()
-        ? ceval.curEval.depth
+        ? ceval.curEval?.depth
         : node.ceval?.depth || evl?.depth;
       const state = ceval.state;
       const isIdle = state == 0 || state == 2;

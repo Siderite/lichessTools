@@ -415,9 +415,9 @@
       const lt = this.lichessTools;
       const $ = lt.$;
       const trans = lt.translator;
-      const selection = lt.global.getSelection && lt.global.getSelection();
-      const selectedText = selection.toString();
-      if (selectedText) return;
+      const selection = lt.global.getSelection?.();
+      const hasSelectedText = selection?.rangeCount > 0 && !selection.isCollapsed;
+      if (hasSelectedText) return;
 
       const canvas = $('dialog.lichessTools-boardImage canvas')[0];
       if (canvas) {
