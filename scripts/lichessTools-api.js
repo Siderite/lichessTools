@@ -60,6 +60,8 @@
         lt.cache.memoizeAsyncFunction(lt.api.lichessladders, 'getUserLadder', { persist: 'session', interval: 60 * 1000, minTime: 1000 });
 
         lt.cache.memoizeAsyncFunction(lt.api.wikiBooks, 'getWiki', { persist: 'session', interval: 3600 * 1000 });
+
+        lt.cache.memoizeAsyncFunction(lt.api.quotes, 'getRandomQuotes', { persist: 'session', interval: 3600 * 1000 });
       }
 
       blog = {
@@ -955,6 +957,19 @@
           if (!userId) return null;
           const data = await lt.net.json({ url: '/tournament/{tourId}?page=1&partial=true&me={userId}', args: { tourId: tourId, userId:userId } });
           return data;
+        }
+      };
+
+      quotes = {
+        async getRandomQuotes() {
+          const lt = this.lichessTools;
+          const data = await lt.comm.getData('quotes.json');
+          const quotes = data?.quotes;
+          if (!quotes?.length) return;
+
+          const keyed = quotes.map((quote) => ({ quote, key: lt.crc24(quote.text) }));
+          keyed.sort((a, b) => a.key - b.key);
+          return keyed.map(i=>i.quote);
         }
       };
 

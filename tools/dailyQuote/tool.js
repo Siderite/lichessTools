@@ -88,12 +88,12 @@
           .addClass('side')
           .prependTo('.lobby__side');
       }
-      const quotes = (await lt.comm.getData('quotes.json'))?.quotes;
-      if (quotes?.length) {
-        lt.global.setTimeout(async ()=>{
-          quotes.sort((a,b)=>lt.crc24(a.text)-lt.crc24(b.text));
-          const index =  Math.round(today.getTime()/86400000) % quotes.length;
-          const quote = quotes[index];
+      const date = Math.round(today.getTime()/86400000);
+      lt.api.quotes.getRandomQuotes().then(quotes=>{
+        if (!quotes.length) return;
+        const index =  date % quotes.length;
+        const quote = quotes[index];
+        lt.requestAF(()=>{
           $('.quote',elem).text(quote.text);
           $('.author',elem)
             .off('click',this.authorSearch)
@@ -106,9 +106,9 @@
               lt.storage.set('LiChessTools.closedQuote',today.toDateString());
               elem.remove();
             })
-        },100);
+        },'dailyQuote');
         this.quotes = quotes;
-      }
+      });
     }
 
   }
