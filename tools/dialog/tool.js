@@ -221,8 +221,17 @@
       options = { closeButton: !options.noCloseButton, ...options };
 
       const dialogWrapper = await lt.uiApi.dialog.domDialog(options);
-      const dialog = $(dialogWrapper.dialog)
+      const dialogElement = dialogWrapper.dialog;
+      const dialog = $(dialogElement)
         .addClass('lichessTools-dialog');
+      // Detaching instead of closing skips the style pass that a modal close forces over the
+      // whole document. The teardown other code hangs off the close event still has to run, and
+      // removal does not fire that event, so fire it at the element, then detach in case nothing
+      // listened to it.
+      dialogElement.dismissDialog = () => {
+        dialogElement.dispatchEvent(new Event('close'));
+        dialogElement.remove();
+      };
       const view = dialog.find('.dialog-content');
 
       if (options.noCloseButton) {

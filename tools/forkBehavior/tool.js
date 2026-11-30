@@ -125,15 +125,18 @@
           htmlText: selectElem[0].outerHTML + '<span class="dialog-actions"><button class="button submit">' + trans.noarg('ok') + '</button></span>'
         });
       }
+      const dismissForkDialog = (dialogElement, onDismissed) => {
+        dialogElement.dismissDialog();
+        onDismissed?.();
+      };
+      const clearHovering = () => analysis.explorer.setHovering(analysis.node.fen, null);
       $('dialog.lichessTools-forkBehavior-chessbase')
-        .each((i,e)=>e.close())
-        .remove();
+        .each((i,e)=>dismissForkDialog(e));
       dlg.showModal();
       let f;
       f=()=>{
         lt.uiApi.events.off('ply',f);
-        dlg.close();
-        lt.requestAF(()=>dlg.remove(),'forkBehavior.dlgRemove');
+        dismissForkDialog(dlg, clearHovering);
       };
       lt.uiApi.events.on('ply',f);
       $('<a class="lichessTools-infoIcon">')
@@ -143,7 +146,6 @@
         .attr('data-icon', lt.icon.InfoCircle)
         .appendTo(dlg);
       $(dlg)
-        .on('close', () => analysis.explorer.setHovering(analysis.node.fen, null))
         .addClass('lichessTools-forkBehavior-chessbase');
       selectElem = $('select,ul', dlg).eq(0);
       const makeMove = (ev) => {
@@ -152,7 +154,7 @@
         if (!val) {
           return;
         }
-        dlg.close();
+        dismissForkDialog(dlg, clearHovering);
         const [uci, path] = val.split(' ');
         if (path) {
           analysis.userJumpIfCan(path);
@@ -222,7 +224,7 @@
           case 'ArrowLeft':
             ev.preventDefault();
             ev.stopPropagation();
-            dlg.close();
+            dismissForkDialog(dlg, clearHovering);
             break;
         };
       };

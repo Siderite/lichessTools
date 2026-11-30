@@ -1,35 +1,54 @@
 (() => {
+  const dbQueues = new Map();
   class IndexedDbStorage {
     async getItem(key) {
       const dbInfo = this.getDbInfo(key);
-      const db = await this.dbConnect(dbInfo);
-      const store = db.transaction([dbInfo.storeName],'readonly').objectStore(dbInfo.storeName);
-      const result = store.get(dbInfo.itemName);
-      return await this.actionPromise(result,true);
+      return this.queueDb(dbInfo, (db) => {
+        const store = db.transaction([dbInfo.storeName],'readonly').objectStore(dbInfo.storeName);
+        return this.actionPromise(store.get(dbInfo.itemName),true);
+      });
     }
 
     async setItem(key, value) {
       const dbInfo = this.getDbInfo(key);
-      const db = await this.dbConnect(dbInfo);
-      const store = db.transaction([dbInfo.storeName],'readwrite').objectStore(dbInfo.storeName);
-      const result = store.put(value, dbInfo.itemName);
-      return await this.actionPromise(result,true);
+      return this.queueDb(dbInfo, (db) => {
+        const store = db.transaction([dbInfo.storeName],'readwrite').objectStore(dbInfo.storeName);
+        return this.actionPromise(store.put(value, dbInfo.itemName),true);
+      });
     }
 
     async removeItem(key) {
       const dbInfo = this.getDbInfo(key);
-      const db = await this.dbConnect(dbInfo);
-      const store = db.transaction([dbInfo.storeName],'readwrite').objectStore(dbInfo.storeName);
-      const result = store.delete(dbInfo.itemName);
-      return await this.actionPromise(result,true);
+      return this.queueDb(dbInfo, (db) => {
+        const store = db.transaction([dbInfo.storeName],'readwrite').objectStore(dbInfo.storeName);
+        return this.actionPromise(store.delete(dbInfo.itemName),true);
+      });
     }
 
     async clearStore(key) {
       const dbInfo = this.getDbInfo(key, true);
-      const db = await this.dbConnect(dbInfo);
-      const store = db.transaction([dbInfo.storeName],'readwrite').objectStore(dbInfo.storeName);
-      const result = store.clear();
-      return await this.actionPromise(result,true);
+      return this.queueDb(dbInfo, (db) => {
+        const store = db.transaction([dbInfo.storeName],'readwrite').objectStore(dbInfo.storeName);
+        return this.actionPromise(store.clear(),true);
+      });
+    }
+
+    async getAllItems(key) {
+      const dbInfo = this.getDbInfo(key, true);
+      return this.queueDb(dbInfo, (db) => {
+        const store = db.transaction([dbInfo.storeName],'readonly').objectStore(dbInfo.storeName);
+        return this.readCursor(store.openCursor(), db);
+      });
+    }
+
+    async setItems(entries) {
+      if (!entries?.length) return;
+      const dbInfo = this.getDbInfo(entries[0][0], true);
+      return this.queueDb(dbInfo, (db) => {
+        const store = db.transaction([dbInfo.storeName],'readwrite').objectStore(dbInfo.storeName);
+        return Promise.all(entries.map(([key, value]) => this.actionPromise(store.put(value, this.getDbInfo(key).itemName))))
+          .finally(()=>db.close());
+      });
     }
 
     getDbInfo(key, ignoreItem) {
@@ -42,25 +61,23 @@
 
     async removeAllBy(key, fieldName, method, threshold) {
       const dbInfo = this.getDbInfo(key);
-      let db = await this.dbConnect(dbInfo);
-
-      let store = db.transaction([dbInfo.storeName],'readwrite').objectStore(dbInfo.storeName);
-      if (!store.indexNames.contains(fieldName)) {
-        db.close();
-        db = await this.upgradeDbWithIndex(dbInfo, fieldName);
-        store = db.transaction([dbInfo.storeName],'readwrite').objectStore(dbInfo.storeName);
-      }
-      const index = store.index(fieldName);
-
-      let range;
-      if (method === 'upperBound') {
-        range = IDBKeyRange.upperBound(threshold, true); // Exclusive upper bound
-      } else {
+      if (method !== 'upperBound') {
         throw new Error(`Unsupported method: ${method}. Only 'upperBound' is supported.`);
       }
+      return this.queueDb(dbInfo, (db) => this.removeByIndex(db, dbInfo, fieldName, threshold));
+    }
 
+    async removeByIndex(db, dbInfo, fieldName, threshold) {
+      let store = db.transaction([dbInfo.storeName],'readwrite').objectStore(dbInfo.storeName);
+      let currentDb = db;
+      if (!store.indexNames.contains(fieldName)) {
+        currentDb.close();
+        currentDb = await this.upgradeDbWithIndex(dbInfo, fieldName);
+        store = currentDb.transaction([dbInfo.storeName],'readwrite').objectStore(dbInfo.storeName);
+      }
+      const range = IDBKeyRange.upperBound(threshold, true);
+      const request = store.index(fieldName).openCursor(range);
       const deletions = [];
-      const request = index.openCursor(range);
 
       return new Promise((resolve, reject) => {
         request.onsuccess = (event) => {
@@ -70,15 +87,15 @@
             cursor.continue();
           } else {
             Promise.all(deletions)
-              .then(() => resolve({ length: deletions.length }))
+              .then(()=>resolve({ length: deletions.length }))
               .catch(reject)
               .finally(()=>{
-                db.close();
+                currentDb.close();
               });
           }
         };
-
         request.onerror = (event) => {
+          currentDb.close();
           reject(new Error(`Cursor error: ${event.target.error}`));
         };
       });
@@ -94,6 +111,7 @@
           store.createIndex(fieldName, fieldName, { unique: false });
         };
 
+        request.onblocked = () => reject(new Error('Upgrade blocked: another connection holds '+dbInfo.dbName));
         request.onsuccess = (event) => {
           resolve(event.target.result);
         };
@@ -103,6 +121,38 @@
         };
       });
     }
+
+    readCursor(request, db) {
+      const items = [];
+      return new Promise((resolve, reject) => {
+        request.onsuccess = (event) => {
+          const cursor = event.target.result;
+          if (cursor) {
+            items.push(cursor.result);
+            cursor.continue();
+          } else {
+            db.close();
+            resolve(items);
+          }
+        };
+        request.onerror = (event) => {
+          db.close();
+          reject(event.target.error);
+        };
+      });
+    }
+
+    // Only one connection lifecycle per dbName may be live at a time: concurrent opens on the
+    // same database block each other, and an upgrade blocks every other connection. Chaining the
+    // per-db tail keeps writes, reads and index upgrades from interleaving into blocked errors.
+    queueDb(dbInfo, work) {
+      const previous = dbQueues.get(dbInfo.dbName);
+      const chain = (previous ?? this.emptyQueue).then(()=>this.dbConnect(dbInfo)).then((db)=>work(db));
+      dbQueues.set(dbInfo.dbName, chain.catch(()=>null));
+      return chain;
+    }
+
+    emptyQueue = Promise.resolve();
 
     actionPromise(res,closeAtEnd) {
       return new Promise((resolve, reject) => {
@@ -159,14 +209,16 @@
             dbInfo.upgrade?.(e, store);
           };
           result.onblocked = ()=>{
-            throw new Error("Database is blocked, connection must be open elsewhere.")
+            reject(new Error('Open blocked: another connection holds '+dbInfo.dbName));
           };
         };
-      });
 
-      versionCheckRequest.onerror = (event) => {
-        globalThis.console.error("Database version check failed:", event.target.errorCode);
-      };
+        versionCheckRequest.onblocked = () => reject(new Error('Version check blocked for '+dbInfo.dbName));
+
+        versionCheckRequest.onerror = (event) => {
+          reject(event.target.error ?? 'IndexedDB version check failed');
+        };
+      });
     }
   }
 

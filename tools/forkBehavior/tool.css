@@ -100,3 +100,14 @@ body.lichessTools dialog.lichessTools-forkBehavior-chessbase button.close-button
 body.lichessTools .analyse__tools.lichessTools-forkBehavior-hidden .analyse__fork {
   display:none;
 }
+
+// use 3 columns for analyse__fork to take less space
+body.lichessTools .analyse__tools .analyse__fork {
+  container-type: inline-size;
+}
+
+@container (min-width: 350px) {
+  body.lichessTools .analyse__tools .analyse__fork move {
+    flex-basis: 33%;
+  }
+}
