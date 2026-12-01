@@ -69,12 +69,23 @@
       }
     };
 
+    getOverlayChessground = () => {
+      if (!this.isMobile) return;
+      const lt = this.lichessTools;
+      const $ = lt.$;
+      return $('.main-board div.cg-wrap.lichessTools-boardOverlay').prop('chessground');
+    };
+
     waitForChessground = () => {
       const lt = this.lichessTools;
-      const lichess = lt.lichess;
-      this.chessground = lt.getChessground() || $('div.cg-wrap.lichessTools-boardOverlay')[0]?.chessground;
+      this.chessground = lt.getChessground() || this.getOverlayChessground();
       if (!this.chessground) {
-        lt.global.setTimeout(this.waitForChessground, 500);
+        if (!this.timeout) {
+          this.timeout = lt.global.setTimeout(()=>{
+            this.timeout = 0;
+            this.waitForChessground();
+          }, 500);
+        }
         return;
       }
       if (this.options.enabled) {
@@ -88,13 +99,16 @@
       const value = lt.currentOptions.getValue('shapeRank');
       this.options = { enabled: value };
       this.logOption('Show the order of arrows and circles', value);
+      if (!lichess.analysis) return;
+
       lt.pubsub.off('lichessTools.shapeRank', this.waitForChessground);
       lt.pubsub.off('lichessTools.redraw', this.waitForChessground);
+      this.isMobile = lt.isMobile() || lt.isTouchDevice();
       if (this.options.enabled) {
         lt.pubsub.on('lichessTools.shapeRank', this.waitForChessground);
         lt.pubsub.on('lichessTools.redraw', this.waitForChessground);
+        this.waitForChessground();
       }
-      this.waitForChessground();
     }
 
   }
