@@ -12,6 +12,7 @@ For team leaders, displays a member count chart on the team page and optionally 
 
 ## Leader Teams Management
 
+- **_deleted key**: a marker key inside the per-team Map, not a date key; day history is kept so regaining leadership restores the chart.
 - **ensureLeaderTeams()**: If leaderTeams not exists → loads from indexedDB key `lichessTools/LT/teamData` (JSON.parse array of [k,v] pairs → Map per team with inner Map); if empty → fetches lt.api.team.getLeaderTeams(), adds each team.id to leaderTeams with empty inner Map.
 - **saveLeaderTeams()**: Saves leaderTeams entries as array [k,[...v.entries()]] to indexedDB key `lichessTools/LT/teamData`.
 
@@ -25,11 +26,11 @@ For team leaders, displays a member count chart on the team page and optionally 
 ## Team Page Handling (handleTeamPage)
 
 - Extracts teamName from pathname `/team/team` regex; if no or 'me' → skip. userId lowercase. isLeader = section.team-show__meta a href includes userId length > 0.
-- ensureLeaderTeams(); teamData=leaderTeams.get(teamName). If NOT leader: if teamData exists → delete, saveLeaderTeams(); return. If leader and teamData exists: container=.team-show__content__col2; canvas=drawTeamChart(teamData,container.width); if canvas: adds lichessTools-memberCount class, title "LiChess Tools - member count chart", appends to container. If no teamData → set new Map, saveLeaderTeams().
+- ensureLeaderTeams(); teamData=leaderTeams.get(teamName). If NOT leader: if teamData exists → set `_deleted` on the inner Map (day history kept, team not removed), saveLeaderTeams(); return. If leader and teamData exists: container=.team-show__content__col2; canvas=drawTeamChart(teamData,container.width); if canvas: adds lichessTools-memberCount class, title "LiChess Tools - member count chart", appends to container. If no teamData → set new Map, saveLeaderTeams().
 
 ## Stats Update (updateStats)
 
-- ensureLeaderTeams(); if leaderTeams.size=0 → return. timeKey=new Date().toISOString().slice(0,10). For each team: existingData.get(timeKey) not exists → fetches lt.api.team.getTeam(team); if no data → delete team, save=true; else → set(timeKey,{nbMembers:teamData.nbMembers},save=true). If notification enabled: prev/curr from slice(-2) of existingData entries; if prev+curr+!curr.notifSeen and currMembers>prevMembers → fetches lt.api.team.getTeam(team), creates notification with entry id='teamStats_'+team, isNew:true, icon Group, href `/team/encodedTeam`, content strong teamData.name + span newMembersText(currMembers-prevMembers), handler sets curr.notifSeen=true savesLeaderTeams; adds via lt.notifications.add(notification). If save → saveLeaderTeams().
+- ensureLeaderTeams(); if leaderTeams.size=0 → return. timeKey=new Date().toISOString().slice(0,10). For each team: existingData.get(timeKey) not exists → fetches lt.api.team.getTeam(team); if no data → set `_deleted` on the inner Map (day history kept), save=true; else → set(timeKey,{nbMembers:teamData.nbMembers},save=true). If notification enabled: prev/curr from slice(-2) of existingData entries; if prev+curr+!curr.notifSeen and currMembers>prevMembers → fetches lt.api.team.getTeam(team), creates notification with entry id='teamStats_'+team, isNew:true, icon Group, href `/team/encodedTeam`, content strong teamData.name + span newMembersText(currMembers-prevMembers), handler sets curr.notifSeen=true savesLeaderTeams; adds via lt.notifications.add(notification). If save → saveLeaderTeams().
 
 ## Preference
 

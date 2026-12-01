@@ -33,35 +33,36 @@
       }
     }
 
+    deletedKey = '_deleted';
+
     drawTeamChart = (teamMap, width) => {
       if (!teamMap.size) return;
 
-      const canvas = document.createElement("canvas");
+      const canvas = document.createElement('canvas');
       canvas.width = width;
       canvas.height = Math.floor(width/1.75);
 
-      // Convert dates to real Date objects and sort
       const entries = Array.from(teamMap.entries())
-        .filter(k=>k!='_deleted')
+        .filter(([dateKey])=>dateKey != this.deletedKey)
         .map(([dateStr, data]) => ({
           date: new Date(dateStr),
           value: data.nbMembers
         }))
         .sort((a, b) => a.date - b.date);
-      const dates = entries.map(e => e.date);
+      if (!entries.length) return;
       const values = entries.map(e => e.value);
 
       const minVal = Math.min(...values);
       const maxVal = Math.max(...values);
       const valRange = maxVal - minVal || 1;
 
-      const minDate = dates[0];
-      const maxDate = dates[dates.length - 1];
+      const minDate = entries[0].date;
+      const maxDate = entries.at(-1).date;
       const timeRange = maxDate - minDate || 86400000; // at least 1 day
 
       const w = canvas.width;
       const h = canvas.height;
-      const ctx = canvas.getContext("2d");
+      const ctx = canvas.getContext('2d');
 
       ctx.clearRect(0, 0, w, h);
 
@@ -71,77 +72,66 @@
       const padBottom = 45;
       const plotW = w - padLeft - padRight;
       const plotH = h - padTop - padBottom;
+      const yTicks = 5;
 
-      // background
-      ctx.fillStyle = "#f8f8f8";
+      ctx.fillStyle = '#f8f8f8';
       ctx.fillRect(0, 0, w, h);
 
-      // horizontal grid lines
-      ctx.strokeStyle = "#eee";
+      ctx.strokeStyle = '#eee';
       ctx.lineWidth = 1;
-      for (let i = 0; i <= 5; i++) {
-        const y = padTop + (plotH * i) / 5;
+      for (let i = 0; i <= yTicks; i++) {
+        const y = padTop + (plotH * i) / yTicks;
         ctx.beginPath();
         ctx.moveTo(padLeft, y);
         ctx.lineTo(w - padRight, y);
         ctx.stroke();
       }
 
-      // line
-      ctx.strokeStyle = "#4499EE";
+      const pts = entries.map(entry => ({
+        x: padLeft + ((entry.date - minDate) / timeRange) * plotW,
+        y: padTop + plotH * (1 - (entry.value - minVal) / valRange),
+        label: entry.date.toISOString().slice(5, 10) // MM-DD
+      }));
+
+      ctx.strokeStyle = '#4499EE';
       ctx.lineWidth = 2;
-      ctx.lineJoin = "round";
-      ctx.lineCap = "round";
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
       ctx.beginPath();
 
-      entries.forEach((entry, i) => {
-        const x = padLeft + ((entry.date - minDate) / timeRange) * plotW;
-        const normalized = (entry.value - minVal) / valRange;
-        const y = padTop + plotH * (1 - normalized);
-
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+      pts.forEach((p, i) => {
+        if (i === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
       });
       ctx.stroke();
 
-      // points
-      ctx.fillStyle = "#0066cc";
-      entries.forEach(entry => {
-        const x = padLeft + ((entry.date - minDate) / timeRange) * plotW;
-        const normalized = (entry.value - minVal) / valRange;
-        const y = padTop + plotH * (1 - normalized);
-
+      ctx.fillStyle = '#0066cc';
+      pts.forEach(p => {
         ctx.beginPath();
-        ctx.arc(x, y, 3, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
         ctx.fill();
       });
 
-      // x-axis labels (dates)
-      ctx.fillStyle = "#333";
-      ctx.font = "11px sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "top";
+      ctx.fillStyle = '#333';
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
 
-      const labelStep = Math.max(1, Math.floor(entries.length / 6));
-      entries.forEach((entry, i) => {
-        if (i % labelStep !== 0 && i !== entries.length - 1) return;
-
-        const x = padLeft + ((entry.date - minDate) / timeRange) * plotW;
-        const label = entry.date.toISOString().slice(5, 10); // MM-DD
-        ctx.fillText(label, x, h - padBottom + 8);
+      const labelStep = Math.max(1, Math.floor(pts.length / 6));
+      pts.forEach((p, i) => {
+        if (i % labelStep !== 0 && i !== pts.length - 1) return;
+        ctx.fillText(p.label, p.x, h - padBottom + 8);
       });
 
-      // y-axis labels
-      ctx.textAlign = "right";
-      ctx.textBaseline = "middle";
-      for (let i = 0; i <= 5; i++) {
-        const val = Math.round(minVal + (valRange * (5 - i)) / 5);
-        const y = padTop + (plotH * i) / 5;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i <= yTicks; i++) {
+        const val = Math.round(minVal + (valRange * (yTicks - i)) / yTicks);
+        const y = padTop + (plotH * i) / yTicks;
         ctx.fillText(val.toLocaleString(), padLeft - 8, y);
       }
 
-      // axis lines
-      ctx.strokeStyle = "#999";
+      ctx.strokeStyle = '#999';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(padLeft, padTop);
@@ -169,16 +159,15 @@
 
       if (!isLeader) {
         if (teamData) {
-          console.warn('Not a leader: deleting data for team name',teamName);
-          //this.leaderTeams.delete(teamName);
-          teamData?.set('_deleted',true);
+          lt.global.console.warn('Not a leader: deleting data for team name',teamName);
+          teamData?.set(this.deletedKey,true);
           this.saveLeaderTeams();
         }
         return;
       }
 
       if (teamData) {
-        teamData.delete('_deleted');
+        teamData.delete(this.deletedKey);
         const container = $('.team-show__content__col2');
         if (container.length) {
           const canvas = this.drawTeamChart(teamData, container.width());
@@ -206,26 +195,26 @@
       let save = false;
       for (const team of this.leaderTeams.keys()) {
         const existingData = this.leaderTeams.get(team);
+        let teamData;
         if (!existingData.get(timeKey)) {
-          const teamData = await lt.api.team.getTeam(team);
+          teamData = await lt.api.team.getTeam(team);
           if (!teamData) {
-            console.warn('Team not found: deleting data for team',team);
-            //this.leaderTeams.delete(team);
-            existingData.set('_deleted',true);
+            lt.global.console.warn('Team not found: deleting data for team',team);
+            existingData.set(this.deletedKey,true);
             save = true;
             continue;
           }
-          existingData.delete('_deleted');
+          existingData.delete(this.deletedKey);
           existingData.set(timeKey,{ nbMembers: teamData.nbMembers });
           save = true;
         }
-        if (this.options.notification && !existingData.get('_deleted')) {
+        if (this.options.notification && !existingData.get(this.deletedKey)) {
           const [prev, curr] = [...existingData].slice(-2).map(a=>a[1]);
           if (prev && curr && !curr.notifSeen) {
             const currMembers = curr.nbMembers || 0;
             const prevMembers = prev.nbMembers || 0;
             if (currMembers>prevMembers) {
-              const teamData = await lt.api.team.getTeam(team);
+              teamData ||= await lt.api.team.getTeam(team);
               const notification = {
                 getEntries: async () => {
                   const entry = {
@@ -301,6 +290,8 @@
       };
       if (this.options.memberCount) {
         await this.handleTeamPage();
+      }
+      if (this.options.memberCount || this.options.notification) {
         await this.updateStats();
       }
     }

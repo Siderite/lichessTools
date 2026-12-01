@@ -31,39 +31,38 @@
       const lt = this.lichessTools;
       const $ = lt.$;
       const trans = lt.translator;
-      if (this.options.report) {
-        const tvButton = $('#powerTip .upt__actions a.btn-rack__btn[href$="/tv"]');
-        if (tvButton.length) {
-          const container = tvButton.closest('.upt__actions');
-          const el = $('a.playerExtraButtons-report',container);
-          if (!el.length) {
-            const m = /@\/(?<userId>[^\/]+)\/tv/.exec(tvButton.attr('href'));
-            const userId = m.groups.userId;
-            $('<a class="btn-rack__btn playerExtraButtons-report">')
-              .attr('data-icon',lt.icon.CautionTriangle)
-              .attr('target','_blank')
-              .attr('title',trans.noarg('playerExtraButtons.report'))
-              .attr('href','/report?username='+encodeURIComponent(userId))
-              .insertBefore(tvButton);
-          }
+      if (!this.options.report) return;
+      const tvButton = $('#powerTip .upt__actions a.btn-rack__btn[href$="/tv"]');
+      if (tvButton.length) {
+        const container = tvButton.closest('.upt__actions');
+        const el = $('a.playerExtraButtons-report',container);
+        if (!el.length) {
+          const m = /@\/(?<userId>[^\/]+)\/tv/.exec(tvButton.attr('href'));
+          const userId = m.groups.userId;
+          $('<a class="btn-rack__btn playerExtraButtons-report">')
+            .attr('data-icon',lt.icon.CautionTriangle)
+            .attr('target','_blank')
+            .attr('title',trans.noarg('playerExtraButtons.report'))
+            .attr('href','/report?username='+encodeURIComponent(userId))
+            .insertBefore(tvButton);
         }
-        const reportButton = $('main.report div.form-actions button[type=submit]');
-        if (reportButton.length) {
-          const container = reportButton.closest('.form-actions');
-          const el = $('button.playerExtraButtons-report',container);
-          if (!el.length) {
-            const userId = $('input[name=username]').val();
-            if (userId) {
-              $('<button type="button" class="submit button button-red text playerExtraButtons-report">')
-                .attr('data-icon',lt.icon.CautionTriangle)
-                .text(trans.noarg('playerExtraButtons.report'))
-                .on('click',async (ev)=>{
-                  ev.preventDefault();
-                  await lt.api.relation.blockPlayer(userId);
-                  reportButton.closest('form')[0].submit();
-                })
-                .insertBefore(reportButton);
-            }
+      }
+      const reportButton = $('main.report div.form-actions button[type=submit]');
+      if (reportButton.length) {
+        const container = reportButton.closest('.form-actions');
+        const el = $('button.playerExtraButtons-report',container);
+        if (!el.length) {
+          const userId = $('input[name=username]').val();
+          if (userId) {
+            $('<button type="button" class="submit button button-red text playerExtraButtons-report">')
+              .attr('data-icon',lt.icon.CautionTriangle)
+              .text(trans.noarg('playerExtraButtons.report'))
+              .on('click',async (ev)=>{
+                ev.preventDefault();
+                await lt.api.relation.blockPlayer(userId);
+                reportButton.closest('form')[0].submit();
+              })
+              .insertBefore(reportButton);
           }
         }
       }
