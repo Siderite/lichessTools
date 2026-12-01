@@ -107,6 +107,7 @@ body.lichessTools .lobby__table:has(.lichessTools-recentGames) .lobby__start .lo
 
 body.lichessTools .lobby__table .lichessTools-recentGames {
   display: flex;
+  align-self: center;
   flex-direction: column;
   align-items: stretch;
   margin-top: 1em;
