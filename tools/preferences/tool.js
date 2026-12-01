@@ -717,8 +717,9 @@
       const trans = lt.translator;
       const lichess = lt.lichess;
       const $ = lt.$;
-      if (!$('#dasher_app *').length) return;
-      if ($('#dasher_app a.lichessTools-preferences').length) return;
+      const dasher = $('#dasher_app');
+      if (!dasher.children().length) return;
+      if (dasher.find('a.lichessTools-preferences').length) return;
 
       lt.loadCss('user.account');
       const isLoggedIn = !!lt.getUserId();
@@ -778,9 +779,9 @@
       const trans = lt.translator;
       const lichess = lt.lichess;
       const $ = lt.$;
+      if ($('#dasher_app a.lichessTools-ltHelp').length) return;
       const anchor = $('#dasher_app .lichessTools-preferences');
       if (!anchor.length) return;
-      if ($('#dasher_app a.lichessTools-ltHelp').length) return;
 
       $('<a class="text lichessTools-ltHelp">')
         .attr('data-icon', lt.icon.LightVerticalAndBottomRight)
@@ -811,7 +812,9 @@
       lt.global.clearInterval(this.interval);
       this.interval = lt.global.setInterval(this.addPreferencesMenu, 500);
       lt.global.clearInterval(this.interval2);
-      this.interval2 = lt.global.setInterval(this.addHelpMenu, 500);
+      if (this.options.ltHelp) {
+        this.interval2 = lt.global.setInterval(this.addHelpMenu, 500);
+      }
 
       if (this.redirectPageAliases()) return;
       if (!this.isPage()) return;
