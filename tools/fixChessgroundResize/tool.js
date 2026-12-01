@@ -22,7 +22,7 @@
       }
     }
 
-    monitorElement = (element, callback) => {
+    monitorElement = (element, callback, identity) => {
 
       const getElementAndParents = (el) => {
         const arr = [el];
@@ -43,7 +43,7 @@
             type: 'size',
             width,
             height,
-            element
+            element: entry.target
           });
         }
       });
@@ -59,6 +59,11 @@
         });
       });
 
+      const identityObserver = new MutationObserver(() => identity());
+      if (element.parentElement) {
+        identityObserver.observe(element.parentElement, {childList:true});
+      }
+
       resizeObserver.observe(element);
 
       elemAndParents.forEach(parent => {
@@ -72,30 +77,57 @@
       return () => {
         resizeObserver.disconnect();
         mutationObserver.disconnect();
+        identityObserver.disconnect();
       };
     }
 
+    _prevSize = null;
+    _prevRect = null;
+    _lastElement = null;
+    _lastAttribute = null;
+    _lastValue = null;
+
+    layoutMoveSearch = /(?:^|[;\s])(?:position|left|top|right|bottom|inset|width|height|margin|padding|transform|display|flex|grid|align|justify|order|float|clear|font-size|line-height|zoom)(?![-\w])\s*:/i
+
+    maybeMoved = (ev)=>{
+      if (ev?.type != 'position') return false;
+      if (!this._prevRect) return true;
+
+      const same = ev.element === this._lastElement && ev.attribute === this._lastAttribute && ev.value === this._lastValue;
+      this._lastElement = ev.element;
+      this._lastAttribute = ev.attribute;
+      this._lastValue = ev.value;
+      if (same) return false;
+      if (ev.attribute != 'style') return true;
+      // A style write that names no layout property cannot move the board.
+      return this.layoutMoveSearch.test(ev.value||'');
+    };
+
     fireResizeDirect = (ev)=>{
       const lt = this.lichessTools;
-      const $ = lt.$;
-      const container = $('.main-board cg-container');
-      const boardSize = container.css('width') || container.width()+'px';
+      const container = this.container;
+      if (!this.board || !container || !container.length) return;
       let fireEvent = false;
-      if (this._prevSize != boardSize) {
-        fireEvent = !!this._prevSize;
-        this._prevSize = boardSize;
-      }
-      if ((!fireEvent || !this._prevPos) && ev?.type=='position') {
-        const position = JSON.stringify(container.offset());
-        if (position != this._prevPos) {
-          fireEvent = !!this._prevPos;
-          this._prevPos = position;
+
+      if (ev?.type=='size') {
+        // The ResizeObserver entry carries the box, so no layout read is needed.
+        const size = (ev.width||0)+'x'+(ev.height||0);
+        if (size != this._prevSize) {
+          fireEvent = !!this._prevSize;
+          this._prevSize = size;
+        }
+      } else if (this.maybeMoved(ev)) {
+        // One native read; only a plausible CSS change reaches this point.
+        const box = this.board.getBoundingClientRect();
+        if (!this._prevRect || box.left != this._prevRect.left || box.top != this._prevRect.top) {
+          fireEvent = !!this._prevRect;
+          this._prevRect = {left:box.left,top:box.top};
         }
       }
+
       if (fireEvent) {
         lt.debug && lt.global.console.debug('Firing board resize event');
-        container
-          .trigger('resize');
+        container.trigger('resize');
       }
     };
     fireResize = lichessTools.debounce(this.fireResizeDirect,200);
@@ -105,15 +137,30 @@
         if (this.inCheckBoardPosition) return;
         this.inCheckBoardPosition = true;
         const lt = this.lichessTools;
-        if (lt.global.document.readyState != 'complete') return;
+        if (lt.global.document.readyState != 'complete') {
+          // Until the page is ready this is the only way to find the board.
+          if (!this.interval) this.interval = lt.global.setInterval(this.checkBoardPosition, 500);
+          return;
+        }
+        lt.global.clearInterval(this.interval);
+        this.interval = null;
         const $ = lt.$;
         const element = $('.main-board cg-board')[0];
         if (element!==this.board) {
           lt.debug && lt.global.console.debug('Resetting board element');
           if (this.cleanup) this.cleanup();
           this.board = element;
+          this.container = element ? $('.main-board cg-container') : null;
+          this._prevSize = null;
+          this._prevRect = null;
+          this._lastElement = null;
+          this._lastAttribute = null;
+          this._lastValue = null;
           if (element) {
-            this.cleanup = this.monitorElement(element,this.fireResize);
+            // Seed the baseline once so the first observed change is a real compare.
+            const seed = element.getBoundingClientRect();
+            if (seed) this._prevRect = {left:seed.left,top:seed.top};
+            this.cleanup = this.monitorElement(element, this.fireResize, this.checkBoardPosition);
           }
         }
       } finally {
@@ -123,13 +170,19 @@
 
     async start() {
       const lt = this.lichessTools;
-      const $ = lt.$;
       const value = lt.currentOptions.getValue('fixChessgroundResize');
       this.logOption('Fix Chessground resize', value);
       lt.global.clearInterval(this.interval);
-      if (!value) return;
-      this.fireResizeDirect({ type:'position' });
-      this.interval = lt.global.setInterval(this.checkBoardPosition, 500);
+      this.interval = null;
+      if (!value) {
+        if (this.cleanup) {
+          this.cleanup();
+          this.cleanup = null;
+        }
+        this.board = null;
+        return;
+      }
+      this.checkBoardPosition();
     }
   }
   LiChessTools.Tools.FixChessgroundResize = FixChessgroundResizeTool;

@@ -660,37 +660,43 @@
     }
 
     debounce(fn, wait) {
-      let timeout = null;
+      let scheduled = null;
       let isRunning = false;
+      let pendingArgs = null;
+      let pendingContext = null;
       const self = this;
 
-      return function() {
-        const context = this;
-        const args = arguments;
+      const execute = () => {
+        scheduled = null;
+        if (isRunning) return;
+        const args = pendingArgs;
+        const context = pendingContext;
+        pendingArgs = null;
+        pendingContext = null;
+        isRunning = true;
 
-        const execute = () => {
-          if (isRunning) return;
+        try {
+          const result = fn.apply(context, args);
 
-          isRunning = true;
-          timeout = null;
-
-          try {
-            const result = fn.apply(context, args);
-
-            if (result?.finally) {
-              result.finally(() => isRunning = false);
-            } else {
-              isRunning = false;
-            }
-          } catch (err) {
+          if (result?.finally) {
+            result.finally(() => isRunning = false);
+          } else {
             isRunning = false;
-            throw err;
           }
-        };
+        } catch (err) {
+          isRunning = false;
+          throw err;
+        }
+      };
 
-        const { clearTimeout, setTimeout } = self.global;
-        clearTimeout(timeout);
-        timeout = setTimeout(execute, wait);
+      return function() {
+        pendingArgs = arguments;
+        pendingContext = this;
+
+        // One timer per wait window; a call that arrives inside the window only
+        // refreshes the args, it never re-schedules.
+        if (scheduled !== null || isRunning) return;
+        scheduled = self.global.setTimeout(execute, wait);
       };
     }
 
