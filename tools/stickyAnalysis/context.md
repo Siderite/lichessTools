@@ -36,7 +36,8 @@ The `saveAnalysisPgn` method:
 
 The `retrievePgn` method:
 - Reads saved PGN from storage (zip decompressed)
-- Checks current FEN matches the saved PGN's FEN tag position (if different start positions, doesn't replace)
+- Compares `lt.getPositionFromFen` of the current FEN and the saved PGN's FEN tag (positions, not
+  FEN strings); a different start position aborts the restore
 - Sets textarea value and `lichess.analysis.pgnInput` to saved PGN
 
 When disabled: unsubscribes from redraw event, removes beforeunload listener.

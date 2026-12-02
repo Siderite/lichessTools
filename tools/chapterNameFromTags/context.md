@@ -31,5 +31,8 @@ On `#chapter-name` closest `.form-group`:
 ## Key Methods
 
 - `getPgn(studyId, chapterId)` → fetches chapter PGN via API or exportPgn
-- `setupButtons(studyId, chapterId)` → creates name suggestion buttons
+- `setupButtons(studyId, chapterId)` -> fetches the PGN, reads the dialog field, then calls the two name builders and appends the buttons
+- `getTagNames(pgn)` -> names from the Event and White/Black tags
+- `getMoveNames(co, pgn)` -> the first moves as text: the forced line, then the same line with its first reply and the variations in parentheses
+- `addNameButtons(names, chapterName, target)` -> one button per unique suggested name, skipping the current one
 - `async start()` → wraps editForm.toggle to trigger button setup after dialog opens

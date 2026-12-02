@@ -18,8 +18,7 @@
         lt.cache.memoizeAsyncFunction(lt.api.evaluation, 'getChessDb', { persist: 'session', interval: 1 * 86400 * 1000 });
         lt.cache.memoizeAsyncFunction(lt.api.evaluation, 'getLichess', { persist: 'session', interval: 1 * 86400 * 1000, minTime: 1 });
         lt.cache.memoizeAsyncFunction(lt.api.timeline, 'get', { persist: 'session', interval: 60 * 1000, keyPrefix: 'timeline_', minTime: 1 });
-        // The whole live list is one read; a card that asks about one streamer pays a route of its
-        // own, so the list is the shared answer and it is held for a minute only.
+        // The whole live streamer list is one read, cached for a minute.
         lt.cache.memoizeAsyncFunction(lt.api.streamer, 'getLiveStreamers', { persist: 'session', interval: 60 * 1000, minTime: 1000 });
         lt.cache.memoizeAsyncFunction(lt.api.user, 'getUsers', { persist: 'session', interval: 2 * 60 * 1000, minTime: 1000 });
         lt.cache.memoizeAsyncFunction(lt.api.user, 'getUserStatus', { persist: 'session', interval: 5 * 1000, minTime: 1000 });
@@ -32,13 +31,10 @@
         };
         lt.cache.memoizeAsyncFunction(lt.api.puzzle, 'getPuzzlesOfPlayerPageMemoized', { persist: 'local', interval: 30 * 86400 * 1000 });
         lt.cache.memoizeAsyncFunction(lt.api.game,'getLichessGameData', { persist: 'local', interval: 1 * 86400 * 1000 });
-        // The pair search answers the one question a crosstable cannot: which game to open for the
-        // rendered cross. It is only paid when a crosstable says games exist, so a session cache is
-        // enough and the fragment itself is held much longer.
+        // The pair search names the game to open for a rendered crosstable.
         lt.cache.memoizeAsyncFunction(lt.api.game, 'search', { persist: 'session', interval: 10 * 60 * 1000, minTime: 1000 });
         lt.cache.memoizeAsyncFunction(lt.api.user, 'getCrosstable', { persist: 'local', interval: 10 * 86400 * 1000, minTime: 5000 });
-        // The follow edge has no json route: the mini page answers it, one small page per name.
-        // A read that names no edge stays out of the cache so the next open can ask again.
+        // The follow edge has no json route: the mini page answers it, one page per name.
         lt.cache.memoizeAsyncFunction(lt.api.relation, 'followingUser', {
           persist: 'session', interval: 30 * 60 * 1000, minTime: 1000,
           keyFunction: (obj, funcName, args) => funcName + ':' + args[0],
@@ -46,23 +42,43 @@
         });
         lt.cache.memoizeAsyncFunction(lt.api.chessagine, 'analyseFen', { persist: 'local', interval: 10 * 86400 * 1000, minTime: 1100 });
         lt.cache.memoizeAsyncFunction(lt.api.chessinsights, 'getVideos', { persist: 'local', interval: 3600 * 1000, minTime: 10000 });
-
         lt.addRetries(lt.api.lichessladders, 'getLaddersId', 3);
         lt.addRetries(lt.api.lichessladders, 'getLadders', 3);
         lt.addRetries(lt.api.lichessladders, 'getSummary', 3);
         lt.addRetries(lt.api.lichessladders, 'getUserLadder', 3);
         lt.addRetries(lt.api.chessagine, 'analyseFen', 3);
         lt.addRetries(lt.api.chessinsights, 'getVideos', 3);
-
         lt.cache.memoizeAsyncFunction(lt.api.lichessladders, 'getLaddersId', { persist: 'local', interval: 10 * 86400 * 1000, minTime: 1100, resultFilter: (r)=>!!r });
         lt.cache.memoizeAsyncFunction(lt.api.lichessladders, 'getLadders', { persist: 'local', interval: 1 * 86400 * 1000, minTime: 1100, resultFilter: (r)=>!!r?.length });
         lt.cache.memoizeAsyncFunction(lt.api.lichessladders, 'getSummary', { persist: 'session', interval: 60 * 1000, minTime: 1000 });
         lt.cache.memoizeAsyncFunction(lt.api.lichessladders, 'getUserLadder', { persist: 'session', interval: 60 * 1000, minTime: 1000 });
-
         lt.cache.memoizeAsyncFunction(lt.api.wikiBooks, 'getWiki', { persist: 'session', interval: 3600 * 1000 });
-
         lt.cache.memoizeAsyncFunction(lt.api.quotes, 'getRandomQuotes', { persist: 'session', interval: 3600 * 1000 });
       }
+
+      walkPaged = async (getPage, startPage = 1, count = 1000) => {
+        let result = [];
+        let page = await getPage(startPage);
+        while (page) {
+          result=result.concat(page.paginator.currentPageResults);
+          result.nextPage = page.paginator.nextPage;
+          result.nbResults = page.paginator.nbResults;
+          count--;
+          page = count && result.nextPage
+            ? await getPage(page.paginator.nextPage)
+            : null;
+        }
+        return result;
+      };
+
+      queryString = (options, lead = '?') => {
+        const lt = this.lichessTools;
+        return options
+          ? lead + Object.keys(options)
+            .map(k => k + '=' + lt.global.encodeURIComponent(options[k]))
+            .join('&')
+          : '';
+      };
 
       blog = {
         async save(blogId, data) {
@@ -88,11 +104,7 @@
       study = {
         async getChapterPgn(studyId, chapterId, options) {
           const lt = this.lichessTools;
-          const query = options
-            ? '?' + Object.keys(options)
-              .map(k => k + '=' + lt.global.encodeURIComponent(options[k]))
-              .join('&')
-            : '';
+          const query = lt.api.queryString(options);
           const pgn = await lt.net.fetch({
             url: '/study/{studyId}/{chapterId}.pgn'+query,
             args: { studyId, chapterId }
@@ -161,20 +173,9 @@
 
         async getTopicStudies(topic, startPage = 1, count = 1000) {
           const lt = this.lichessTools;
-          let result = [];
-          const userId = lt.getUserId();
-          if (!userId) return result;
-          let page = await lt.net.json({ url: '/study/topic/{topic}/mine?page={page}', args: { topic: topic, page: startPage } })
-          while (page) {
-            result=result.concat(page.paginator.currentPageResults);
-            result.nextPage = page.paginator.nextPage;
-            result.nbResults = page.paginator.nbResults;
-            count--;
-            page = count && result.nextPage
-              ? await lt.net.json({ url: '/study/topic/{topic}/mine?page={page}', args: { topic: topic, page: page.paginator.nextPage } })
-              : null;
-          }
-          return result;
+          if (!lt.getUserId()) return [];
+          const getPage = (page)=>lt.net.json({ url: '/study/topic/{topic}/mine?page={page}', args: { topic, page } });
+          return await lt.api.walkPaged(getPage, startPage, count);
         }
       };
 
@@ -240,7 +241,6 @@
           const puzzles = []
           let result = await this.getPuzzlesOfPlayerPage(userId,1,0);
           puzzles.push(...result.puzzles);
-
           while (result.next) {
             result = await this.getPuzzlesOfPlayerPageMemoized(result.userId, result.next, result.count);
             puzzles.push(...result.puzzles);
@@ -264,11 +264,7 @@
 
         async getUserStatus(userIds, options) {
           const lt = this.lichessTools;
-          const query = options
-            ? '&' + Object.keys(options)
-              .map(k => k + '=' + lt.global.encodeURIComponent(options[k]))
-              .join('&')
-            : '';
+          const query = lt.api.queryString(options, '&');
           const arr = await lt.net.json({
             url: '/api/users/status?ids={ids}' + query,
             args: {
@@ -287,11 +283,7 @@
           return html;
         },
 
-        // A card page says it exists by answering. A head read asks the same question with no body
-        // at all, which is the cheapest way to ask it: an empty string is a page that is there, and
-        // `ignoreStatuses` turns a 404 into a null answer instead of a throw, so a null is the only
-        // absence these two can name. Both answer a plain yes/no, and a thrown read is left to the
-        // caller because a failed ask is not an absent card.
+        // A head read asks whether a card page exists; a null is the only absence.
         async isStreamer(userId) {
           const lt = this.lichessTools;
           if (!userId) return null;
@@ -371,11 +363,7 @@
       game = {
         async getPgns(gameIds, options) {
           const lt = this.lichessTools;
-          const query = options
-            ? '?' + Object.keys(options)
-              .map(k => k + '=' + lt.global.encodeURIComponent(options[k]))
-              .join('&')
-            : '';
+          const query = lt.api.queryString(options);
           const result = await lt.net.fetch(
             '/api/games/export/_ids' + query,
             {
@@ -396,11 +384,7 @@
 
         async getUserPgns(userId, options) {
           const lt = this.lichessTools;
-          const query = options
-            ? '?' + Object.keys(options)
-              .map(k => k + '=' + lt.global.encodeURIComponent(options[k]))
-              .join('&')
-            : '';
+          const query = lt.api.queryString(options);
           const pgn = await lt.net.fetch(
             {
               url: '/api/games/user/{userId}' + query,
@@ -412,11 +396,7 @@
 
         async getUserGamesJson(userId, options) {
           const lt = this.lichessTools;
-          const query = options
-            ? '?' + Object.keys(options)
-              .map(k => k + '=' + lt.global.encodeURIComponent(options[k]))
-              .join('&')
-            : '';
+          const query = lt.api.queryString(options);
           const result = await lt.net.json(
             {
               url: '/api/games/user/{userId}' + query,
@@ -429,9 +409,7 @@
           return result;
         },
 
-        // A pair search: the route answers with a paginator of games the two have played, newest
-        // first, and the panel only ever needs the first one. The query carries the ids, so the
-        // cache key takes them.
+        // A pair search: the route answers with a paginator of the games the two have played.
         async search(userId1, userId2, page = 1) {
           const lt = this.lichessTools;
           if (!userId1 || !userId2) throw new Error('search requires both players');
@@ -447,7 +425,7 @@
         async getMini(gameId, color) {
           const lt = this.lichessTools;
           const html = await lt.net.fetch({
-            url: '/game/{gameId}' + (color?.toLowerCase() == 'white' ? '/white' : '/black') + '/mini',
+            url: '/game/{gameId}' + (color?.toLowerCase() === 'white' ? '/white' : '/black') + '/mini',
             args: { gameId }
           });
           return html;
@@ -474,7 +452,6 @@
             $('<div>').append(html).find('a')
               .each((i,e)=>result.push(e));
           }
-
           const flip = (el)=>{
             const elem = $(el);
             const id = /(?:\/game)?\/(?<gameId>[^\/#\?]+)/.exec(elem.attr('href')).groups.gameId;
@@ -491,11 +468,10 @@
               .addClass('mini-game__clock--black');
             elem.empty().append([whitePlayer,board,blackPlayer]);
           };
-
           for (const elem of result) {
             const id = /(?:\/game)?\/(?<gameId>[^\/#\?]+)/.exec($(elem).attr('href')).groups.gameId;
-            const color = gameData.find(d=>d.id==id).color;
-            if (color?.toLowerCase()=='black') flip(elem);
+            const color = gameData.find(d=>d.id === id).color;
+            if (color?.toLowerCase() === 'black') flip(elem);
             elem.gameId = id;
           }
           return result;
@@ -514,9 +490,10 @@
         async getLichessGameData() {
           const lt = this.lichessTools;
           const startFen = encodeURIComponent('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
+          const explorerOptions = { noUserAgent: true, credentials: 'include', noRequestedWithHeader: true };
           let explorerInfo = {};
           try {
-            let data = await lt.net.json(`https://explorer.lichess.org/lichess?fen=${startFen}&source=analysis`,{ noUserAgent:true, credentials: 'include', noRequestedWithHeader: true });
+            let data = await lt.net.json(`https://explorer.lichess.org/lichess?fen=${startFen}&source=analysis`, explorerOptions);
             if (!data) throw new Error('could not get Explorer total games');
             explorerInfo.totalGames = (+data.white || 0)+(+data.draws || 0)+(+data.black || 0);
             const monthText = data.recentGames?.[0]?.month;
@@ -533,12 +510,12 @@
               explorerInfo.dbMonth = month;
               explorerInfo.monthText = `${year}-${month.padStart(2, '0')}`;
             }
-            data = await lt.net.json(`https://explorer.lichess.org/lichess?fen=${startFen}&since=${explorerInfo.monthText}&until=${explorerInfo.monthText}&source=analysis`,{ noUserAgent:true, credentials: 'include', noRequestedWithHeader: true });
+            data = await lt.net.json(`https://explorer.lichess.org/lichess?fen=${startFen}&since=${explorerInfo.monthText}&until=${explorerInfo.monthText}&source=analysis`, explorerOptions);
             if (!data) throw new Error('could not get Explorer last month games');
             explorerInfo.monthGames = (+data.white || 0)+(+data.draws || 0)+(+data.black || 0);
-            const bulletData = await lt.net.json(`https://explorer.lichess.org/lichess?fen=${startFen}&since=${explorerInfo.monthText}&until=${explorerInfo.monthText}&source=analysis&speeds=ultraBullet%2Cbullet`,{ noUserAgent:true, credentials: 'include', noRequestedWithHeader: true });
-            const fastData = await lt.net.json(`https://explorer.lichess.org/lichess?fen=${startFen}&since=${explorerInfo.monthText}&until=${explorerInfo.monthText}&source=analysis&speeds=blitz%2Crapid`,{ noUserAgent:true, credentials: 'include', noRequestedWithHeader: true });
-            const slowData = await lt.net.json(`https://explorer.lichess.org/lichess?fen=${startFen}&since=${explorerInfo.monthText}&until=${explorerInfo.monthText}&source=analysis&speeds=classical%2Ccorrespondence`,{ noUserAgent:true, credentials: 'include', noRequestedWithHeader: true });
+            const bulletData = await lt.net.json(`https://explorer.lichess.org/lichess?fen=${startFen}&since=${explorerInfo.monthText}&until=${explorerInfo.monthText}&source=analysis&speeds=ultraBullet%2Cbullet`, explorerOptions);
+            const fastData = await lt.net.json(`https://explorer.lichess.org/lichess?fen=${startFen}&since=${explorerInfo.monthText}&until=${explorerInfo.monthText}&source=analysis&speeds=blitz%2Crapid`, explorerOptions);
+            const slowData = await lt.net.json(`https://explorer.lichess.org/lichess?fen=${startFen}&since=${explorerInfo.monthText}&until=${explorerInfo.monthText}&source=analysis&speeds=classical%2Ccorrespondence`, explorerOptions);
             explorerInfo.bulletGames = (+bulletData.white || 0)+(+bulletData.draws || 0)+(+bulletData.black || 0);
             explorerInfo.fastGames = (+fastData.white || 0)+(+fastData.draws || 0)+(+fastData.black || 0);
             explorerInfo.slowGames = (+slowData.white || 0)+(+slowData.draws || 0)+(+slowData.black || 0);
@@ -681,9 +658,7 @@
           return streamers;
         },
 
-        // One route both ways: the handler carries `set: Boolean ?= true`, so the off half is
-        // the same call with the flag. A subscription is not a follow edge, which is why the
-        // panel keeps the two writes apart.
+        // One route both ways: the handler carries `set: Boolean ?= true`.
         async subscribe(userId, on) {
           const lt = this.lichessTools;
           await lt.net.fetch({
@@ -793,8 +768,6 @@
       flair = {
         async getList() {
           const lt = this.lichessTools;
-          /*const text = await lt.net.fetch(lt.assetUrl('flair/list.txt'));
-          return text.split(/[\r\n]+/).filter(f=>!!f);*/
           const result = await lt.comm.getData('flairs.json');
           return result.flairs;
         }
@@ -811,38 +784,18 @@
       relation = {
         async getFriends(startPage = 1, count = 1000) {
           const lt = this.lichessTools;
-          let result = [];
           const userId = lt.getUserId();
-          if (!userId) return result;
-          let page = await lt.net.json({ url: '/@/{userId}/following?page={page}', args: { userId: userId, page: startPage } })
-          while (page) {
-            result=result.concat(page.paginator.currentPageResults);
-            result.nextPage = page.paginator.nextPage;
-            result.nbResults = page.paginator.nbResults;
-            count--;
-            page = count && result.nextPage
-              ? await lt.net.json({ url: '/@/{userId}/following?page={page}', args: { userId: userId, page: page.paginator.nextPage } })
-              : null;
-          }
-          return result;
+          if (!userId) return [];
+          const getPage = (page)=>lt.net.json({ url: '/@/{userId}/following?page={page}', args: { userId, page } });
+          return await lt.api.walkPaged(getPage, startPage, count);
         },
 
         async getFollowers(startPage = 1, count = 1000) {
           const lt = this.lichessTools;
-          let result = [];
           const userId = lt.getUserId();
-          if (!userId) return result;
-          let page = await lt.net.json({ url: '/@/{userId}/followers?page={page}', args: { userId: userId, page: startPage } })
-          while (page) {
-            result=result.concat(page.paginator.currentPageResults);
-            result.nextPage = page.paginator.nextPage;
-            result.nbResults = page.paginator.nbResults;
-            count--;
-            page = count && result.nextPage
-              ? await lt.net.json({ url: '/@/{userId}/followers?page={page}', args: { userId: userId, page: page.paginator.nextPage } })
-              : null;
-          }
-          return result;
+          if (!userId) return [];
+          const getPage = (page)=>lt.net.json({ url: '/@/{userId}/followers?page={page}', args: { userId, page } });
+          return await lt.api.walkPaged(getPage, startPage, count);
         },
 
         async refreshFollowers() {
@@ -873,7 +826,7 @@
               const ac = activity[i];
               if (!ac?.follows?.in?.ids?.length) continue;
               const item = { interval: ac.interval, ids: ac?.follows?.in?.ids };
-              const index = data.follows.findIndex(it=>it.interval.start==item.interval.start);
+              const index = data.follows.findIndex(it=>it.interval.start === item.interval.start);
               if (index>=0) {
                 data.follows[index]=item;
                 continue;
@@ -894,8 +847,7 @@
           const allIds = data.follows.flatMap(f=>f.ids.map(id=>({ time: f.interval.start, id: id })));
           const ids = allIds.slice((startPage-1)*30,(startPage-1+count)*30);
           const users = await lt.api.user.getUsers(ids.map(i=>i.id));
-          const result = users.map(u=>({ user: { id:u.id, name: (u.title?u.title+' ':'')+u.username }, time: ids.find(i=>i.id==u.id).time }));
-          //const result = ids.map(u=>({ user: { id:u.id, name: u.id }, time: u.time }));
+          const result = users.map(u=>({ user: { id:u.id, name: (u.title?u.title+' ':'')+u.username }, time: ids.find(i=>i.id === u.id).time }));
           result.nbResults = allIds.length;
           result.nextPage = (startPage-1+count)*30 >= allIds.length ? undefined : startPage+count;
           return result;
@@ -911,9 +863,7 @@
           await lt.net.fetch({ url: '/api/rel/unblock/{userId}', args: { userId: userId } },{ method: 'POST' });
         },
 
-        // The mini page carries the relation button, and that button names the write it would make:
-        // an unfollow link means the edge already stands, so one page read answers one name. A
-        // caller that holds the page passes it in and pays nothing.
+        // The mini page carries the relation button, and the button names the write it makes.
         async followingUser(userId, mini = null) {
           const lt = this.lichessTools;
           const id = userId?.toLowerCase();
@@ -966,7 +916,6 @@
           const data = await lt.comm.getData('quotes.json');
           const quotes = data?.quotes;
           if (!quotes?.length) return;
-
           const keyed = quotes.map((quote) => ({ quote, key: lt.crc24(quote.text) }));
           keyed.sort((a, b) => a.key - b.key);
           return keyed.map(i=>i.quote);
@@ -1012,7 +961,6 @@
           if (!userId) throw new Error('getSummary requires being logged in');
           const laddersId = await this.getLaddersId(userId);
           if (!laddersId) return null;
-
           const result = await lt.comm.fetchText('https://api.lichessladders.com/users/'+lt.global.encodeURIComponent(laddersId)+'/notifications/summary');
           if (!result?.text) {
             throw new Error('Could not get the summary data Ladders id '+laddersId+' '+(result?.err||''));
@@ -1024,7 +972,6 @@
         async getUserChallenges(laddersId) {
           const lt = this.lichessTools;
           if (!laddersId) throw new Error('laddersId cannot be empty');
-
           const result = await lt.comm.fetchText('https://api.lichessladders.com/users/'+lt.global.encodeURIComponent(laddersId)+'/challenges');
           if (!result?.text) {
             throw new Error('Could not get user challenges for Ladders id '+laddersId+' '+(result?.err||''));
@@ -1035,7 +982,6 @@
 
         async getLadders() {
           const lt = this.lichessTools;
-
           const result = await lt.comm.fetchText('https://api.lichessladders.com/ladders');
           if (!result?.text) {
             throw new Error('Could not get the ladders data '+(result?.err||''));
@@ -1047,7 +993,6 @@
         async getUserLadders(laddersId) {
           const lt = this.lichessTools;
           if (!laddersId) throw new Error('laddersId cannot be empty');
-
           const result = await lt.comm.fetchText('https://api.lichessladders.com/users/'+laddersId+'/ladders');
           if (!result?.text) {
             throw new Error('Could not get the ladders data for Ladders id '+laddersId+' '+(result?.err||''));
@@ -1058,7 +1003,6 @@
 
         async getUpcomingChallenges() {
           const lt = this.lichessTools;
-
           const result = await lt.comm.fetchText('https://api.lichessladders.com/challenges/upcoming');
           if (!result?.text) {
             throw new Error('Could not get the upcoming challenges data '+(result?.err||''));
@@ -1069,7 +1013,6 @@
 
         async getLiveChallenges() {
           const lt = this.lichessTools;
-
           const result = await lt.comm.fetchText('https://api.lichessladders.com/challenges/live');
           if (!result?.text) {
             throw new Error('Could not get the live challenges data '+(result?.err||''));
@@ -1082,7 +1025,6 @@
           const lt = this.lichessTools;
           if (!laddersId) throw new Error('laddersId cannot be empty');
           if (!ladderId) throw new Error('ladderId cannot be empty');
-
           const result = await lt.comm.fetchText('https://api.lichessladders.com/ladders/'+ladderId+'/users/'+laddersId);
           if (!result?.text) {
             throw new Error('Could not get the ladders data for Ladders id '+laddersId+' and ladder id '+ladderId+' '+(result?.err||''));

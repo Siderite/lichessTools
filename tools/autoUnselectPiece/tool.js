@@ -29,7 +29,7 @@
         this._selected = null;
         return;
       }
-      if (square != this._selected?.square) {
+      if (square !== this._selected?.square) {
         this._selected = {
           square: square,
           time: Date.now()
@@ -39,6 +39,16 @@
       if (Date.now() - this._selected.time < this.options.seconds * 1000) return;
       this.unselectPiece();
       this.select(null);
+    };
+
+    unselectPiece = () => {
+      const lt = this.lichessTools;
+      const $ = lt.$;
+      const isLastMove = $('div.tview2 move:last-child').is('.active') || $('div.ruser-top + * div.buttons + *>:last-child')[0]?.className;
+      if (isLastMove) {
+        const callback = lt.getKeyHandler('down');
+        callback?.();
+      }
     };
 
     checkPieceSelection = () => {
@@ -59,13 +69,6 @@
       this.options = { seconds: +value };
       if (!this.options.seconds) return;
       if (!$('main').is('.round,.puzzle')) return;
-      this.unselectPiece = () => {
-        const isLastMove = $('div.tview2 move:last-child').is('.active') || $('div.ruser-top + * div.buttons + *>:last-child')[0]?.className;
-        if (isLastMove) {
-          const callback = lt.getKeyHandler('down');
-          callback?.();
-        }
-      };
       this.discoverChatInterval = lt.global.setInterval(this.checkPieceSelection, 500);
     }
 

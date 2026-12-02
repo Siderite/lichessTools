@@ -8,7 +8,8 @@ Shows common teams between two players in a crosstable page. Creates a link to t
 
 ### Team Cache
 
-`teamsCache` Map stores user teams fetched via `lt.api.team.getUserTeams()` for each hrefUserId extracted from `.game__meta__players a.user-link`.
+`teamsCache` Map stores user teams fetched via `lt.api.team.getUserTeams()` for each hrefUserId read
+from `.game__meta__players a.user-link` through `lt.userIdFromLink(e)`.
 
 ### Refresh Logic
 

@@ -23,7 +23,7 @@ When set to `true`, wraps `setGamebookOverride` and binds chapterChange event. W
 ## How It Works
 
 ### CSS Class Setting (`setCssClass`)
-Checks study exists + !study.relay (relay mode excluded). Gets override from `study.vm.gamebookOverride`. Class = `lichessTools-gamebook-` + override value. Removes all classes except the current one from body: filters out `['lichessTools-gamebook-play', 'lichessTools-gamebook-analyse']` excluding cls. Adds cls if override exists.
+Checks study exists + !study.relay (relay mode excluded). Gets override from `study.vm.gamebookOverride`. Class = `lichessTools-gamebook-` + override value. Removes all classes except the current one from body: filters out `['lichessTools-gamebook-play', 'lichessTools-gamebook-analyse']` excluding cls. Adds cls as an override value exists at all times.
 
 ### Event Binding
 - **pubsub**: listens to `lichessTools.chapterChange` → calls setCssClass

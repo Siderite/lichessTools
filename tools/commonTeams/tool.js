@@ -47,9 +47,7 @@
         .each((i, e) => {
           if (e.checkedCommonTeams) return;
           e.checkedCommonTeams = true;
-          const href = $(e).attr('href');
-          if (!href) return;
-          const hrefUserId = /\/([^\/\?]*?)$/.exec(href)?.[1]?.toLowerCase();
+          const hrefUserId = lt.userIdFromLink(e);
           if (!hrefUserId) return;
           promises.push((async () => {
             let teams = this.teamsCache.get(hrefUserId);

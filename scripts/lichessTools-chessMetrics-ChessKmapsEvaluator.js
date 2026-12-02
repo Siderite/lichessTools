@@ -72,38 +72,62 @@
       const counts = LiChessTools.Material.count(this.board);
       let whiteMaterial = LiChessTools.Material.value(this.board, 'white');
       let blackMaterial = LiChessTools.Material.value(this.board, 'black');
-      if (counts.white.bishop == 2) whiteMaterial += W.bishopPair;
-      if (counts.black.bishop == 2) blackMaterial += W.bishopPair;
+      if (counts.white.bishop === 2) whiteMaterial += W.bishopPair;
+      if (counts.black.bishop === 2) blackMaterial += W.bishopPair;
       if (counts.white.rook === 1 && counts.white.bishop + counts.white.knight >= 2 && counts.black.rook === 0) whiteMaterial += W.rookPenalty;
       if (counts.black.rook === 1 && counts.black.bishop + counts.black.knight >= 2 && counts.white.rook === 0) blackMaterial += W.rookPenalty;
       const diff = whiteMaterial - blackMaterial;
       return this.normalize(diff, W.range[0], W.range[1], 'M');
     }
+
     evaluatePieceActivity() {
       const W = ChessKmapsEvaluator.WEIGHTS.activity;
+      const parts = [
+        this.evaluateMobility(),
+        this.evaluateOpenFiles(),
+        this.evaluateOutposts(),
+        this.evaluateCentralControl(),
+        this.evaluateDiagonals(),
+        this.evaluateThreats()
+      ];
       let whiteScore = 0, blackScore = 0;
+      for (const [white, black] of parts) {
+        whiteScore += white;
+        blackScore += black;
+      }
+      const diff = whiteScore - blackScore;
+      return this.normalize(diff, W.range[0], W.range[1], 'A');
+    }
 
-      // Mobility: count pseudo-legal moves
+    evaluateMobility() {
+      const W = ChessKmapsEvaluator.WEIGHTS.activity;
+      let white = 0, black = 0;
       for (const sq of this.board.occupied) {
         const piece = this.board.get(sq);
         const moves = this.getPseudoLegalMoves(sq, piece);
-        if (piece.color === 'white') whiteScore += moves.length * W.mobility;
-        else blackScore += moves.length * W.mobility;
+        if (piece.color === 'white') white += moves.length * W.mobility;
+        else black += moves.length * W.mobility;
       }
+      return [white, black];
+    }
 
-      // Bonus for rooks and queens on open files
+    evaluateOpenFiles() {
+      const W = ChessKmapsEvaluator.WEIGHTS.activity;
+      let white = 0, black = 0;
       for (const sq of this.board.occupied) {
         const piece = this.board.get(sq);
-        if (piece.role === 'rook' || piece.role === 'queen') {
-          if (this.isOpenFile(sq & 7)) {
-            if (piece.color === 'white') whiteScore += W.openFile;
-            else blackScore += W.openFile;
-          }
+        if ((piece.role === 'rook' || piece.role === 'queen') && this.isOpenFile(sq & 7)) {
+          if (piece.color === 'white') white += W.openFile;
+          else black += W.openFile;
         }
       }
+      return [white, black];
+    }
 
-      // Knight outpost bonus
+    evaluateOutposts() {
+      const W = ChessKmapsEvaluator.WEIGHTS.activity;
       const outpostSquares = [19, 20, 27, 28, 35, 36, 43, 44]; // d/e files on ranks 3-6
+      let white = 0, black = 0;
       for (const sq of this.board.occupied) {
         const piece = this.board.get(sq);
         if (piece.role !== 'knight') continue;
@@ -119,30 +143,36 @@
             : (file > 0 && isPawn((rank + 1) * 8 + file - 1, 'black')) || (file < 7 && isPawn((rank + 1) * 8 + file + 1, 'black'));
           const enemyPawnAttack = this.canEverBeAttackedByPawn(sq, piece.color === 'black');
           if (!enemyPawnAttack) {
-            if (piece.color === 'white') whiteScore += pawnSupport ? W.outpostSupported : W.outpost;
-            else blackScore += pawnSupport ? W.outpostSupported : W.outpost;
+            if (piece.color === 'white') white += pawnSupport ? W.outpostSupported : W.outpost;
+            else black += pawnSupport ? W.outpostSupported : W.outpost;
           }
         }
       }
+      return [white, black];
+    }
 
-      // Central control
+    evaluateCentralControl() {
+      const W = ChessKmapsEvaluator.WEIGHTS.activity;
+      let white = 0, black = 0;
       for (const centerIdx of this.centralSquares) {
         let whiteAttacks = 0, blackAttacks = 0;
         for (const sq of this.board.occupied) {
           const piece = this.board.get(sq);
-          const attacks = piece.role === 'pawn'
-            ? this.getPawnAttacks(sq, piece.color === 'white')
-            : this.getPseudoLegalMoves(sq, piece);
+          const attacks = this.getAttackMoves(sq, piece);
           if (attacks.includes(centerIdx)) {
             if (piece.color === 'white') whiteAttacks++;
             else blackAttacks++;
           }
         }
-        if (whiteAttacks > blackAttacks) whiteScore += W.central;
-        else if (blackAttacks > whiteAttacks) blackScore += W.central;
+        if (whiteAttacks > blackAttacks) white += W.central;
+        else if (blackAttacks > whiteAttacks) black += W.central;
       }
+      return [white, black];
+    }
 
-      // Diagonal control
+    evaluateDiagonals() {
+      const W = ChessKmapsEvaluator.WEIGHTS.activity;
+      let white = 0, black = 0;
       const longDiagonals = [
         [0, 9, 18, 27, 36, 45, 54, 63], // a1-h8
         [7, 14, 21, 28, 35, 42, 49, 56]  // a8-h1
@@ -169,32 +199,36 @@
             }
           }
         }
-        if (whitePieceOnDiagonal) whiteScore += W.diagonalPiece;
-        if (blackPieceOnDiagonal) blackScore += W.diagonalPiece;
-        whiteScore += whiteAttacks * W.diagonalAttack;
-        blackScore += blackAttacks * W.diagonalAttack;
+        if (whitePieceOnDiagonal) white += W.diagonalPiece;
+        if (blackPieceOnDiagonal) black += W.diagonalPiece;
+        white += whiteAttacks * W.diagonalAttack;
+        black += blackAttacks * W.diagonalAttack;
       }
+      return [white, black];
+    }
 
-      // Threats
+    evaluateThreats() {
+      const W = ChessKmapsEvaluator.WEIGHTS.activity;
       const whiteKing = this.board.king.intersect(this.board.white).first();
       const blackKing = this.board.king.intersect(this.board.black).first();
+      let white = 0, black = 0;
       for (const sq of this.board.occupied) {
         const piece = this.board.get(sq);
         const isWhite = piece.color === 'white';
         const moves = piece.role === 'pawn'
           ? this.getPawnAttacks(sq, isWhite).concat(this.getPseudoLegalMoves(sq, piece))
-          : this.getPseudoLegalMoves(sq, piece);
+          : this.getAttackMoves(sq, piece);
         const oppKingIdx = isWhite ? blackKing : whiteKing;
         for (const move of moves) {
           const targetPiece = this.board.get(move);
           if (move === oppKingIdx) {
-            if (isWhite) whiteScore += W.kingThreat;
-            else blackScore += W.kingThreat;
+            if (isWhite) white += W.kingThreat;
+            else black += W.kingThreat;
           }
           if (targetPiece && targetPiece.color !== piece.color) {
             const value = this.pieceValues[targetPiece.role] || 0;
-            if (isWhite) whiteScore += value * W.pieceThreat;
-            else blackScore += value * W.pieceThreat;
+            if (isWhite) white += value * W.pieceThreat;
+            else black += value * W.pieceThreat;
           }
           if (piece.role === 'pawn') {
             const rank = sq >> 3;
@@ -204,19 +238,24 @@
             if ((isWhite && rank === 6) || (!isWhite && rank === 1)) {
               const target = this.board.get(nextIdx);
               if (!target || target.color !== piece.color) {
-                if (isWhite) whiteScore += W.pawnPush;
-                else blackScore += W.pawnPush;
+                if (isWhite) white += W.pawnPush;
+                else black += W.pawnPush;
               }
             }
           }
         }
       }
-
-      const diff = whiteScore - blackScore;
-      return this.normalize(diff, W.range[0], W.range[1], 'A');
+      return [white, black];
     }
+
     getPawnAttacks(idx) {
       return LiChessTools.MoveGen.attacks(this.board, idx);
+    }
+
+    getAttackMoves(sq, piece, control = false) {
+      return piece.role === 'pawn'
+        ? this.getPawnAttacks(sq, piece.color === 'white')
+        : this.getPseudoLegalMoves(sq, piece, control);
     }
 
     getPseudoLegalMoves(sq, piece, control) {
@@ -254,6 +293,7 @@
     isOpenFile(file) {
       return LiChessTools.PawnStructure.isOpenFile(this.board, file);
     }
+
     evaluatePawnStructure() {
       const W = ChessKmapsEvaluator.WEIGHTS.pawns;
       let whiteScore = 0, blackScore = 0;
@@ -264,12 +304,10 @@
         if (piece.color === 'white') whitePawns[sq & 7]++;
         else blackPawns[sq & 7]++;
       }
-
       for (let f = 0; f < 8; f++) {
         if (whitePawns[f] > 1) whiteScore += (whitePawns[f] - 1) * W.doubled;
         if (blackPawns[f] > 1) blackScore += (blackPawns[f] - 1) * W.doubled;
       }
-
       for (let f = 0; f < 8; f++) {
         if (whitePawns[f]) {
           const isIsolated = !whitePawns[Math.max(0, f - 1)] && !whitePawns[Math.min(7, f + 1)];
@@ -280,7 +318,6 @@
           if (isIsolated) blackScore += W.isolated;
         }
       }
-
       for (const sq of this.board.pawn) {
         const piece = this.board.get(sq);
         if (piece.color === 'white' && this.isPassedPawn(sq, true)) {
@@ -289,12 +326,10 @@
           blackScore += W.passed * (6 - (sq >> 3));
         }
       }
-
       const whiteIslands = this.countPawnIslands(whitePawns);
       const blackIslands = this.countPawnIslands(blackPawns);
       whiteScore += (whiteIslands - 1) * W.island;
       blackScore += (blackIslands - 1) * W.island;
-
       for (const sq of this.board.pawn) {
         const piece = this.board.get(sq);
         if (piece.color === 'white' && this.isBackwardPawn(sq, true)) {
@@ -304,7 +339,6 @@
           blackScore += this.isOpenFile(sq & 7) ? W.backwardOpen : W.backward;
         }
       }
-
       for (const sq of this.board.pawn) {
         const piece = this.board.get(sq);
         const isWhite = piece.color === 'white';
@@ -321,7 +355,6 @@
           }
         }
       }
-
       const diff = whiteScore - blackScore;
       return this.normalize(diff, W.range[0], W.range[1], 'P');
     }
@@ -348,9 +381,7 @@
       for (const sq of this.board.occupied) {
         const piece = this.board.get(sq);
         if (!piece || piece.color !== enemy) continue;
-        const moves = piece.role === 'pawn'
-          ? this.getPawnAttacks(sq, piece.color === 'white')
-          : this.getPseudoLegalMoves(sq, piece);
+        const moves = this.getAttackMoves(sq, piece);
         if (moves.includes(idx)) return true;
       }
       return false;
@@ -359,6 +390,7 @@
     isBackwardPawn(idx, isWhite) {
       return LiChessTools.PawnStructure.isBackward(this.board, idx, isWhite);
     }
+
     evaluateSpace() {
       const W = ChessKmapsEvaluator.WEIGHTS.space;
       let whiteScore = 0, blackScore = 0;
@@ -367,9 +399,7 @@
       for (const sq of this.board.occupied) {
         const piece = this.board.get(sq);
         const isWhite = piece.color === 'white';
-        const moves = piece.role === 'pawn'
-          ? this.getPawnAttacks(sq, isWhite)
-          : this.getPseudoLegalMoves(sq, piece, true);
+        const moves = this.getAttackMoves(sq, piece, true);
         for (const move of moves) {
           const rank = move >> 3;
           if (isWhite && rank >= 4) whiteControlled.add(move);
@@ -378,7 +408,6 @@
       }
       whiteScore += whiteControlled.size * W.control;
       blackScore += blackControlled.size * W.control;
-
       for (const idx of this.centralSquares) {
         const piece = this.board.get(idx);
         if (piece && piece.role === 'pawn') {
@@ -386,7 +415,6 @@
           else blackScore += W.centralPawn;
         }
       }
-
       for (const sq of this.board.occupied) {
         const piece = this.board.get(sq);
         if (!piece || piece.role === 'king') continue;
@@ -400,7 +428,6 @@
           else blackScore += penalty * W.trapped + W.trappedBase;
         }
       }
-
       const diff = whiteScore - blackScore;
       return this.normalize(diff, W.range[0], W.range[1], 'S');
     }

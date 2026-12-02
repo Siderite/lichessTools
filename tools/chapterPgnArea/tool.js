@@ -29,6 +29,10 @@
       }
     }
 
+    areaClass = 'lichessTools-chapterPgnArea';
+    areaSelector = 'div.form-group.' + this.areaClass;
+    copyButtonSelector = 'button.copy-me__button';
+
     setupAreaDirect = async () => {
       if (!this.options.enabled) return;
       const lt = this.lichessTools;
@@ -37,9 +41,9 @@
       const trans = lt.translator;
       const container = $('div.study__share form.form3');
       if (!container.length) return;
-      let group = $('div.form-group.lichessTools-chapterPgnArea', container);
+      let group = $(this.areaSelector, container);
       if (!group.length) {
-        group = $(`<div class="form-group lichessTools-chapterPgnArea">
+        group = $(`<div class="form-group ${this.areaClass}">
     <label class="form-label"></label>
     <div class="copy-me">
       <textarea spellcheck="false" readonly autoselect></textarea>
@@ -47,7 +51,7 @@
     </div>
 </div>`).appendTo(container);
         $('.form-label', group).text(trans.noarg('PGNText')).attr('title', trans.noarg('PGNTitle'));
-        $('button.copy-me__button',group)
+        $(this.copyButtonSelector, group)
           .attr('data-icon',lt.icon.Clipboard)
           .on('click',async ev=>{
             ev.preventDefault();
@@ -59,8 +63,7 @@
     };
     setupArea = this.lichessTools.debounce(this.setupAreaDirect, 500);
 
-    // Lichess's copy-me__button handler only reads input/anchor children, so the
-    // textarea display needs its own copy handler and checkmark flash.
+    // lichess's own copy handler ignores textarea children
     copyAreaPgn = async (group) => {
       const lt = this.lichessTools;
       const $ = lt.$;
@@ -85,7 +88,7 @@
         lt.announce(trans.noarg('clipboardDenied'));
         return;
       }
-      this.showCopyCheckmark($('button.copy-me__button', group));
+      this.showCopyCheckmark($(this.copyButtonSelector, group));
     };
 
     // application/x-chess-pgn is only honoured by some browsers; fall back to plain
@@ -118,7 +121,7 @@
       const $ = lt.$;
       const study = lichess?.analysis?.study;
       if (!study) return;
-      $('div.study__share form.form3 div.form-group.lichessTools-chapterPgnArea').remove();
+      $('div.study__share form.form3 ' + this.areaSelector).remove();
       lt.pubsub.off('lichessTools.redraw', this.setupArea);
       study.vm.toolTab = lt.unwrapFunction(study.vm.toolTab, 'chapterPgnArea');
       if (!value) return;

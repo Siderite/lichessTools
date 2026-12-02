@@ -42,4 +42,5 @@ textarea display would not be copied by it. The tool binds its own click handler
 - `supportedClipboardMime()` → PGN mime type when the clipboard supports it, else
   `text/plain`
 - `showCopyCheckmark(button)` → 1s `Checkmark`/`button-metal` swap and restore
-- `async start()` → wraps study.vm.toolTab to trigger setup after tool tab opens
+- `async start()` → subscribes `setupArea` to `lichessTools.redraw` (EmitRedraw, unsubscribed first
+  in `start()`) and wraps `study.vm.toolTab` so opening the tab schedules setup 200ms later

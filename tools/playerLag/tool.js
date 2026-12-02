@@ -75,9 +75,7 @@
       const userId = lt.getUserId();
       await $('.round__app .ruser-top a.user-link,.round__app .ruser-bottom a.user-link')
         .eachAsync(async (i, e) => {
-          const href = $(e).attr('href');
-          if (!href) return;
-          const hrefUserId = /\/([^\/\?]*?)$/.exec(href)?.[1]?.toLowerCase();
+          const hrefUserId = lt.userIdFromLink(e);
           if (!hrefUserId) return;
           const isPlayer = hrefUserId?.toLowerCase() == userId?.toLowerCase();
           if (!isPlayer) {

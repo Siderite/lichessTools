@@ -53,7 +53,7 @@
       const pos = this.prevPositions.at(-1);
       if (pos && pos.path != prevPath) {
         const prevNode = lichess.analysis.tree.nodeAtPath(prevPath);
-        if (lt.getNodePosition(prevNode) == pos.position) {
+        if (lt.getNodePosition(prevNode) === pos.position) {
           this.prevPositions.splice(-1, 1);
           lichess.analysis.userJump(pos.path);
           lt.analysisRedraw();

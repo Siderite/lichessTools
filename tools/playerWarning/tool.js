@@ -90,9 +90,7 @@
         rapidWeight = 1.5,
         classicalWeight = 2.0
       } = options;
-
       const valid = {};
-
       ['blitz','rapid','classical'].forEach(tc=>{
         const values = data?.[tc] || {}
         if (
@@ -103,17 +101,14 @@
           valid[tc] = values.rating;
         }
       });
-
       if (!valid.blitz || (!valid.rapid && !valid.classical)) {
         return {
           score: 0,
           explanation: `Insufficient valid data.`
         };
       }
-
       let slowRating = 0;
       let totalWeight = 0;
-
       if (valid.rapid) {
         slowRating += valid.rapid * rapidWeight;
         totalWeight += rapidWeight;
@@ -122,22 +117,66 @@
         slowRating += valid.classical * classicalWeight;
         totalWeight += classicalWeight;
       }
-
       const avgSlowRating = totalWeight > 0 ? slowRating / totalWeight : 0;
       const score = avgSlowRating - valid.blitz;
-
       const lines = [
         `Valid: ${Object.keys(valid).join(', ')}`,
         `Blitz: ${valid.blitz}`,
         `Slow weighted: ${avgSlowRating.toFixed(1)}`,
         `Suspicion Score: ${score >= 0 ? '+' : ''}${score.toFixed(1)}`,
       ];
-
       return {
         score: parseFloat(score.toFixed(1)),
         explanation: lines.join('\n')
       };
     }
+
+    perfWarnings = async (hrefUserId) => {
+      const lt = this.lichessTools;
+      const trans = lt.translator;
+      const warnings = [];
+      if (!this.options.disconnect && !this.options.sandbag) return warnings;
+      let timeControl = this.getTimeControl();
+      if (!timeControl || timeControl === 'ultrabullet') timeControl = 'blitz';
+      const data = await lt.api.user.getUserPerfStats(hrefUserId, timeControl);
+      const statCount = data?.stat?.count;
+      if (statCount && this.options.disconnect) {
+        const disconnectPercentage = +(statCount.disconnects) * 100 / +(statCount.all);
+        if (disconnectPercentage >= 3) {
+          warnings.push({
+            text: trans.pluralSame('percentageTitle', disconnectPercentage.toFixed(1)),
+            score: disconnectPercentage*15
+          });
+        }
+      }
+      const rating = data?.perf?.glicko?.rating;
+      const highest = data?.stat?.highest?.int;
+      if (highest && rating && this.options.sandbag) {
+        if (highest-rating>200) {
+          warnings.push({
+            text: trans.pluralSame('sandbagSuspicionTitle', highest),
+            score: (highest-rating)/4
+          });
+        }
+      }
+      return warnings;
+    };
+
+    timecontrolWarnings = async (hrefUserId) => {
+      const lt = this.lichessTools;
+      const trans = lt.translator;
+      const warnings = [];
+      if (!this.options.timecontrol) return warnings;
+      const data = await lt.api.user.getUsers([hrefUserId]);
+      if (!data) return warnings;
+      const tcs = this.timeControlSuspicion(data?.[0]?.perfs);
+      if (tcs.score < 200) return warnings;
+      warnings.push({
+        text: trans.pluralSame('timeControlSuspicionTitle', tcs.score.toFixed(1)),
+        score: tcs.score/2-50
+      });
+      return warnings;
+    };
 
     refreshWarning = async () => {
       const lt = this.lichessTools;
@@ -150,53 +189,13 @@
         .eachAsync(async (i, e) => {
           if (e.checkedPlayerWarning) return;
           e.checkedPlayerWarning = true;
-          const href = $(e).attr('href');
-          if (!href) return;
-          const hrefUserId = /\/([^\/\?]*?)$/.exec(href)?.[1]?.toLowerCase();
+          const hrefUserId = lt.userIdFromLink(e);
           if (!hrefUserId) return;
-          const isPlayer = hrefUserId?.toLowerCase() == userId.toLowerCase();
+          const isPlayer = hrefUserId?.toLowerCase() === userId.toLowerCase();
           if (isPlayer) return;
-
-          const warnings = [];
-          if (this.options.disconnect || this.options.sandbag) {
-            let timeControl = this.getTimeControl();
-            if (!timeControl || timeControl == 'ultrabullet') timeControl = 'blitz';
-            const data = await lt.api.user.getUserPerfStats(hrefUserId, timeControl);
-
-            const statCount = data?.stat?.count;
-            if (statCount && this.options.disconnect) {
-              const disconnectPercentage = +(statCount.disconnects) * 100 / +(statCount.all);
-              if (disconnectPercentage >= 3) {
-                warnings.push({
-                  text: trans.pluralSame('percentageTitle', disconnectPercentage.toFixed(1)),
-                  score: disconnectPercentage*15
-                });
-              }
-            }
-
-            const rating = data?.perf?.glicko?.rating;
-            const highest = data?.stat?.highest?.int;
-            if (highest && rating && this.options.sandbag) {
-              if (highest-rating>200) {
-                warnings.push({
-                  text: trans.pluralSame('sandbagSuspicionTitle', highest),
-                  score: (highest-rating)/4
-                });
-              }
-            }
-          }
-          if (this.options.timecontrol) {
-            const data = await lt.api.user.getUsers([hrefUserId]);
-            if (data) {
-              const tcs = this.timeControlSuspicion(data?.[0]?.perfs);
-              if (tcs.score >= 200)  {
-                warnings.push({
-                  text: trans.pluralSame('timeControlSuspicionTitle', tcs.score.toFixed(1)),
-                  score: tcs.score/2-50
-                });
-              }
-            }
-          }
+          const warnings = []
+            .concat(await this.perfWarnings(hrefUserId))
+            .concat(await this.timecontrolWarnings(hrefUserId));
           if (warnings.length) {
             const maxScore = Math.min(100,Math.max.apply(null,warnings.map(w=>w.score)));
             const color = lt.getGradientColor(maxScore, [
@@ -226,13 +225,11 @@
       }
       lt.pubsub.off('lichessTools.redraw', this.refreshWarning);
       if (!$('.round__app').length) return;
-
       this.options = {
         disconnect: lt.isOptionSet(value,'disconnect'),
         timecontrol: lt.isOptionSet(value,'timecontrol'),
         sandbag: lt.isOptionSet(value,'sandbag'),
       };
-
       if (this.options.disconnect || this.options.timecontrol || this.options.sandbag) {
         lt.pubsub.on('lichessTools.redraw', this.refreshWarning);
         this.refreshWarning();

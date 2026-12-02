@@ -29,7 +29,7 @@
     setCssClass = () => {
       const lt = this.lichessTools;
       const lichess = lt.lichess;
-      const study = lichess.analysis?.study;
+      const study = lichess?.analysis?.study;
       const $ = lt.$;
       if (!study) return;
       if (study.relay) return;

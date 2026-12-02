@@ -25,6 +25,8 @@
       }
     }
 
+    pgnKey = 'LiChessTools.stickyAnalysis.pgn';
+
     saveAnalysisPgn = () => {
       const lt = this.lichessTools;
       const lichess = lt.lichess;
@@ -33,16 +35,16 @@
       if (!analysis) return;
       let pgn = $('.analyse__underboard .pgn textarea').val();
       if (!pgn) return;
-      if (analysis.getOrientation() != "white" && !/\[Orientation|\[StartFlipped/.test(pgn)) {
+      if (analysis.getOrientation() !== 'white' && !/\[Orientation|\[StartFlipped/.test(pgn)) {
         pgn = '[Orientation "Black"]\r\n[StartFlipped "1"]\r\n' + pgn?.replace(/\[(Orientation|StartFlipped)\s+"[^"]*"\][\r\n]+/g, '');
       }
       if (!LiChessTools.ChessMetrics.isStartFen(analysis.tree.root.fen)) {
         pgn = '[FEN "' + analysis.tree.root.fen + '"]\r\n' + pgn?.replace(/\[FEN\s+"[^"]*"\][\r\n]+/g, '');
       }
       if (this.prevPgn === pgn) return;
-      const savedPgn = lt.storage.get('LiChessTools.stickyAnalysis.pgn', { zip: true });
-      if (savedPgn != pgn) {
-        lt.storage.set('LiChessTools.stickyAnalysis.pgn', pgn, { zip: true });
+      const savedPgn = lt.storage.get(this.pgnKey, { zip: true });
+      if (savedPgn !== pgn) {
+        lt.storage.set(this.pgnKey, pgn, { zip: true });
       }
       this.prevPgn = pgn;
     }
@@ -54,12 +56,12 @@
       const $ = lt.$;
       const textarea = $('.analyse__underboard .pgn textarea');
       if (!textarea.length) return;
-      const savedPgn = lt.storage.get('LiChessTools.stickyAnalysis.pgn', { zip: true });
+      const savedPgn = lt.storage.get(this.pgnKey, { zip: true });
       if (!savedPgn) return;
       const currentFen = lichess.analysis.tree.root.fen;
       if (!LiChessTools.ChessMetrics.isStartFen(currentFen)) {
         const newFen = lt.getPgnTag(savedPgn,'FEN');
-        if (lt.getPositionFromFen(currentFen) != lt.getPositionFromFen(newFen)) return; //don't replace the current start position
+        if (lt.getPositionFromFen(currentFen) != lt.getPositionFromFen(newFen)) return;
       }
       textarea.val(savedPgn);
       lichess.analysis.pgnInput = savedPgn;
@@ -80,8 +82,7 @@
       if (!value) return;
       lt.pubsub.on('lichessTools.redraw', this.saveAnalysisPgnLong);
       lt.global.addEventListener('beforeunload', this.saveAnalysisPgn);
-
-      if (analysis.tree.root.children?.length == 0) {
+      if (!analysis.tree.root.children?.length) {
         this.retrievePgn();
       }
     }

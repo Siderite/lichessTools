@@ -1097,6 +1097,13 @@
       return this.global.document.body?.dataset?.user;
     };
 
+    userIdFromLink = (elem) => {
+      const $ = this.$;
+      const href = $(elem).attr('href');
+      if (!href) return undefined;
+      return /\/([^\/\?]*?)$/.exec(href)?.[1]?.toLowerCase();
+    };
+
     findGlyphNode = (color, symbols) => {
       if (typeof symbols === 'string') symbols = [symbols];
       const analysis = this.lichess?.analysis;

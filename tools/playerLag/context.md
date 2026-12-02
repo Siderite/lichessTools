@@ -19,7 +19,7 @@ Shows player lag indicators (ping/latency) on user links in the playing round pa
   - A present entry whose `signal` is missing or outside 0..4 maps to `undefined`, which is cached and reaches the renderers - the null guard above does not catch it
 
 - **refreshPlayers()**: Only if document not hidden and body is `.playing`:
-  - For each user-link in `round__app .ruser-top a.user-link` or `ruser-bottom`: reads href; extracts hrefUserId with `/\/([^\/\?]*?)$/.exec(href)?.[1]` lowercased, so the optional chain skips an href whose last slash segment carries a `?` instead of throwing
+  - For each user-link in `round__app .ruser-top a.user-link` or `ruser-bottom`: reads hrefUserId through `lt.userIdFromLink(e)` (the shared link-to-id reader in `LiChessTools`: `/\/([^\/\?]*?)$/.exec(href)?.[1]` lowercased, so the optional chain skips an href whose last slash segment carries a `?` instead of throwing)
   - If isPlayer (hrefUserId equals userId, both lowercased): uses _lag; else: awaits getLag(hrefUserId), skipped when opponentLagFrequency is unset or the parent already holds a `good`/`bad` element
   - Returns early for the row when lag === null (strict compare, so a lag of 0 still renders the no-lag look)
   - Calls refreshLagChart when options.chart, then refreshLagBars when options.bars
