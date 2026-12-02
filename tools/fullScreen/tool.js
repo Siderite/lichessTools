@@ -36,6 +36,7 @@
       const lt = this.lichessTools;
       const trans = lt.translator;
       const $ = lt.$;
+      const document = lt.global.document;
       if ($('div.site-buttons .lichessTools-fullScreen').length) return;
       $('<div class="lichessTools-fullScreen">').append(
         $('<button class="link">')
@@ -45,7 +46,11 @@
           )
           .on('click', ev => {
             ev.preventDefault();
-            lt.global.document.documentElement.requestFullscreen();
+            if (document.fullscreenElement) {
+              document.exitFullscreen();
+            } else {
+              document.documentElement.requestFullscreen();
+            }
           })
       ).insertBefore($('div.site-buttons .dasher'));
     };
