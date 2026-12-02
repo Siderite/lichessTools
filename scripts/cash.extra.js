@@ -41,11 +41,8 @@ cash.fn.toggleDisplay = function (value, important) {
   return this;
 }
 
-cash.single = function (selector, context) {
-  const parent = context === undefined
-    ? document
-    : cash(context)[0];
-  const elem = parent?.querySelector(selector);
+cash.single = function (selector, context = document) {
+  const elem = cash(context)[0]?.querySelector(selector);
   return cash(elem);
 };
 
@@ -133,7 +130,7 @@ cash.fn.toggleClassSafe = function(className, value) {
 
 cash.fn.appendSpan = function(text) {
   const $ = cash;
-  if (text===undefined) text='';
+  text ??= '';
   $('<span>').text(text).appendTo(this);
   return this;
 }
@@ -141,11 +138,11 @@ cash.fn.appendSpan = function(text) {
 cash.createToggle = function(id,text,title,name) {
   const $ = cash;
   const result = $(`<label class="cmn-toggle-wrap" title="${cash('<div>').attr('title',title)[0].getAttribute('title')}">
-	<span class="cmn-toggle" role="button">
-		<input id="${id}" type="checkbox"/>
-		<label for="${id}"></label>
-	</span>
-	${cash('<div>').text(text).html()}
+  <span class="cmn-toggle" role="button">
+    <input id="${id}" type="checkbox"/>
+    <label for="${id}"></label>
+  </span>
+  ${cash('<div>').text(text).html()}
 </label>`)
   .addClass(id);
   if (name===true) name=id;
@@ -278,6 +275,7 @@ cash.fn.replaceText = function(replacement, onlyIfExisting) {
 cash.fn.makeCombo = function (options) {
 
   const $ = cash;
+  const highlight = 'highlight';
   return this.each(function () {
 
     const input = $(this);
@@ -307,7 +305,7 @@ cash.fn.makeCombo = function (options) {
       filtered.forEach(o => {
         $('<div class="combo-item">')
           .text(o?.text || o?.value || o || '')
-          .toggleClass('highlight',(o?.value || o) == input.val())
+          .toggleClass(highlight,(o?.value || o) == input.val())
           .appendTo(list)
           .on('click', () => {
             input.val(o?.value || o);
@@ -316,7 +314,7 @@ cash.fn.makeCombo = function (options) {
             open = false;
           });
         });
-      const highlighted = list.find('.combo-item.highlight');
+      const highlighted = list.find(`.combo-item.${highlight}`);
       highlighted
         .each((i,el)=>{
           const s = (el.scrollIntoViewIfNeeded || el.scrollIntoView).bind(el);
@@ -344,40 +342,27 @@ cash.fn.makeCombo = function (options) {
 
     input[0].addEventListener('keydown', (e) => {
       const items = list.children('.combo-item');
-      let index = items.index(list.find('.highlight'));
+      let index = items.index(list.find(`.${highlight}`));
       const data = input.prop('comboFiltered') || input.prop('combo')?.data;
 
+      const move = (delta) => {
+        index = (index + delta + items.length) % items.length;
+        items.removeClass(highlight).eq(index).addClass(highlight)
+          .each((i,el)=>{
+            const s = (el.scrollIntoViewIfNeeded || el.scrollIntoView).bind(el);
+            s && s();
+          });
+        const o = data[index];
+        input.prop('comboSelected',o);
+        input.trigger('comboSelect');
+      };
       switch (e.key) {
         case 'ArrowDown':
-          if (!open) {
-            updateList();
-          } else {
-            index = (index + 1) % items.length;
-            items.removeClass('highlight').eq(index).addClass('highlight')
-              .each((i,el)=>{
-                const s = (el.scrollIntoViewIfNeeded || el.scrollIntoView).bind(el);
-                s && s();
-              });
-            const o = data[index];
-            input.prop('comboSelected',o);
-            input.trigger('comboSelect');
-          }
+          if (!open) updateList(); else move(1);
           e.preventDefault();
           break;
         case 'ArrowUp':
-          if (!open) {
-            updateList();
-          } else {
-            index = (index - 1 + items.length) % items.length;
-            items.removeClass('highlight').eq(index).addClass('highlight')
-              .each((i,el)=>{
-                const s = (el.scrollIntoViewIfNeeded || el.scrollIntoView).bind(el);
-                s && s();
-              });
-            const o = data[index];
-            input.prop('comboSelected',o);
-            input.trigger('comboSelect');
-          }
+          if (!open) updateList(); else move(-1);
           e.preventDefault();
           break;
         case 'Enter':
@@ -438,7 +423,7 @@ cash.fn.makeCombo = function (options) {
 }
 
 .lichessTools-combo .combo-item:hover,
-.lichessTools-combo .combo-item.highlight {
+.lichessTools-combo .combo-item.${highlight} {
   background-color: color-mix(in lab, currentcolor 10%, transparent);
 }
 </style>`).appendTo('head');
