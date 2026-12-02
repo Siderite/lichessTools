@@ -125,7 +125,7 @@
 
     }
 
-    debouncedAddCommentClasses = this.lichessTools.debounce(this.addCommentClasses, 200);
+    debouncedAddCommentClasses = this.lichessTools.debounce(this.addCommentClasses, 350);
 
     cycleCommentColor = (ev) => {
       const lt = this.lichessTools;
