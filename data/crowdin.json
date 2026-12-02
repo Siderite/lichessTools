@@ -3040,12 +3040,12 @@
     "lichessToolsHelpTitle": "LiChess Tools - 寻求帮助",
     "lichessToolsHelpText": "帮助",
     "ltHelpPrompt": "向 ChatGPT 询问关于 LiChess Tools 的问题",
-    "positionInfoKingSafety": "King safety",
-    "xpgnGames": "Writing XPGN for %s PGNs",
-    "xpgnGames:one": "Writing XPGN for one PGN",
-    "xpgnPly": "XPGN ply %1",
-    "xpgnEmpty": "No PGN to convert",
-    "xpgnGameFailed": "Skipped game %1: %2"
+    "positionInfoKingSafety": "王的安全",
+    "xpgnGames": "正在为 %s 个 PGN 生成 XPGN",
+    "xpgnGames:one": "正在为 1 个 PGN 生成 XPGN",
+    "xpgnPly": "XPGN 半回合 %1",
+    "xpgnEmpty": "没有可转换的 PGN",
+    "xpgnGameFailed": "已跳过对局 %1：%2"
   },
   "zh-TW": {
     "LiChess Tools": "LiChess Tools",
@@ -10179,7 +10179,7 @@
     "lobbyRatingDiffTitle": "LiChess Tools - différence de classement",
     "btnCommandText": "Commandes",
     "btnCommandTitle": "Exécuter des commandes",
-    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [count], \"xpgn\" [\"maxplies\" N]",
+    "commandPrompt": "\"extractFen\", \"splitForStudy\", \"select\" <start> [nombre], \"xpgn\" [\"maxplies\" N]",
     "options.showGameCount": "Afficher le nombre de parties classées par le joueur",
     "gamesPlayedTitle": "%s parties classées jouées",
     "options.voiceInput": "Saisie vocale",
@@ -10660,12 +10660,12 @@
     "lichessToolsHelpTitle": "LiChess Tools – demander de l’aide",
     "lichessToolsHelpText": "Aide",
     "ltHelpPrompt": "Poser une question à ChatGPT au sujet de LiChess Tools",
-    "positionInfoKingSafety": "King safety",
-    "xpgnGames": "Writing XPGN for %s PGNs",
-    "xpgnGames:one": "Writing XPGN for one PGN",
-    "xpgnPly": "XPGN ply %1",
-    "xpgnEmpty": "No PGN to convert",
-    "xpgnGameFailed": "Skipped game %1: %2"
+    "positionInfoKingSafety": "Sécurité du Roi",
+    "xpgnGames": "Créer un fichier XPGN pour chaque %s PGNs",
+    "xpgnGames:one": "Créer un fichier XPGN pour chaque PGN",
+    "xpgnPly": "Ply XPGN %1",
+    "xpgnEmpty": "Aucun fichier PGN à convertir",
+    "xpgnGameFailed": "Partie ignorée : %1 : %2"
   },
   "de-DE": {
     "LiChess Tools": "LiChess Tools",
