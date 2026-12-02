@@ -16,6 +16,10 @@ body.lichessTools.zenable.zen header:not(.lichessTools-fullScreen) div.lichessTo
   visibility: visible;
 }
 
+body.lichessTools header.lichessTools-fullScreen div.lichessTools-fullScreen {
+  visibility: visible;
+}
+
 body.lichessTools.zenable.zen:has(header.lichessTools-fullScreen) #zenzone {
   display: none;
 }

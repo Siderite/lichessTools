@@ -25,11 +25,18 @@
       }
     }
 
+    isFullscreen = () => {
+      const lt = this.lichessTools;
+      const document = lt.global.document;
+      return !!document.fullscreenElement;
+    };
+
     handleResize = (ev) => {
       const lt = this.lichessTools;
       const $ = lt.$;
-      const isFullscreen = lt.global.screen.height == lt.global.innerHeight && !lt.isTouchDevice();
-      $('header#top').toggleClass('lichessTools-fullScreen', isFullscreen);
+      const fs = this.isFullscreen()
+      $('header#top')
+        .toggleClassSafe('lichessTools-fullScreen', fs);
     };
 
     addButton = () => {
@@ -46,7 +53,8 @@
           )
           .on('click', ev => {
             ev.preventDefault();
-            if (document.fullscreenElement) {
+            const fs = this.isFullscreen();
+            if (fs) {
               document.exitFullscreen();
             } else {
               document.documentElement.requestFullscreen();
