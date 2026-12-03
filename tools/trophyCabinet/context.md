@@ -100,8 +100,9 @@ to ask. Another tool reaches it as `lt.tools.TrophyCabinetTool?.addTrophy(...)`,
   ring, `title` the tooltip (the text when unset) and `linkUrl` where clicking the chip goes - the
   chip is then built as an anchor with `target=_blank`, so the cabinet stays open; with no link a
   click does nothing.
-- A custom trophy seen again only bumps `count`, keyed by `icon|iconUrl|text`, the way
-  identical awards collapse; the Lichess kinds were already collapsed by `getCabinetGroups`.
+- A custom trophy seen again only bumps `count` - by the `count` it brings, 1 when unset - keyed by
+  `icon|iconUrl|text`, the way identical awards collapse; the Lichess kinds were already collapsed by
+  `getCabinetGroups`. The tooltip and link of the first add are kept.
 - Entries go to `customTrophies`, which lives across opens because a tool adds its trophies
   once, or to `lichessTrophies`, which `openTrophyCabinet` rebuilds from the row on every
   click. `getCabinetTrophies` hands both over in that order and `getCustomTrophyCount` adds

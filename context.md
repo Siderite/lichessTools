@@ -40,7 +40,7 @@ Per-file details live in the sub-summaries, not in this document:
 
 - [`scripts/context.md`](./scripts/context.md) — every file in `scripts/`: the Cash library, `ToolBase`/`PageToolBase`, the sub-systems (`Api`, `Comm`, `Cache`, `Storage`, `Network`, ...), the 13-file chess-metrics library, the loaders and the service worker.
 - [`data/context.md`](./data/context.md) — every dataset in `data/`, how it is shaped and which tools consume it.
-- `tools/<tool-key>/context.md` — notes for individual tools (currently `crowdin`, `showKmaps`, `wikiFen`, `trophyCabinet`).
+- `tools/<tool-key>/context.md` — notes for individual tools (currently `crowdin`, `showKmaps`, `wikiFen`, `trophyCabinet`, `rosenTrophies`).
 
 ## Preferences System
 
@@ -143,6 +143,13 @@ number - or straight away when the row keeps Lichess's render.
 of the team updates page, gets a "Reply" link under its body. The link goes to the inbox chat
 page of the member that wrote the update, which is where a reply to a team announcement
 actually belongs; your own updates get no link, as your inbox chat answers nothing.
+
+## Rosen Trophies
+
+`rosenTrophies` (off by default) - on a profile page, scans the player's games in batches of 100 per
+visit (newest first, then back through the history, results cached per user in local storage) for a
+subset of the Rosen Score accomplishments and hands them to the trophy cabinet with `addTrophy`, each
+chip linking to the game that earned it.
 
 ## Global Switch
 

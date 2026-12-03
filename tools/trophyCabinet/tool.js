@@ -133,10 +133,11 @@
         ? (trophy.text || (node.attr('aria-label') || node.attr('title') || ''))
         : String(trophy.text ?? '');
       const key = lichessTrophy ? undefined : (String(icon||'')+'|'+String(iconUrl||'')+'|'+text);
+      const count = Math.max(1,Number(trophy.count)||1);
       if (!lichessTrophy) {
         for (const kept of list) {
           if (kept.key != key) continue;
-          kept.count++;
+          kept.count += count;
           this.setTrophySummary();
           return;
         }
@@ -149,7 +150,7 @@
         text,
         title: lichessTrophy ? text : String(trophy.title ?? text),
         linkUrl: lichessTrophy ? undefined : (trophy.linkUrl || undefined),
-        count: Math.max(1,Number(trophy.count)||1),
+        count,
         key,
       });
       if (!lichessTrophy) this.setTrophySummary();
