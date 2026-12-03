@@ -22,7 +22,7 @@ None declared. The board refresh is driven by the board editor's own `change` ha
 When enabled:
 1. Creates a `<button class="lichessTools-mirrorBoard">` inserted before the study-as form in `.board-editor__tools .actions`
 2. Button text: "Mirror" (translated), title: "LiChess Tools - mirror position", icon: `lt.icon.Mirror`
-3. On click (`mirrorBoard`), reads the FEN from the Board Editor input (`div.copyables input[enterkeyhint="done"]`), mirrors it via `LiChessTools.ChessMetrics.mirrorFen(fen)` (`scripts/lichessTools-chessMetrics-ChessMetrics.js:105` - reverses the ranks, flips piece letters through `'RNBQKPrnbqkp'` rotated by 6, swaps the active colour and flips/sorts the castling field) and writes it back with `input.val(mirrorFen).trigger('change')`
+3. On click (`mirrorBoard`), reads the FEN from the Board Editor input (`div.copyables input[enterkeyhint="done"]`), mirrors it via `LiChessTools.ChessMetrics.mirrorFen(fen)` (`scripts/chessMetrics/lichessTools-chessMetrics-ChessMetrics.js:105` - reverses the ranks, flips piece letters through `'RNBQKPrnbqkp'` rotated by 6, swaps the active colour and flips/sorts the castling field) and writes it back with `input.val(mirrorFen).trigger('change')`
 
 When disabled: removes any existing mirror button from DOM.
 
@@ -33,7 +33,7 @@ When disabled: removes any existing mirror button from DOM.
 - `mirrorBoard` is an arrow-function class field; `start()` and the handler each bind their own `const lt = this.lichessTools;`.
 - The click path has no guard on the `$()` lookup. On a non-matching selector Cash returns an empty (truthy) cash array, so `input.val()` is `undefined`, `mirrorFen` returns it unchanged through its `if (!fen) return fen;` guard and `input.val(...)` iterates nothing - the click is a silent no-op.
 - This tool owns no timers, no `pubsub` handlers, no storage keys and no wrapped lichess functions.
-- Caveat in the helper (not in this file): `mirrorFen` tests the 4th FEN field with `/^([a-h])([1-8])$/.test(...)` and then indexes that boolean (`scripts/lichessTools-chessMetrics-ChessMetrics.js:129-131`), so a FEN carrying an en-passant square mirrors to `NaN` in that field.
+- Caveat in the helper (not in this file): `mirrorFen` tests the 4th FEN field with `/^([a-h])([1-8])$/.test(...)` and then indexes that boolean (`scripts/chessMetrics/lichessTools-chessMetrics-ChessMetrics.js:129-131`), so a FEN carrying an en-passant square mirrors to `NaN` in that field.
 
 ## Internationalization (intl)
 

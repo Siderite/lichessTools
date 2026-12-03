@@ -12,7 +12,7 @@ It does not replace the native Lichess server-eval chart. It adds datasets to th
 |------|------|
 | `tool.js` | Main tool class `ExtraChartTool`, all metric computation, chart generation, glyph logic, accuracy-plus UI, legend, Christmas easter egg |
 | `tool.css` | Styling for chart container height, legend bar, gauge ticks, good-moves symbols, accuracy tooltip, Christmas text |
-| — | Positional valuation (previously `raccoon.js`, Raccoon by Michael Edegware, GPL v3) moved to `LiChessTools.ChessPositionValuator` in `scripts/lichessTools-chessMetrics.js` |
+| — | Positional valuation (previously `raccoon.js`, Raccoon by Michael Edegware, GPL v3) moved to `LiChessTools.ChessPositionValuator` in `scripts/chessMetrics/lichessTools-chessMetrics.js` |
 
 ## Dependencies
 

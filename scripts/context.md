@@ -8,7 +8,7 @@ All four manifests ship the same script set. `manifest.json`, `manifest.json.chr
 
 | Content-script block | `run_at` | `world` | contents |
 |---|---|---|---|
-| 1 | `document_start` | `MAIN` | 29 files, in this order: `cash.min.js`, `cash.extra.js`, `lichessTools.js`, `lichessTools-location.js`, `lichessTools-translator.js`, `lichessTools-network.js`, `lichessTools-storage.js`, `lichessTools-comm.js`, `lichessTools-cache.js`, `lichessTools-api.js`, `lichessTools-toolBase.js`, `lichessTools-indexedDbStorage.js`, `lichessTools-apiSemaphore.js`, `lichessTools-maxSizedMap.js`, then the 15 `lichessTools-chessMetrics-*.js` files in dependency order: `Material`, `Scoring`, `MoveGen`, `FenDistance`, `PawnStructure`, `ChessMetrics`, `EuweKramer`, `BrilliantMoveAnalyzer`, `ChessKmapsEvaluator`, `ChessActivityEvaluator`, `CoordinationCalculator`, `ChessPositionValuator`, `PositionDifficultyEvaluator`, `BlunderActivity`, `XpgnTranslator` |
+| 1 | `document_start` | `MAIN` | 34 files, in this order: `cash.min.js`, `cash.extra.js`, `lichessTools.js`, `lichessTools-location.js`, `lichessTools-translator.js`, `lichessTools-network.js`, `lichessTools-storage.js`, `lichessTools-comm.js`, `lichessTools-cache.js`, `lichessTools-api.js`, `lichessTools-toolBase.js`, `lichessTools-indexedDbStorage.js`, `lichessTools-apiSemaphore.js`, `lichessTools-maxSizedMap.js`, then the 20 `scripts/chessMetrics/lichessTools-chessMetrics-*.js` files in dependency order: `Material`, `Scoring`, `MoveGen`, `FenDistance`, `PawnStructure`, `ChessMetrics`, `EuweKramer`, `BrilliantMoveAnalyzer`, `ChessKmapsEvaluator`, `ChessActivityEvaluator`, `CoordinationCalculator`, `ChessPositionValuator`, `PositionDifficultyEvaluator`, `BlunderActivity`, `XpgnTranslator`, `PositionFacts`, `TacticMotifs`, `LineDiff`, `NullMoveThreat`, `PieceRole` |
 | 2 | `document_start` | `MAIN` | `dragDropTouch.js`, `zip.js`, `URLpolyfill.js`, then the whole `tools/` script set, ending with `lichessTools-init.js` (182 js entries in the block) |
 | 3 | `document_end` | `MAIN` | `lichessTools-start.js` |
 | 4 | `document_start` | *no `world` key → isolated world* | `lichessTools-comm-proxy.js` |
@@ -74,9 +74,18 @@ Each file is an IIFE that ends by hanging its class off the shared namespace (e.
 | **Location** | `lichessTools-location.js` | `LiChessTools.Location` | Wraps `lt.global.location`: getters `href`/`origin`/`hash`/`hostname`/`pathname`, ~34 page detectors (`isDevPage`, `isTvPage(strict)`, `isFriendsPage` vs `isFollowersPage` on `#followers`, `isFavoriteOpponentsPage`, `isBlockedPlayersPage`, `isForumListPage`, `isTeamPageOf`/`isTeamForumPageOf`/`isTeamPageFormOf`/`isAllTeamsListPage`, `isInboxPage`, `isProfileEdit`, `isProfilePageOf`, `isBlogViewPage`, `isBlogEdit`, `isBotsPage`, `isPuzzlePage`, `isPuzzleDashboardPage`, `isLearningPage`, `isAnalysisBoard`, `isStudyList`, `isTimelinePage`, `isBestTvPage`, ...), extractors (`getTvChannel`, `getUrlUser`, `getBlogId`, `getBlogPostInfo`, `getGamesSearchInfo`, `getUrlGameId` — validated against an `a.bookmark[href^="/bookmark/..."]`, `getPuzzleDashboardDays`, `getTeamInfo`) and actions `set(value)` (assigns `href`) / `reload()`. |
 | **Service Worker** | `service_worker.js` | n/a (MV3 background) | `chrome.runtime.onMessage` dispatcher (`handleRequest`, replies `{result, uid}` for arrays or `{...response, uid}` otherwise, errors as `{err}`), handlers keyed by message type: `disconnect`, `sceneChange`, `getScenes` (OBS via `obs-websocket.js`), `pasteBuffer` (one upload per backend in `uploadProviders` for imgur/imgbb/lichess, walked through `hostingChain` from `globalThis.hostingService`, default `imgur`, the default rotates only once the whole chain is exhausted and the thrown error lists every backend), `deleteImage`, `getFile`, `fetchText`, `getVersion`, `getChromeUrl`, `getDataUrl` (blob → data URL, `useProxy` prefixes `https://proxy.site/proxy/`), `getHeadData` (returns url/status/headers incl. content-type, etag, cache-control, server), `openWindow` (800×600 popup centred against `chrome.windows.getCurrent`). |
 
-## Chess-metrics library (the 15 `lichessTools-chessMetrics-*.js` files)
+## Chess-metrics library (the `lichessTools-chessMetrics-*.js` files, now under `scripts/chessMetrics/`)
 
-All are chess-logic helpers independent of the DOM; they take chessops boards/setups (`tools/chessops` sets `LiChessTools.chessopsModule`, and each class reads it through a `get co()` returning `LiChessTools.chessopsModule || null`, so they degrade to `null`/no-op when chessops is disabled). Loaded in dependency order in manifest block 1. In the table below each file is named by its suffix: `Material.js` means `lichessTools-chessMetrics-Material.js`.
+All are chess-logic helpers independent of the DOM; they take chessops boards/setups (`tools/chessops` sets
+`LiChessTools.chessopsModule`, and each class reads it through a `get co()` returning `LiChessTools.chessopsModule
+|| null`, so they degrade to `null`/no-op when chessops is disabled). Loaded in dependency order in manifest block
+1. In the table below each file is named by its suffix: `Material.js` means `scripts/chessMetrics/lichessTools-chessMetrics-Material.js`.
+
+The table covers the consumed modules. Five more live in the same folder, registered in manifest block 1 but not
+hooked into any tool yet (the chess-coach port): `PositionFacts.js`, `TacticMotifs.js`, `LineDiff.js`,
+`NullMoveThreat.js`, `PieceRole.js`; they are exercised only by `test/motifsAndLineDiff.check.js` and
+`test/threatAndRole.check.js`. Also on that folder's disk but absent from manifest block 1 (never loaded):
+`AggressivenessEvaluator.js`.
 
 | File | Exposes | What it provides | Consumed by |
 |---|---|---|---|

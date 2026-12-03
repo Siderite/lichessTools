@@ -37,7 +37,7 @@ they are where this week's regressions show up.
   and new **T3.8a** (the Position info dialog went from 6 tree rows to tree + basics + structure +
   engine rows, and gained the *Engine depth for position info (0 = no engine)* preference).
 - **Position difficulty metric as a ceval line option** (`cevalLineOptions.tool.js/css`, new
-  `scripts/lichessTools-chessMetrics-PositionDifficultyEvaluator.js`) → extended **T1.24**, new
+  `scripts/chessMetrics/lichessTools-chessMetrics-PositionDifficultyEvaluator.js`) → extended **T1.24**, new
   **T1.24a**, new headless **H.5**.
 - **`Shift-G` / Shift-click to cycle only interesting/brilliant moves** (issue #1593: `keyShortcuts`,
   `keyboardHelp`, `extraChart`) → new **T2.13a**, new **T1.7a**.

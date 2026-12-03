@@ -61,6 +61,19 @@
     static normalizedGap(cp) {
       return 1 - Math.exp(-Math.abs(cp || 0) / 400);
     }
+    // Win percentage for one side from an engine score in White's point of view. A mate
+    // answers 0 or 100, because the curve alone cannot tell "mate in five" from "winning
+    // by five pawns" - and a forced line is exactly where that difference matters.
+    // Centipawns saturate at ten pawns, the way Lichess caps them, so a mate and a huge
+    // edge read the same. null when the engine gave neither number.
+    static winPct(cp, mate, forWhite = true) {
+      if (mate !== null && mate !== undefined && !Number.isNaN(+mate)) {
+        return +mate > 0 == forWhite ? 100 : 0;
+      }
+      if (cp === null || cp === undefined || Number.isNaN(+cp)) return null;
+      const capped = Math.max(-1000, Math.min(1000, forWhite ? +cp : -+cp));
+      return 50 + 50 * (2 * Scoring.sigmoid(0.00368208 * capped) - 1);
+    }
   }
 
   LiChessTools.Scoring = Scoring;
