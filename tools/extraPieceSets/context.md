@@ -51,6 +51,26 @@ Adds buttons to the piece selector list:
 - Handles collapsed state: only shows current selected piece set when collapsed
 - Adds infoIcon link to user manual blog page
 
+### Board Preview (`previewHtml`, `showPreview`, `hidePreview`)
+Lichess shows a board over its own buttons through its powerTip plugin, which it
+hooks while rendering them and feeds with urls built from its asset manifest.
+Neither reaches our cloned buttons nor the external set urls, so the same looking
+board is built here.
+- `previewVars` builds the 12 `---color-piece` url properties once per set, cached by
+  name; `previewBoard` builds one board html for every set: `preview-board` > `cg-wrap`
+  > `cg-container` > `cg-board` with the 32 back-rank and pawn-rank pieces translated 30px
+  apart, so a hover rewrites only the properties on the `is2d` root instead of the board
+- buttons get `mouseover` / `mouseout` handlers when created; `requestPreview` waits
+  `previewDelay` ms before `showPreview` and `cancelPreview` clears that wait, so a sweep
+  over the list that never holds the pointer still shows nothing; show places the popup
+  to the left of the button, or to its right when there is no room, in viewport
+  coordinates, and hides it by opacity
+- one `div#lichessTools-piecePreview` lives in body while the tool is on; tool.css
+  mirrors the `#piecePreview` rules and keeps it hidden on devices without hover
+- `addPieces` hides the popup again if the dasher re-rendered and detached the button
+  it was open for (`previewButton.isConnected`); `start()` removes it and clears both
+  `previewPopup` and `previewButton` when the option is off
+
 ### Piece Set Visuals (`buildPieceSetVisual`)
 Opens a dialog modal with header "Piece sets". Renders either **grid** or **tree** mode using D3:
 
@@ -76,4 +96,4 @@ Sets/removes `lt.storage.get('extraPieceSets-set')` storage key. Triggers `updat
 HTML observers for style/body mutations, checks enableLichessTools and preference value.
 
 ### Start (`start()`)
-Reads preference value via `lt.isOptionSet`. Removes existing lt elements. If no pieceSets loaded: fetches from comm then updates. Otherwise: updates immediately. Binds dasher_app observer + adds pieces.
+Reads preference value via `lt.isOptionSet`. Removes existing lt elements and the hover popup. If no pieceSets loaded: fetches from comm then updates. Otherwise: updates immediately. Binds dasher_app observer + adds pieces.

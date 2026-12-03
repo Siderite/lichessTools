@@ -124,3 +124,101 @@ body.lichessTools dialog.lichessTools-extraPieceSets.changed {
 body.lichessTools:has(dialog.lichessTools-extraPieceSets.changed) #dasher_app {
   display:none;
 }
+
+body.lichessTools #lichessTools-piecePreview {
+  position: fixed;
+  width: 240px;
+  height: 240px;
+  overflow: visible;
+  opacity: 0;
+  transition: opacity 100ms;
+  pointer-events: none;
+  border-radius: 4px;
+  box-shadow: 0 3px 6px 1px #00000059;
+  z-index: 2147483000;
+}
+
+body.lichessTools #lichessTools-piecePreview .preview-board {
+  position: relative;
+  width: 240px;
+  height: 240px;
+}
+
+body.lichessTools #lichessTools-piecePreview .preview-board .cg-wrap {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+}
+
+body.lichessTools #lichessTools-piecePreview cg-container {
+  display: block;
+  position: relative;
+  overflow: visible;
+}
+
+body.lichessTools #lichessTools-piecePreview piece {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  pointer-events: none;
+}
+
+body.lichessTools #lichessTools-piecePreview piece.white-pawn {
+  background-image: var(---white-pawn);
+}
+
+body.lichessTools #lichessTools-piecePreview piece.white-knight {
+  background-image: var(---white-knight);
+}
+
+body.lichessTools #lichessTools-piecePreview piece.white-bishop {
+  background-image: var(---white-bishop);
+}
+
+body.lichessTools #lichessTools-piecePreview piece.white-rook {
+  background-image: var(---white-rook);
+}
+
+body.lichessTools #lichessTools-piecePreview piece.white-queen {
+  background-image: var(---white-queen);
+}
+
+body.lichessTools #lichessTools-piecePreview piece.white-king {
+  background-image: var(---white-king);
+}
+
+body.lichessTools #lichessTools-piecePreview piece.black-pawn {
+  background-image: var(---black-pawn);
+}
+
+body.lichessTools #lichessTools-piecePreview piece.black-knight {
+  background-image: var(---black-knight);
+}
+
+body.lichessTools #lichessTools-piecePreview piece.black-bishop {
+  background-image: var(---black-bishop);
+}
+
+body.lichessTools #lichessTools-piecePreview piece.black-rook {
+  background-image: var(---black-rook);
+}
+
+body.lichessTools #lichessTools-piecePreview piece.black-queen {
+  background-image: var(---black-queen);
+}
+
+body.lichessTools #lichessTools-piecePreview piece.black-king {
+  background-image: var(---black-king);
+}
+
+@media (hover: none) {
+  body.lichessTools #lichessTools-piecePreview {
+    display: none;
+  }
+}
+

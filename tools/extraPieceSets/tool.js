@@ -209,12 +209,120 @@
     };
 
 
+    previewSize = 240;
+    previewDelay = 200;
+    previewPopup = null;
+    previewButton = null;
+    previewRoot = null;
+    previewSetName = null;
+    previewTimer = null;
+    // Lichess draws this board with its own powerTip plugin, hooked onto the buttons
+    // it renders itself and fed with urls built from its asset manifest; none of that
+    // reaches our buttons or our external images, so the board is drawn here, in the
+    // shape the page's css already knows how to lay out.
+    previewVars = (pieceSet)=>{
+      if (!this._previewCache) this._previewCache = new Map();
+      const cached = this._previewCache.get(pieceSet.name);
+      if (cached) return cached;
+      let vars = '';
+      for (const piece of ['pawn','knight','bishop','rook','queen','king']) {
+        for (const color of ['white','black']) {
+          vars += `---${color}-${piece}: url(${this.getUrl(pieceSet,piece,color)});`;
+        }
+      }
+      this._previewCache.set(pieceSet.name,vars);
+      return vars;
+    };
+
+    // one board serves every set: only the properties on its root change
+    previewBoard = ()=>{
+      if (this._previewBoardHtml) return this._previewBoardHtml;
+      const backRank = ['rook','knight','bishop','queen','king','bishop','knight','rook'];
+      const pawnRank = backRank.map(r=>'pawn');
+      const rows = [
+        [0,'black',backRank],
+        [1,'black',pawnRank],
+        [6,'white',pawnRank],
+        [7,'white',backRank]
+      ];
+      const cell = this.previewSize/8;
+      let pieces = '';
+      for (const row of rows) {
+        const y = row[0]*cell;
+        row[2].forEach((role,i)=>{
+          pieces += `<piece class="${row[1]} ${role}" style="transform: translate(${i*cell}px, ${y}px);"></piece>`;
+        });
+      }
+      this._previewBoardHtml = `<div class="is2d"><div class="preview-board" style="width: ${this.previewSize}px;"><div class="cg-wrap orientation-white"><cg-container style="width: ${this.previewSize}px; height: ${this.previewSize}px;"><cg-board>${pieces}</cg-board></cg-container></div></div></div>`;
+      return this._previewBoardHtml;
+    };
+
+    ensurePreviewPopup = ()=>{
+      const $ = this.lichessTools.$;
+      let popup = $('div#lichessTools-piecePreview');
+      if (!popup.length) popup = $('<div id="lichessTools-piecePreview">').appendTo('body');
+      let root = popup.find('div.is2d');
+      if (!root.length) {
+        popup.html(this.previewBoard());
+        root = popup.find('div.is2d');
+        this.previewSetName = null;
+      }
+      this.previewPopup = popup[0];
+      this.previewRoot = root[0];
+      return popup;
+    };
+
+    showPreview = (pieceSet,button)=>{
+      const lt = this.lichessTools;
+      const popup = this.ensurePreviewPopup();
+      this.previewButton = button[0];
+      const rect = button[0].getBoundingClientRect();
+      const size = this.previewSize;
+      let left = rect.left - size - 12;
+      if (left < 8) left = Math.min(rect.left + rect.width + 12,(lt.global.innerWidth||0) - size - 8);
+      let top = rect.top + rect.height/2 - size/2;
+      top = Math.max(8,Math.min(top,(lt.global.innerHeight||0) - size - 8));
+      popup
+        .css('left',Math.round(left)+'px')
+        .css('top',Math.round(top)+'px')
+        .css('opacity','1');
+      if (this.previewSetName != pieceSet.name)
+        lt.$(this.previewRoot).attrSafe('style',this.previewVars(pieceSet));
+      this.previewSetName = pieceSet.name;
+    };
+
+    hidePreview = ()=>{
+      if (this.previewPopup) this.lichessTools.$(this.previewPopup).css('opacity','0');
+    };
+
+    // the wait is the throttle: a sweep over the list never holds the pointer still
+    requestPreview = (pieceSet,button)=>{
+      const global = this.lichessTools.global;
+      if (this.previewTimer) global.clearTimeout(this.previewTimer);
+      this.previewTimer = global.setTimeout(()=>{
+        this.previewTimer = null;
+        this.showPreview(pieceSet,button);
+      },this.previewDelay);
+    };
+
+    cancelPreview = ()=>{
+      const global = this.lichessTools.global;
+      if (this.previewTimer) {
+        global.clearTimeout(this.previewTimer);
+        this.previewTimer = null;
+      }
+      this.previewButton = null;
+      this.hidePreview();
+    };
+
     addPieces = ()=>{
       const lt = this.lichessTools;
       const $ = lt.$;
       const trans = lt.translator;
       const list = $('#dasher_app .sub.piece.d2 .list');
       if (!list.length) return;
+      // a re-render detached the button the popup is open for, so nothing hides it
+      if (this.previewButton && this.previewButton.isConnected === false) this.cancelPreview();
       const moreButton = list.parent().find('button.more');
       moreButton
         .off('click',this.addPieces)
@@ -295,7 +403,7 @@
                 .find('button.lichessTools-extraPieceSets')
                 .filter((i,e)=>$(e).attr('data-setName')==pieceSet.name).length) continue;
           const title = category + ' ' + pieceSet.name.replace('_'+category,'');
-          template.clone()
+          const button = template.clone()
             .attr('title',trans.pluralSame('pieceSetTitle',title))
             .attr('data-setName',pieceSet.name)
             .addClass('lichessTools-extraPieceSets')
@@ -303,13 +411,17 @@
             .addClass(category)
             .addClass('i'+(index%5+1))
             .on('click',()=>this.setPieceSet(pieceSet.name))
-            .appendTo(list)
+            .appendTo(list);
+          button
             .find('piece')
             .each((i,e)=>{
               const piece = pieces[i];
               const url = this.getUrl(pieceSet,piece,'white');
               $(e).css('background-image','url('+url+')');
             });
+          button
+            .on('mouseover',(ev)=>this.requestPreview(pieceSet,button))
+            .on('mouseout',this.cancelPreview);
         }
         index++;
       }
@@ -421,7 +533,12 @@
       $('#dasher_app .sub.piece.d2 .list button.more')
         .off('click',this.addPieces);
 
-      $('style#lichessTools-extraPieceSets,button.lichessTools-extraPieceSets,input.lichessTools-extraPieceSets').remove();
+      // the hover popup lives in body, it is not part of the tool's elements
+      $('style#lichessTools-extraPieceSets,button.lichessTools-extraPieceSets,input.lichessTools-extraPieceSets,#lichessTools-piecePreview').remove();
+      this.cancelPreview();
+      this.previewPopup = null;
+      this.previewButton = null;
+      this.previewRoot = null;
       if (!value) return;
 
       if (!this.pieceSets) {
