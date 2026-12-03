@@ -17,6 +17,9 @@
 
     teamId = 'l1chess-tools-users-team';
     teamName = 'L1Chess Tools Users Team';
+    // A forum visit marks the forum read, and the count then only moves once an hour
+    // has passed, so re-opening the forum does not re-announce the unread topics.
+    forumNotifyDelayMs = 60 * 60 * 1000;
 
     intl = {
       'en-US': {
@@ -222,10 +225,12 @@
       const notification = {
         id: notificationId,
         getEntries: async () => {
-          const forum = await lt.api.team.latestForumPosts(this.teamId);
           const result = [];
-          if (!forum?.posts?.length) return result;
           const lastRead = +(lt.storage.get('LiChessTools.forumLastRead')) || 0;
+          // The hour of quiet is the whole point: nothing counts until it has passed.
+          if (lastRead && Date.now() - lastRead < this.forumNotifyDelayMs) return result;
+          const forum = await lt.api.team.latestForumPosts(this.teamId);
+          if (!forum?.posts?.length) return result;
           if (!lastRead) {
             this.setForumRead();
             return result;

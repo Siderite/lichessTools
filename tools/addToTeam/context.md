@@ -36,6 +36,8 @@ Gated only by the `noNotifications` option, so it also runs for users who did no
   rows found in the `tbody`, newest activity first, keeping the `td.subject` link,
   the `td.right` reply count and the `time.timeago` datetime of the last post cell
 - topics with a last post datetime newer than `LiChessTools.forumLastRead` count as new
+- nothing is notified until 60 minutes have passed since that visit, so the hour of quiet
+  keeps a forum re-open from re-announcing topics that are still unread
 - the count reported is the number of topics updated, not the replies added to them
 - with no stored timestamp the current state is adopted and nothing is notified
 - `setForumRead()` runs when the forum list page opens, so visiting it marks it read
@@ -45,6 +47,8 @@ Gated only by the `noNotifications` option, so it also runs for users who did no
 
 `LiChessTools.forumLastRead` holds the timestamp of the last team forum visit, kept in
 local storage through `lt.storage`, while the api result lives only in session cache.
+The quiet window that follows a visit is the class field `forumNotifyDelayMs`, fixed at
+an hour rather than offered as a preference.
 
 ### Team Forum Warning Removal
 
@@ -66,4 +70,4 @@ On `/forum/team-l1chess-tools-users-team/form`: removes `main.topic-form section
 - `notifyToJoin()` — creates notification to encourage joining
 - `removeWarningFromTeamForum()` — removes warning on team forum
 - `setForumRead()` — stores the read timestamp in `LiChessTools.forumLastRead`
-- `notifyForumPosts()` — notification about new team forum activity
+- `notifyForumPosts()` — notification about new team forum activity, kept off during the quiet hour

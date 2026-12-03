@@ -585,6 +585,7 @@ re-sync them with the shipped code before using them as a regression signal:
 | H.5 Position difficulty | `node test/positionDifficulty.check.js` | ✅ green (69 PASS, exit 0) |
 | H.6 Explorer brilliancy column | `node test/brilliancyColumn.check.js` | ✅ green (`passed: 87 failed: 0`, exit 0) |
 | H.7 Explorer settings column buttons | `node test/explorerSettingsColumnButtons.check.js` | ✅ green (`passed: 30 failed: 0`, exit 0) |
+| H.8 Team forum quiet window | `node test/teamForumNotificationCooldown.check.js` | ✅ green (`passed: 18 failed: 0`, exit 0) |
 
 - [ ] **H.1 FEN repair (`MoveGen.fixFen`, issues #1202 + #1816).** `node test/fixFen.check.js`.
       Expected: only `PASS` lines, exit code 0. Covers rank-1/8 pawn promotion, one king per side,
@@ -657,6 +658,17 @@ re-sync them with the shipped code before using them as a regression signal:
       the other buttons stay put), that `aria-pressed` follows the option and `disabled` follows `lt.isGamePlaying()`,
       that repeated passes neither duplicate the section nor the buttons, and that the ro-RO labels exist.
 
+- [ ] **H.8 Team forum notification quiet window (`addToTeam`).**
+      `node test/teamForumNotificationCooldown.check.js`.
+      Expected: `passed: 18   failed: 0`, exit code 0. Instantiates the real `AddToTeamTool`
+      against mocked cash, storage and notification layers, and asserts the team forum
+      notification stays hidden for a full hour after a visit — 59 minutes shows nothing and
+      never reads the forum list — that it appears exactly an hour later with the unread
+      topics counted into a single entry, that a first visit stores the visit time and
+      adopts the current topics without announcing them, that a post by the visitor itself
+      and a topic read before the visit never count as new, and that `noNotifications`
+      registers no notification at all.
+
 
 
 ---
@@ -675,8 +687,9 @@ re-sync them with the shipped code before using them as a regression signal:
 9. Analysis board with a deep local eval: the *Position difficulty* badge renders in the eval area; the
    *Position info* dialog fills every metric group with no `undefined` rows and stays tree-stats-only on
    an ongoing game.
-10. Headless: `node test/fixFen.check.js`, `node test/positionDifficulty.check.js`, `node test/brilliancyColumn.check.js`
-    and `node test/explorerSettingsColumnButtons.check.js` must exit 0. The
+10. Headless: `node test/fixFen.check.js`, `node test/positionDifficulty.check.js`, `node test/brilliancyColumn.check.js`,
+    `node test/explorerSettingsColumnButtons.check.js`, `node test/teamForumNotificationCooldown.check.js`
+    must all exit 0. The
     H.2–H.4 harnesses (`friendsMute`, `commentStylingInputListener`, `uploadImageButton`) are **currently
     red** against this week's tree — see the harness status note in that section, and do not count them as
     a pass until their expectations are re-synced with the shipped code.
