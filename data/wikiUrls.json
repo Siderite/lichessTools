@@ -35,8 +35,17 @@
   "rnbqkbnrp1pppppp81p6P781PPPPPPPRNBQKBNRw": [
     "Chess Opening Theory/1. a4/1...b5"
   ],
+  "rnbqkbnrp1pppppp8Pp6881PPPPPPPRNBQKBNRb": [
+    "Chess Opening Theory/1. a4/1...b5/2. a5"
+  ],
   "rnbqkbnrp1pppppp81P6881PPPPPPPRNBQKBNRb": [
     "Chess Opening Theory/1. a4/1...b5/2. axb5"
+  ],
+  "rnbqkbnrp1pppppp81p6P5P181PPPPP1PRNBQKBNRb": [
+    "Chess Opening Theory/1. a4/1...b5/2. g4"
+  ],
+  "rnbqkbnrp1pppppp81p6P75N21PPPPPPPRNBQKB1Rb": [
+    "Chess Opening Theory/1. a4/1...b5/2. Nf3"
   ],
   "rnbqkbnrppp1pppp83p4P781PPPPPPPRNBQKBNRw": [
     "Chess Opening Theory/1. a4/1...d5"
@@ -777,6 +786,30 @@
   "r1bqkb1r3n1pppp3pn21pp53PP32NB1N2PP3PPPR1BQK2Rw": [
     "Chess Opening Theory/1. d4/1...d5/2. c4/2...c6/3. Nc3/3...Nf6/4. Nf3/4...e6/5. e3/5...Nbd7/6. Bd3/6...dxc4/7. Bxc4/7...b5/8. Bd3/8...a6/9. e4/9...c5"
   ],
+  "r1bqkb1r3n1pppp3pn21pp1P33P42NB1N2PP3PPPR1BQK2Rb": [
+    "Chess Opening Theory/1. d4/1...d5/2. c4/2...c6/3. Nc3/3...Nf6/4. Nf3/4...e6/5. e3/5...Nbd7/6. Bd3/6...dxc4/7. Bxc4/7...b5/8. Bd3/8...a6/9. e4/9...c5/10. e5"
+  ],
+  "r1bqkb1r3n1pppp3pn21p2P33p42NB1N2PP3PPPR1BQK2Rw": [
+    "Chess Opening Theory/1. d4/1...d5/2. c4/2...c6/3. Nc3/3...Nf6/4. Nf3/4...e6/5. e3/5...Nbd7/6. Bd3/6...dxc4/7. Bxc4/7...b5/8. Bd3/8...a6/9. e4/9...c5/10. e5/10...cxd4"
+  ],
+  "r1bqkb1r3n1pppp3pn21N2P33p43B1N2PP3PPPR1BQK2Rb": [
+    "Chess Opening Theory/1. d4/1...d5/2. c4/2...c6/3. Nc3/3...Nf6/4. Nf3/4...e6/5. e3/5...Nbd7/6. Bd3/6...dxc4/7. Bxc4/7...b5/8. Bd3/8...a6/9. e4/9...c5/10. e5/10...cxd4/11. Nxb5"
+  ],
+  "r1bqkb1r3n1ppp4pn21p2P33p43B1N2PP3PPPR1BQK2Rw": [
+    "Chess Opening Theory/1. d4/1...d5/2. c4/2...c6/3. Nc3/3...Nf6/4. Nf3/4...e6/5. e3/5...Nbd7/6. Bd3/6...dxc4/7. Bxc4/7...b5/8. Bd3/8...a6/9. e4/9...c5/10. e5/10...cxd4/11. Nxb5/11...axb5"
+  ],
+  "r1bqkb1r3n1ppp4pP21p63p43B1N2PP3PPPR1BQK2Rb": [
+    "Chess Opening Theory/1. d4/1...d5/2. c4/2...c6/3. Nc3/3...Nf6/4. Nf3/4...e6/5. e3/5...Nbd7/6. Bd3/6...dxc4/7. Bxc4/7...b5/8. Bd3/8...a6/9. e4/9...c5/10. e5/10...cxd4/11. Nxb5/11...axb5/12. exf6"
+  ],
+  "r1bqkb1r3n1p1p4pp21p63p43B1N2PP3PPPR1BQK2Rw": [
+    "Chess Opening Theory/1. d4/1...d5/2. c4/2...c6/3. Nc3/3...Nf6/4. Nf3/4...e6/5. e3/5...Nbd7/6. Bd3/6...dxc4/7. Bxc4/7...b5/8. Bd3/8...a6/9. e4/9...c5/10. e5/10...cxd4/11. Nxb5/11...axb5/12. exf6/12...gxf6"
+  ],
+  "r1bqkb1r3n1pppp3p31N2P33p2n13B1N2PP3PPPR1BQK2Rw": [
+    "Chess Opening Theory/1. d4/1...d5/2. c4/2...c6/3. Nc3/3...Nf6/4. Nf3/4...e6/5. e3/5...Nbd7/6. Bd3/6...dxc4/7. Bxc4/7...b5/8. Bd3/8...a6/9. e4/9...c5/10. e5/10...cxd4/11. Nxb5/11...Ng4"
+  ],
+  "r1bqkb1r5pppp3pn21N2n33p43B1N2PP3PPPR1BQK2Rw": [
+    "Chess Opening Theory/1. d4/1...d5/2. c4/2...c6/3. Nc3/3...Nf6/4. Nf3/4...e6/5. e3/5...Nbd7/6. Bd3/6...dxc4/7. Bxc4/7...b5/8. Bd3/8...a6/9. e4/9...c5/10. e5/10...cxd4/11. Nxb5/11...Nxe5"
+  ],
   "r1bqkb1rpp1n1ppp2p1pn23p42PP42N1PN2PPQ2PPPR1B1KB1Rb": [
     "Chess Opening Theory/1. d4/1...d5/2. c4/2...c6/3. Nc3/3...Nf6/4. Nf3/4...e6/5. e3/5...Nbd7/6. Qc2"
   ],
@@ -1349,9 +1382,6 @@
   ],
   "r1bqkb1rppp1pppp2n2n23p43P42N2N2PPP1PPPPR1BQKB1Rw": [
     "Chess Opening Theory/1. d4/1...d5/2. Nc3/2...Nf6/3. Nf3/3...Nc6"
-  ],
-  "r1bqkb1rppp1pppp2n2n23p43PP32N2N2PPP2PPPR1BQKB1Rb": [
-    "Chess Opening Theory/1. d4/1...d5/2. Nc3/2...Nf6/3. Nf3/3...Nc6/4. e4"
   ],
   "rnbqkbnrppp1pppp83p43P45N2PPP1PPPPRNBQKB1Rb": [
     "Chess Opening Theory/1. d4/1...d5/2. Nf3",
@@ -1996,6 +2026,9 @@
   "r1bq1rk1ppp1npbp3p1np13Pp32P1P32N2N2PP2BPPPR1BQ1RK1w": [
     "Chess Opening Theory/1. d4/1...Nf6/2. c4/2...g6/3. Nc3/3...Bg7/4. e4/4...d6/5. Nf3/5...O-O/6. Be2/6...e5/7. O-O/7...Nc6/8. d5/8...Ne7"
   ],
+  "r1bq1rk1ppp1npbp3p1np13Pp31PP1P32N2N2P3BPPPR1BQ1RK1b": [
+    "Chess Opening Theory/1. d4/1...Nf6/2. c4/2...g6/3. Nc3/3...Bg7/4. e4/4...d6/5. Nf3/5...O-O/6. Be2/6...e5/7. O-O/7...Nc6/8. d5/8...Ne7/9. b4"
+  ],
   "rnbqk2rppppppbp5np182PP42N2N2PP2PPPPR1BQKB1Rb": [
     "Chess Opening Theory/1. d4/1...Nf6/2. c4/2...g6/3. Nc3/3...Bg7/4. Nf3",
     "Chess Opening Theory/1. d4/1...Nf6/2. c4/2...g6/3. Nf3/3...Bg7/4. Nc3",
@@ -2163,9 +2196,6 @@
   ],
   "rnbqkbnrppp1pppp83p484P3PPPP1PPPRNBQKBNRw": [
     "Chess Opening Theory/1. e3/1...d5"
-  ],
-  "rnbqkbnrppp1pppp83p482N1P3PPPP1PPPR1BQKBNRb": [
-    "Chess Opening Theory/1. e3/1...d5/2. Nc3"
   ],
   "rnbqkbnrppp1pppp83p484PN2PPPP1PPPRNBQKB1Rb": [
     "Chess Opening Theory/1. e3/1...d5/2. Nf3"
@@ -3642,6 +3672,16 @@
   "rn1qkbnrpp2p1p12p1p1bp4N33P48PPP2PPPR1BQKB1Rb": [
     "Chess Opening Theory/1. e4/1...c6/2. d4/2...d5/3. Nc3/3...dxe4/4. Nxe4/4...Bf5/5. Ng5/5...Bg6/6. N1f3/6...h6/7. Ne6/7...fxe6/8. Ne5"
   ],
+  "rn1qkbnrpp2pbp12p1p2p4N33P48PPP2PPPR1BQKB1Rw": [
+    "Chess Opening Theory/1. e4/1...c6/2. d4/2...d5/3. Nc3/3...dxe4/4. Nxe4/4...Bf5/5. Ng5/5...Bg6/6. N1f3/6...h6/7. Ne6/7...fxe6/8. Ne5/8...Bf7"
+  ],
+  "rn1qkbnrpp2pbp12p1p2p4N32BP48PPP2PPPR1BQK2Rb": [
+    "Chess Opening Theory/1. e4/1...c6/2. d4/2...d5/3. Nc3/3...dxe4/4. Nxe4/4...Bf5/5. Ng5/5...Bg6/6. N1f3/6...h6/7. Ne6/7...fxe6/8. Ne5/8...Bf7/9. Bc4",
+    "Chess Opening Theory/1. e4/1...c6/2. d4/2...d5/3. Nc3/3...dxe4/4. Nxe4/4...Bf5/5. Ng5/5...Bg6/6. N1f3/6...h6/7. Ne6/7...fxe6/8. Ne5/8...Bf7/9.Bc4"
+  ],
+  "rn1qkbnrp3pbp12p1p2p1p2N32BP48PPP2PPPR1BQK2Rw": [
+    "Chess Opening Theory/1. e4/1...c6/2. d4/2...d5/3. Nc3/3...dxe4/4. Nxe4/4...Bf5/5. Ng5/5...Bg6/6. N1f3/6...h6/7. Ne6/7...fxe6/8. Ne5/8...Bf7/9. Bc4/9...b5"
+  ],
   "rnbqkbnrpp3ppp2p54p33PN38PPP2PPPR1BQKBNRw": [
     "Chess Opening Theory/1. e4/1...c6/2. d4/2...d5/3. Nc3/3...dxe4/4. Nxe4/4...e5"
   ],
@@ -3945,6 +3985,15 @@
   ],
   "rnbqkb1rpp2pppp2pp1n283PP32N5PPP2PPPR1BQKBNRw": [
     "Chess Opening Theory/1. e4/1...d6/2. d4/2...Nf6/3. Nc3/3...c6"
+  ],
+  "rnbqkb1rppp2ppp3p1n24p33PP32N5PPP2PPPR1BQKBNRw": [
+    "Chess Opening Theory/1. e4/1...d6/2. d4/2...Nf6/3. Nc3/3...e5"
+  ],
+  "rnbqkb1rppp2ppp3p1n24p33PP32N2N2PPP2PPPR1BQKB1Rb": [
+    "Chess Opening Theory/1. e4/1...d6/2. d4/2...Nf6/3. Nc3/3...e5/4. Nf3"
+  ],
+  "r1bqkb1rpppn1ppp3p1n24p33PP32N2N2PPP2PPPR1BQKB1Rw": [
+    "Chess Opening Theory/1. e4/1...d6/2. d4/2...Nf6/3. Nc3/3...e5/4. Nf3/4...Nbd7"
   ],
   "rnbqkb1rppp1pp1p3p1np183PP32N5PPP2PPPR1BQKBNRw": [
     "Chess Opening Theory/1. e4/1...d6/2. d4/2...Nf6/3. Nc3/3...g6"
@@ -6350,7 +6399,8 @@
   ],
   "r1bqkb1rpppp1ppp2n2n24p32B1P32N2N2PPPP1PPPR1BQK2Rb": [
     "Chess Opening Theory/1. e4/1...e5/2. Nf3/2...Nc6/3. Bc4/3...Nf6/4. Nc3",
-    "Chess Opening Theory/1. e4/1...e5/2. Nf3/2...Nc6/3. Nc3/3...Nf6/4. Bc4"
+    "Chess Opening Theory/1. e4/1...e5/2. Nf3/2...Nc6/3. Nc3/3...Nf6/4. Bc4",
+    "Chess Opening Theory/1. e4/1...e5/2. Nf3/2...Nf6/3. Nc3/3...Nc6/4. Bc4"
   ],
   "r1bqkb1rpppp1ppp2n2n24p1N12B1P38PPPP1PPPRNBQK2Rb": [
     "Chess Opening Theory/1. e4/1...e5/2. Nf3/2...Nc6/3. Bc4/3...Nf6/4. Ng5"
@@ -6952,7 +7002,8 @@
     "Chess Opening Theory/1. e4/1...e5/2. Nf3/2...Nc6/3. Nc3/3...Nf6/4. Bb5/4...Bc5"
   ],
   "r1bqkb1rpppp1ppp2n54p32B1n32N2N2PPPP1PPPR1BQK2Rw": [
-    "Chess Opening Theory/1. e4/1...e5/2. Nf3/2...Nc6/3. Nc3/3...Nf6/4. Bc4/4...Nxe4"
+    "Chess Opening Theory/1. e4/1...e5/2. Nf3/2...Nc6/3. Nc3/3...Nf6/4. Bc4/4...Nxe4",
+    "Chess Opening Theory/1. e4/1...e5/2. Nf3/2...Nf6/3. Nc3/3...Nc6/4. Bc4/4...Nxe4"
   ],
   "r1bqkb1rpppp1ppp2n2n24p33PP32N2N2PPP2PPPR1BQKB1Rb": [
     "Chess Opening Theory/1. e4/1...e5/2. Nf3/2...Nc6/3. Nc3/3...Nf6/4. d4"
@@ -7250,6 +7301,15 @@
   "rnbqkbnrpppp1ppp4p384P38PPPP1PPPRNBQKBNRw": [
     "Chess Opening Theory/1. e4/1...e6"
   ],
+  "rnbqkbnrpppp1ppp4p384P31P6P1PP1PPPRNBQKBNRb": [
+    "Chess Opening Theory/1. e4/1...e6/2. b3"
+  ],
+  "rnbqkbnrppp2ppp4p33p44P31P6P1PP1PPPRNBQKBNRw": [
+    "Chess Opening Theory/1. e4/1...e6/2. b3/2...d5"
+  ],
+  "rnbqkbnrppp2ppp4p33p44P31P6PBPP1PPPRN1QKBNRb": [
+    "Chess Opening Theory/1. e4/1...e6/2. b3/2...d5/3. Bb2"
+  ],
   "rnbqkbnrpppp1ppp4p382B1P38PPPP1PPPRNBQK1NRb": [
     "Chess Opening Theory/1. e4/1...e6/2. Bc4"
   ],
@@ -7528,6 +7588,9 @@
     "Chess Opening Theory/1. e4/1...e6/2. d4/2...d5/3. Nc3/3...dxe4/4. Nxe4",
     "Chess Opening Theory/1. e4/1...e6/2. d4/2...d5/3. Nd2/3...dxe4/4. Nxe4"
   ],
+  "r1bqkbnrppp2ppp2n1p33p43PP32N5PPP2PPPR1BQKBNRw": [
+    "Chess Opening Theory/1. e4/1...e6/2. d4/2...d5/3. Nc3/3...Nc6"
+  ],
   "rnbqkb1rppp2ppp4pn23p2B13PP32N5PPP2PPPR2QKBNRb": [
     "Chess Opening Theory/1. e4/1...e6/2. d4/2...d5/3. Nc3/3...Nf6/4. Bg5"
   ],
@@ -7619,6 +7682,9 @@
   "rnbqkbnrpppp1ppp4p34P388PPPP1PPPRNBQKBNRb": [
     "Chess Opening Theory/1. e4/1...e6/2. e5"
   ],
+  "rnbqkbnrpppp1ppp4p384PP28PPPP2PPRNBQKBNRb": [
+    "Chess Opening Theory/1. e4/1...e6/2. f4"
+  ],
   "rnbqkbnrpppp1ppp4p384P32N5PPPP1PPPR1BQKBNRb": [
     "Chess Opening Theory/1. e4/1...e6/2. Nc3"
   ],
@@ -7663,6 +7729,9 @@
   ],
   "rnbqkbnrppppp1pp85P288PPPP1PPPRNBQKBNRb": [
     "Chess Opening Theory/1. e4/1...f5/2. exf5"
+  ],
+  "rnbq1bnrpppppkpp85P288PPPP1PPPRNBQKBNRw": [
+    "Chess Opening Theory/1. e4/1...f5/2. exf5/2...Kf7"
   ],
   "rnbqkbnrppppp1pp85p24P35N2PPPP1PPPRNBQKB1Rb": [
     "Chess Opening Theory/1. e4/1...f5/2. Nf3",
@@ -8169,6 +8238,9 @@
   ],
   "rnbqkbnrpp2pppp2p53p46P18PPPPPPBPRNBQK1NRw": [
     "Chess Opening Theory/1. g4/1...d5/2. Bg2/2...c6"
+  ],
+  "rnbqkbnrppp1pppp83p46P14P3PPPP1P1PRNBQKBNRb": [
+    "Chess Opening Theory/1. g4/1...d5/2. e3"
   ],
   "rnbqkbnrppp1pppp3p486P18PPPPPP1PRNBQKBNRw": [
     "Chess Opening Theory/1. g4/1...d6"
