@@ -73,3 +73,22 @@ studio readout warns about the same lines the engine would skip.
 - Muted `play` returns 0, so a muted run plays the whole chain in one frame.
 - The game's own `move` / `capture` / `check` / `checkmate` / `win` calls do not join
   the chain, so they can overlap a queued cue.
+
+### `@hide` / `@show` - HideDirective, ShowDirective
+
+- Both match on the head alone, so a state or trigger suffix (`@hide/2`) stays an
+  `action` beat instead of falling through to speech by an actor named `hide`.
+- `@hide` sets `player.hidden` and records the block on `hiddenBlockIndex`;
+  `playBlockScript` clears both when the king enters another block or a checkpoint gap,
+  so a `@show` that never runs cannot leave the king invisible for the rest of the run.
+- `playBlockScript` resets `activeBeat` whenever it switches scripts, so a beat index
+  from the outgoing script is never read against the new one (`dismissScript` indexes
+  `activeScript[activeBeat]`, which would otherwise act on the wrong block).
+- `restart()` clears `hiddenBlockIndex` next to the other script fields; the respawned
+  king is a fresh piece and visible.
+- `updatePieceStyle` floors the player's opacity at `PLAYER_MIN_OPACITY`: the camera fog
+  fades the world but never the avatar, and `@hide` is the only thing that renders the
+  king at opacity 0.
+- Movement bounds are unchanged: `clampRow` still allows rows the projection fades to
+  opacity 0 while `@stop` freezes the camera, which the shipped `ChessPursuit2.dat`
+  Paris block (`@2d` + `@stop`) relies on to reach its rank/file trigger square.

@@ -248,11 +248,16 @@ Some `@` lines are not speech — they are **commands**. They are part of the sc
 | `@start` | start the screen scrolling up again |
 | `@block` | hold the king and the story until the block scrolls into view (default: its start row is 4 rows above the death line) |
 | `@block/N` | same, but with N rows instead of the default 4 (e.g. `@block/5`) |
-| `@hide` | make the king invisible (he's still there) |
-| `@show` | make the king visible again |
+| `@hide` | make the king invisible while he stays in this block (he's still there) |
+| `@show` | make the king visible again before the block ends |
 | `@checkpoint` | a save point — die, and you restart here |
 | `@showThreat P` | highlight every square that piece attacks (here: all pawns) |
 | `@side/white` / `@side/black` | drive the **White** or **Black** king - write it **above your first board** (see *Playing as the White king*) |
+
+> **Note - `@hide` only lasts inside its block.** The king comes back visible as soon as he
+> leaves the block that ran `@hide`, even if a `@show` never plays (for example when it sits
+> behind a trigger square nobody steps on). Put `@show` in the same block when you want the
+> king visible for the rest of the walk through it.
 
 Example:
 

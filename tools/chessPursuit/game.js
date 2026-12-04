@@ -828,12 +828,31 @@
 
   class HideDirective extends ActionDirective {
     constructor(game) { super(game, 'hide'); }
-    run() { this.game.player.hidden = true; }
+
+    // Match on the head alone: a /state or /trigger suffix must not fall back to speech.
+    matches(head, trigger, state) {
+      return head === this.keyword;
+    }
+
+    run() {
+      this.game.player.hidden = true;
+      // @hide is scoped to the block whose script set it; playBlockScript re-shows
+      // the king when it leaves that block.
+      this.game.hiddenBlockIndex = this.game.activeScriptBlockIndex;
+    }
   }
 
   class ShowDirective extends ActionDirective {
     constructor(game) { super(game, 'show'); }
-    run() { this.game.player.hidden = false; }
+
+    matches(head, trigger, state) {
+      return head === this.keyword;
+    }
+
+    run() {
+      this.game.player.hidden = false;
+      this.game.hiddenBlockIndex = -1;
+    }
   }
 
   // Shared by @win and @loss: attach a win/loss trigger to the block, or switch
@@ -1062,6 +1081,8 @@
       this.MS_TO_S = 1 / 1000;
       this.THRESHOLD_DOWN = -0.02;
       this.THRESHOLD_UP = 0.02;
+      // The camera fog may fade the world, but never the avatar.
+      this.PLAYER_MIN_OPACITY = 0.6;
 
       this.svgCache = {};
 
@@ -1179,6 +1200,7 @@
       this.genericWin = [];
       this.genericLoss = [];
       this.activeScriptBlockIndex = -1;
+      this.hiddenBlockIndex = -1;
       this.activeBeat = -1;
       this.scriptBusy = false;
       this.scrollingStopped = true;
@@ -1792,8 +1814,20 @@
     playBlockScript(blockIndex) {
       const block = blockIndex >= 0 ? this.blocks[blockIndex] : null;
       const script = block ? block.script || [] : [];
+      const previousBlockIndex = this.activeScriptBlockIndex;
+      if (this.hiddenBlockIndex >= 0 && blockIndex !== this.hiddenBlockIndex) {
+        // Leaving the block that ran @hide re-shows the king: its @show beat can sit
+        // behind a trigger that never fired, and beats left over are dropped below.
+        this.player.hidden = false;
+        this.hiddenBlockIndex = -1;
+      }
       this.activeScript = script;
       this.activeScriptBlockIndex = blockIndex;
+      if (blockIndex !== previousBlockIndex) {
+        // Beats left in the outgoing script never run, so never read a stale beat
+        // index against the new (usually shorter) script.
+        this.activeBeat = -1;
+      }
       if (blockIndex < 0 || this.playedScripts.has(blockIndex)) return;
       this.playedScripts.add(blockIndex);
       for (const b of script) b.fired = false;
@@ -2509,7 +2543,12 @@
 
     updatePieceStyle(piece) {
       if (piece.shape) {
-        piece.shape.style.opacity = piece.hidden ? 0 : piece.opacity;
+        let opacity = piece.opacity;
+        // The avatar keeps a visibility floor; only @hide erases it.
+        if (piece === this.player) {
+          opacity = Math.max(opacity, this.PLAYER_MIN_OPACITY);
+        }
+        piece.shape.style.opacity = piece.hidden ? 0 : opacity;
         if (piece.scale > 0) {
           piece.shape.setAttributeNS(
             null,
@@ -2689,6 +2728,8 @@
       this.soundQueue = [];
       this.soundWaitUntil = 0;
       this.activeScript = [];
+      this.activeScriptBlockIndex = -1;
+      this.hiddenBlockIndex = -1;
 
       // Prepare next update
       this.lastTime = null;
