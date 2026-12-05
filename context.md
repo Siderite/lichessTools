@@ -146,10 +146,11 @@ actually belongs; your own updates get no link, as your inbox chat answers nothi
 
 ## Rosen Trophies
 
-`rosenTrophies` (off by default) - on a profile page, scans the player's games in batches of 100 per
-visit (newest first, then back through the history, results cached per user in local storage) for a
-subset of the Rosen Score accomplishments and hands them to the trophy cabinet with `addTrophy`, each
-chip linking to the game that earned it.
+`rosenTrophies` (off by default) - on your own profile page, a "Find Rosen trophies" button scans
+your games (newer games first, then back through the history, 100 per request, with progress on the
+button and a second click to stop) for a subset of the Rosen Score accomplishments and hands them to
+the trophy cabinet with `addTrophy`, each chip linking to the game that earned it. Results are kept
+in local storage, and a Web Lock keeps it to one scan at a time across tabs.
 
 ## Global Switch
 

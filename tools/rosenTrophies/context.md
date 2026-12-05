@@ -3,8 +3,8 @@
 ## Overview
 
 The **RosenTrophiesTool** awards a subset of the [Rosen Score](https://github.com/fitztrev/rosen-score)
-accomplishments (MIT) to the player whose profile is open, and hands them to the trophy cabinet through
-`lt.tools.TrophyCabinetTool.addTrophy`. Issue: https://github.com/Siderite/lichessTools/issues/1922
+accomplishments (MIT) to the logged in player, on their own profile page, and hands them to the trophy
+cabinet through `lt.tools.TrophyCabinetTool.addTrophy`. Issue: https://github.com/Siderite/lichessTools/issues/1922
 
 ## Preferences
 
@@ -14,6 +14,7 @@ accomplishments (MIT) to the player whose profile is open, and hands them to the
 - **possibleValues**: `[false, true]`
 - **defaultValue**: `false` - the scan downloads games, so it is opt-in
 - **advanced**: `true`
+- **author**: `AztecCodes`
 
 The tool does nothing when the trophy cabinet itself is off.
 
@@ -46,18 +47,31 @@ to be the one behind in material, which is what the description says.
 `isGameEligible` mirrors Rosen Score: standard variant from the initial position, finished, and both
 players have accounts that are not bots - unless the profile is itself a bot.
 
-## Scan (`scanUser`)
+## Scan
 
-- Profile pages only: `/@/{user}...` with a `.box__top > .trophies` row.
+- Your own profile only: `lt.location.getPersonPage()` must be the bare profile (`route == 'profile'`)
+  of `lt.getUserId()`. Other players' profiles get nothing.
+- Nothing is fetched on its own. `start` adds a "Find Rosen trophies" button to `.box__top`; a click
+  starts a scan (`scanClick`), and a click while it runs stops it after the current batch.
+- The button shows the progress, `{games scanned} / {games of the account}` (the total comes from
+  `lt.api.user.getUsers`), then a message for 5 seconds when the scan was refused or failed.
+- One scan at a time across all tabs: `withScanLock` asks the Web Locks API for
+  `LiChessTools.rosenTrophies.scan` with `ifAvailable`, so a click in a second tab while another scans
+  says "Already scanning in another tab". The lock goes away with its tab. Inside one tab `this.scan`
+  survives a `start` run again by a preference change, so the new button shows that scan and stops it
+  instead of starting another; turning the option off stops it. Without `navigator.locks` only the tab
+  is guarded.
+- `scanUser` goes through the whole history, 100 games per request through
+  `lt.api.game.getUserGamesJson` (ndjson, moves only): first the games since `newest` in ascending order
+  until a short batch, then back from `oldest` (`until=oldest-1`) until a short batch marks the history
+  `complete`. Each batch is saved and handed to the cabinet as it comes, so a stopped scan or a closed
+  tab loses nothing and the next scan resumes there. A failed request ends the scan with the error
+  message and keeps what was saved.
 - Results live in local storage under `LiChessTools.rosenTrophies`, per user: trophy counts with the
-  newest game that earned each, `newest`/`oldest` game time scanned, `complete`, `scanned`, `visited`.
-  At most 50 users are kept (least recently visited dropped); the value is zipped when large.
-- What is stored is handed to the cabinet first, synchronously in `start`, so it is in before the
-  cabinet reveals the row.
-- At most every 10 minutes per profile it then fetches `/api/games/user/{user}` (ndjson, moves only):
-  first the games since `newest` in ascending order, then with what is left of the 100 game budget
-  further back with `until=oldest-1`. A short backward batch marks the history `complete`. A failed
-  request changes nothing, so it is retried on a later visit.
+  newest game that earned each, `newest`/`oldest` game time scanned, `games`, `complete`, `scanned`. The
+  store is read again inside the lock, as another tab may have scanned since the page loaded. At most 10
+  users are kept (least recently scanned dropped); the value is zipped when large.
+- What is stored is handed to the cabinet synchronously in `start`, before it reveals the row.
 - `showTrophies` only hands the cabinet the difference to what it already holds for this page
   (`addTrophy` with `count`), so the counts follow a scan that finds more.
 - A chip links to `/{gameId}[/black]#{ply}` of the newest game that earned it; the tooltip is

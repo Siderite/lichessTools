@@ -10,7 +10,8 @@
         type: 'single',
         possibleValues: [false, true],
         defaultValue: false,
-        advanced: true
+        advanced: true,
+        author: 'AztecCodes'
       }
     ];
 
@@ -18,12 +19,26 @@
       'en-US': {
         'options.appearance': 'Appearance',
         'options.rosenTrophies': 'Rosen trophies in the trophy cabinet',
-        'rosenTrophyTitle': 'Rosen trophy - %1$s: %2$s'
+        'rosenTrophyTitle': 'Rosen trophy - %1$s: %2$s',
+        'rosenScanText': 'Find Rosen trophies',
+        'rosenScanTitle': 'LiChess Tools - scan your games for Rosen trophies',
+        'rosenScanLastTitle': 'LiChess Tools - scan your games for Rosen trophies (%1$s games scanned so far)',
+        'rosenScanProgressText': 'Rosen trophies: %1$s / %2$s games',
+        'rosenScanStopTitle': 'LiChess Tools - click to stop the scan',
+        'rosenScanBusyText': 'Already scanning in another tab',
+        'rosenScanErrorText': 'Rosen trophies: the scan failed, try again later'
       },
       'ro-RO': {
         'options.appearance': 'Aspect',
         'options.rosenTrophies': 'Trofee Rosen în vitrina de trofee',
-        'rosenTrophyTitle': 'Trofeu Rosen - %1$s: %2$s'
+        'rosenTrophyTitle': 'Trofeu Rosen - %1$s: %2$s',
+        'rosenScanText': 'Caută trofee Rosen',
+        'rosenScanTitle': 'LiChess Tools - caută trofee Rosen în partidele tale',
+        'rosenScanLastTitle': 'LiChess Tools - caută trofee Rosen în partidele tale (%1$s partide verificate până acum)',
+        'rosenScanProgressText': 'Trofee Rosen: %1$s / %2$s partide',
+        'rosenScanStopTitle': 'LiChess Tools - clic pentru a opri căutarea',
+        'rosenScanBusyText': 'Căutarea rulează deja în alt tab',
+        'rosenScanErrorText': 'Trofee Rosen: căutarea a eșuat, încearcă mai târziu'
       }
     }
 
@@ -61,14 +76,14 @@
       { id: 'flagOpponentWhoHadMateInOne', text: 'Flag Opponent Who Had Mate in 1', desc: 'Young children, close your eyes' }
     ];
 
-    // games fetched per profile visit; the scan resumes where it stopped on the next visit, newest
-    // games first, then further back in the history
-    gamesPerVisit = 100;
-    // profiles whose results are kept in local storage
-    maxStoredUsers = 50;
-    // a profile is scanned again at most this often
-    rescanInterval = 10 * 60 * 1000;
+    // games fetched per request; a scan asks batch after batch until the history is done or it is
+    // stopped, and the next one resumes where it left off
+    batchSize = 100;
+    // accounts whose results are kept in local storage (one per account logged in on this browser)
+    maxStoredUsers = 10;
     storageKey = 'LiChessTools.rosenTrophies';
+    // one scan at a time across every tab of the browser
+    lockName = 'LiChessTools.rosenTrophies.scan';
 
     pieceValues = { pawn: 1, knight: 3, bishop: 3, rook: 5, queen: 9, king: 0 };
 
@@ -325,7 +340,7 @@
       const lt = this.lichessTools;
       const users = Object.keys(store);
       if (users.length > this.maxStoredUsers) {
-        users.sort((a, b) => (store[b].visited || 0) - (store[a].visited || 0));
+        users.sort((a, b) => (store[b].scanned || 0) - (store[a].scanned || 0));
         for (const user of users.slice(this.maxStoredUsers)) delete store[user];
       }
       try {
@@ -361,26 +376,20 @@
 
     fetchGames = async (userId, query) => {
       const lt = this.lichessTools;
-      const params = {
-        max: this.gamesPerVisit,
-        moves: true,
-        tags: false,
-        clocks: false,
-        evals: false,
-        opening: false,
-        finished: true,
-        ...query
-      };
-      const qs = Object.keys(params)
-        .map(k => k + '=' + lt.global.encodeURIComponent(params[k]))
-        .join('&');
       let games;
       try {
-        games = await lt.net.json({
-          url: '/api/games/user/{userId}?' + qs,
-          args: { userId }
-        }, { ndjson: true });
+        games = await lt.api.game.getUserGamesJson(userId, {
+          max: this.batchSize,
+          moves: true,
+          tags: false,
+          clocks: false,
+          evals: false,
+          opening: false,
+          finished: true,
+          ...query
+        });
       } catch (e) {
+        lt.global.console.debug('Rosen trophies: could not fetch games', e);
         // null when the request failed, so a failure is not taken for the end of the history
         return null;
       }
@@ -388,22 +397,31 @@
       return Array.isArray(games) ? games : [];
     };
 
-    scanUser = async (userId) => {
+    // how many games the account has, for the progress on the button; unknown when it fails
+    getTotalGames = async (userId) => {
       const lt = this.lichessTools;
+      try {
+        const users = await lt.api.user.getUsers([userId]);
+        return users?.[0]?.count?.all;
+      } catch (e) {
+        lt.global.console.debug('Rosen trophies: could not get the game count', e);
+      }
+    };
+
+    // goes through the whole history, a batch at a time: first the games played since the last scan,
+    // then further back from the oldest game scanned. Every batch is saved and handed to the cabinet
+    // as it comes, so a scan that is stopped, or a tab that is closed, loses nothing and the next scan
+    // resumes from there.
+    scanUser = async (userId, scan) => {
+      const lt = this.lichessTools;
+      const co = await lt.chessops?.();
+      if (!co?.Chess || !co?.san) throw new Error('chessops is not available');
+      // read again now: another tab may have scanned since this page loaded
       const store = this.loadStore();
       const entry = store[userId] || { trophies: {}, games: 0 };
-      const now = Date.now();
-      entry.visited = now;
       store[userId] = entry;
-      // what earlier visits found goes in straight away, before the cabinet row is revealed
-      this.showTrophies(userId, entry);
-      // a profile visited again shortly after is not scanned again
-      if (entry.scanned && now - entry.scanned < this.rescanInterval) {
-        this.saveStore(store);
-        return;
-      }
-      const co = await lt.chessops?.();
-      if (!co?.Chess || !co?.san) return;
+      scan.entry = entry;
+      this.entry = entry;
 
       const process = (games) => {
         for (const game of games) {
@@ -434,35 +452,144 @@
         }
       };
 
-      let budget = this.gamesPerVisit;
+      const save = () => {
+        entry.scanned = Date.now();
+        this.saveStore(store);
+        this.showTrophies(userId, entry);
+        this.updateButton();
+      };
+
       if (entry.newest) {
-        // games played since the last scan, oldest first so nothing is skipped when there are many
-        const games = await this.fetchGames(userId, { since: entry.newest + 1, sort: 'dateAsc', max: budget });
-        if (!games) return;
-        process(games);
-        budget -= games.length;
-      }
-      if (budget > 0 && !entry.complete) {
-        // then further back in the history
-        const query = { max: budget };
-        if (entry.oldest) query.until = entry.oldest - 1;
-        const games = await this.fetchGames(userId, query);
-        if (games) {
+        // games played since the last scan, oldest first so a stopped scan leaves no gap
+        while (!scan.stop) {
+          const games = await this.fetchGames(userId, { since: entry.newest + 1, sort: 'dateAsc' });
+          if (!games) throw new Error('Could not fetch the newer games');
           process(games);
-          if (games.length < budget) entry.complete = true;
+          save();
+          if (games.length < this.batchSize) break;
         }
       }
-      entry.scanned = Date.now();
-      this.saveStore(store);
-      this.showTrophies(userId, entry);
+      // then back through the history; a short batch is its end
+      while (!scan.stop && !entry.complete) {
+        const query = entry.oldest ? { until: entry.oldest - 1 } : {};
+        const games = await this.fetchGames(userId, query);
+        if (!games) throw new Error('Could not fetch the older games');
+        process(games);
+        if (games.length < this.batchSize) entry.complete = true;
+        save();
+      }
     };
 
-    getProfileUserId = () => {
+    // runs func only when no other tab of the browser is running a scan, and answers whether it ran.
+    // The lock goes with the tab, so a closed tab never leaves it taken. Where the Web Locks API is
+    // missing only this tab is guarded.
+    withScanLock = async (func) => {
       const lt = this.lichessTools;
-      const m = /^\/@\/(?<userId>[^\/\?#]+)/.exec(lt.global.location.pathname);
-      if (!m) return;
-      if (!lt.$('.box__top > .trophies').length) return;
-      return m.groups.userId.toLowerCase();
+      const locks = lt.global.navigator?.locks;
+      let started = false;
+      const run = async () => {
+        started = true;
+        await func();
+        return true;
+      };
+      if (!locks?.request) return await run();
+      try {
+        return await locks.request(this.lockName, { ifAvailable: true }, (lock) => lock ? run() : false);
+      } catch (e) {
+        // an error of the scan itself goes up; only a lock that could not be asked for falls back
+        if (started) throw e;
+        lt.global.console.debug('Rosen trophies: no scan lock', e);
+        return await run();
+      }
+    };
+
+    // the button starts a scan, and stops the one this tab is running
+    scanClick = async (ev) => {
+      ev?.preventDefault();
+      const lt = this.lichessTools;
+      if (this.scan?.running) {
+        this.scan.stop = true;
+        return;
+      }
+      const userId = this.userId;
+      if (!userId) return;
+      const scan = { userId, running: true, stop: false, entry: this.entry };
+      this.scan = scan;
+      this.updateButton();
+      try {
+        const ran = await this.withScanLock(async () => {
+          scan.total = await this.getTotalGames(userId);
+          this.updateButton();
+          await this.scanUser(userId, scan);
+        });
+        if (!ran) scan.message = 'rosenScanBusyText';
+      } catch (e) {
+        lt.global.console.warn('Rosen trophies: scan failed', e);
+        scan.message = 'rosenScanErrorText';
+      } finally {
+        scan.running = false;
+        this.updateButton();
+      }
+      if (scan.message) {
+        // the message shows for a while, then the button offers a scan again
+        lt.global.setTimeout(() => {
+          if (this.scan != scan) return;
+          scan.message = null;
+          this.updateButton();
+        }, 5000);
+      }
+    };
+
+    updateButton = () => {
+      const lt = this.lichessTools;
+      const $ = lt.$;
+      const trans = lt.translator;
+      const button = $('.lichessTools-rosenScan');
+      if (!button.length) return;
+      const scan = this.scan?.userId == this.userId ? this.scan : null;
+      let text;
+      let title;
+      if (scan?.running) {
+        const done = scan.entry?.games || 0;
+        const total = Math.max(scan.total || 0, done);
+        text = trans.format(trans.noarg('rosenScanProgressText'), [done, total || '?']);
+        title = trans.noarg('rosenScanStopTitle');
+      } else if (scan?.message) {
+        text = trans.noarg(scan.message);
+        title = trans.noarg('rosenScanTitle');
+      } else {
+        text = trans.noarg('rosenScanText');
+        title = this.entry?.games
+          ? trans.format(trans.noarg('rosenScanLastTitle'), [this.entry.games])
+          : trans.noarg('rosenScanTitle');
+      }
+      button
+        .textSafe(text)
+        .attrSafe('title', title)
+        .toggleClassSafe('lichessTools-scanning', !!scan?.running);
+    };
+
+    renderButton = () => {
+      const lt = this.lichessTools;
+      const $ = lt.$;
+      $('.lichessTools-rosenScan').remove();
+      if (!this.userId) return;
+      const top = $('.box__top').first();
+      if (!top.length) return;
+      $('<button type="button" class="button button-empty text lichessTools-rosenScan">')
+        .on('click', this.scanClick)
+        .appendTo(top);
+      this.updateButton();
+    };
+
+    // the trophies are your own: the profile page of the logged in user only
+    getOwnProfileUserId = () => {
+      const lt = this.lichessTools;
+      const page = lt.location.getPersonPage();
+      if (page?.route != 'profile') return;
+      const me = lt.getUserId()?.toLowerCase();
+      if (!me || page.userId != me) return;
+      return me;
     };
 
     async start() {
@@ -470,16 +597,22 @@
       const value = lt.currentOptions.getValue('rosenTrophies');
       this.logOption('Rosen trophies', value);
       this.options = { enabled: !!value };
-      if (!value) return;
-      if (!lt.tools.TrophyCabinetTool?.options?.enabled) return;
-      const userId = this.getProfileUserId();
-      if (!userId || this._scanning == userId) return;
-      this._scanning = userId;
-      this.shown = {};
-      // the scan is not awaited: the trophies already known are in the cabinet before the row is
-      // revealed, and the ones a new scan finds join them when it ends
-      this.scanUser(userId)
-        .catch(e => lt.global.console.warn('Rosen trophies: scan failed', e));
+      const userId = value && lt.tools.TrophyCabinetTool?.options?.enabled
+        ? this.getOwnProfileUserId()
+        : undefined;
+      // turning the option off stops a scan this tab is running
+      if (!userId && this.scan?.running) this.scan.stop = true;
+      this.userId = userId;
+      if (userId) {
+        // a scan still running keeps its entry; otherwise what earlier scans found is read back
+        this.entry = this.scan?.running && this.scan.userId == userId
+          ? this.scan.entry
+          : this.loadStore()[userId];
+        // the cabinet empties on every start, so everything goes in again, before it reveals the row
+        this.shown = {};
+        if (this.entry) this.showTrophies(userId, this.entry);
+      }
+      this.renderButton();
     }
 
   }
