@@ -115,6 +115,9 @@ to ask. Another tool reaches it as `lt.tools.TrophyCabinetTool?.addTrophy(...)`,
 - A custom add redraws the pill through `setTrophySummary` on the spot, so a row that holds no
   award of its own draws one the moment a trophy arrives - the observer alone would wait for a
   row change that never comes.
+- A custom add also schedules `refreshCabinetDialog` at the end of the tick when a cabinet
+  dialog is open on the page, so an already-shown chip set follows the trophies another tool
+  hands in - without it the pill updates but the chips do not.
 
 ### Open Trophy Cabinet (`openTrophyCabinet`)
 
@@ -128,17 +131,30 @@ to ask. Another tool reaches it as `lt.tools.TrophyCabinetTool?.addTrophy(...)`,
    the widest the viewport allows, so the chips are flowed into the room the box can reach.
 4. `button.close-button` closes and removes the dialog, following the shared
    dialog idiom.
-5. `.dialog-content` is filled by `buildTrophyChips(trophies,content)`, one chip per trophy of
-   `getCabinetTrophies()` - the row's awards first, then the ones another tool added.
-6. `getCabinetSizing(dialog,content,chip,header,trophies.length)` reads that laid-out box back in
-   px - one chip, one line of the content, the dialog border and the header - and works out how
-   many chips fit on a line at that room: never more than four, never more than the trophies. The
-   counts and the sizes go onto the dialog as `--lt-cols`, `--lt-rows`, `--lt-step`, `--lt-line`,
-   `--lt-gapx`, `--lt-gapy`, `--lt-framex`, `--lt-framey` and `--lt-header` through
-   `style.setProperty`, which takes a string only - cash hands the raw value on, so a number
-   can be dropped by the engine and leave the css on its fallbacks.
-7. The probe width is dropped, so the sheet's own width - now built from the grid it was
+5. `fillCabinetDialog($dialog,content,trophies)` fills the chip set and hands the grid back in
+   one breath: `buildTrophyChips` appends one chip per trophy of `getCabinetTrophies()` - the
+   row's awards first, then the ones another tool added - and `getCabinetSizing` reads the
+   laid-out box back in px (one chip, one line of the content, the dialog border and the header)
+   to work out how many chips fit on a line at the probe room: never more than four, never more
+   than the trophies. The counts and the sizes go onto the dialog as `--lt-cols`, `--lt-rows`,
+   `--lt-step`, `--lt-line`, `--lt-gapx`, `--lt-gapy`, `--lt-framex`, `--lt-framey` and
+   `--lt-header` through `style.setProperty`, which takes a string only - cash hands the raw
+   value on, so a number can be dropped by the engine and leave the css on its fallbacks.
+6. The probe width is then dropped, so the sheet's own width - now built from the grid it was
    handed - hugs the chips instead of filling the window.
+
+### Refresh Cabinet Dialog (`refreshCabinetDialog`, `scheduleCabinetRefresh`)
+
+When another tool hands a custom trophy to an already open cabinet, the pill count moves
+straight away through `setTrophySummary`, but the chip set inside the shown dialog has to
+follow too - without a refresh the pill says one thing and the dialog still shows the old
+kinds. `addTrophy` calls `scheduleCabinetRefresh` in the same breath it calls `setTrophySummary`:
+a flag collapses the burst into one deferred pass, so a scan that hands in a hundred findings
+rebuilds the cabinet once rather than a hundred times. The deferred pass finds the open
+`dialog.lichessTools-trophyCabinet`, clears its `.lichessTools-trophyChip` children, and calls
+`fillCabinetDialog` again so the grid is re-measured for the new chip count and the box is
+resized to hug it. If no cabinet is open on the page, `scheduleCabinetRefresh` asks the sheet
+for one and returns without scheduling anything, so the crawl on a plain profile pays nothing.
 
 ### Build Trophy Chips (`buildTrophyChips`)
 
@@ -148,11 +164,13 @@ when the trophy has a link so the whole chip answers the click, holding
 `span.lichessTools-trophyIcon` - the cloned site award for a Lichess trophy,
 `span.lichessTools-trophyGlyph` for a character icon, or `img.lichessTools-trophyImg` for an
 image - and `span.lichessTools-trophyRing`, which holds one `<i class="lichessTools-trophyChar">`
-per label character and is skipped when the trophy has no label. The ring carries `--lt-n` (the
-character count) and each letter `--lt-i` (its index), the only thing the ring geometry needs; a
-label over 24 characters also gets `lichessTools-trophyWideRing`. The chip carries `title`, its
-tooltip, and only a trophy with several copies gets `data-lt-count`, which the css writes the
-"N x " prefix out of.
+per label character and is skipped when the trophy has no label. Each letter gets `--lt-a`, the
+angle it sits at around the ring: the per-letter step is `min(30, 360/n)` degrees so a short
+label like "#g5" stays a tight cluster on the front of the ring instead of spreading around
+the whole circle and only showing one glyph at a time, and the run is centred so the word
+reads left to right as the ring turns. A label over 24 characters also gets
+`lichessTools-trophyWideRing`. The chip carries `title`, its tooltip, and only a trophy with
+several copies gets `data-lt-count`, which the css writes the "N x " prefix out of.
 
 ## Page Scope
 
@@ -170,7 +188,8 @@ When enabled:
   on row mutations; `start` drops the earlier binding, counts first, then takes the class off 500
   ms later when a pill is due or straight away when it is not, and rebinds. `addTrophy` calls
   `setTrophySummary` straight after a custom trophy, which is what draws a pill on a row the page
-  never changes.
+  never changes, and calls `scheduleCabinetRefresh` in the same breath, which is what rebuilds
+  the chip set once at the end of the tick when a cabinet dialog is already open.
 - A click on the summary opens the cabinet dialog; the summary is visible at every width, so the
   cabinet is reachable from any viewport.
 
@@ -244,18 +263,19 @@ Everything visual lives in `tools/trophyCabinet/tool.css`:
   ' x '`; every icon is a fixed square through `.lichessTools-trophyIcon`, so award kinds
   that the site draws at different sizes read the same on a chip.
 - `.lichessTools-trophyRing` is tilted and spins 360 degrees around the icon, and the letters
-  sit on it: each one turns by its index out of the count and is pushed out by `--lt-r`, so
-  the label wraps around the icon like a torus and the browser depth-sorts the letters in
-  front of and behind it. `--lt-r` is one fixed 2.5em band for every ring, because every icon
-  is the same square - that is the widest band the 6em box can carry - and a long label keeps
-  the band and only takes smaller letters, so 31 of them still fit around it without
-  overlapping.
+  sit on it: the tool hands each letter its angle through `--lt-a` (a step of `min(30, 360/n)`
+  degrees, centred on the front) and pushes it out by `--lt-r`, so a short label like "#g5"
+  reads as a tight cluster rather than one glyph every 120 degrees, and the label wraps
+  around the icon like a torus with the browser depth-sorting the letters in front of and
+  behind it. `--lt-r` is one fixed 2.5em band for every ring, because every icon is the same
+  square - that is the widest band the 6em box can carry - and a long label keeps the band and
+  only takes smaller letters, so 31 of them still fit around it without overlapping.
 - The letters are bold and carry a dark keyline of offset shadows measured in em, so the
   outline scales with the letter size: the trophy art is bright and the letters are pale, and
   without the keyline they vanish over the art.
-- `--lt-i` and `--lt-n` are registered properties typed as numbers, so a value that fails to
-  parse falls back to the initial one instead of dropping the letters' transform, which would
-  collapse every letter onto the centre of the chip behind the icon.
+- The letters' angle `--lt-a` is a registered property typed as `<angle>`, so a value that
+  fails to parse falls back to the initial `0deg` instead of dropping the letters' transform,
+  which would collapse every letter onto the centre of the chip behind the icon.
 - The 3d context is rooted at the chip (`transform-style: preserve-3d`) and the perspective
   sits on `.dialog-content` in the cabinet; no tool sets a depth, so chips stay at z=0 and
   the letters pass around them. The chip keeps no overflow, since a clip would flatten that

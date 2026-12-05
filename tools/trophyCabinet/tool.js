@@ -141,6 +141,7 @@
           if (kept.key != key) continue;
           kept.count += Math.max(1,Number(trophy.count)||1);
           this.setTrophySummary();
+          this.scheduleCabinetRefresh();
           return;
         }
       }
@@ -155,7 +156,10 @@
         count: Math.max(1,Number(trophy.count)||1),
         key,
       });
-      if (!lichessTrophy) this.setTrophySummary();
+      if (!lichessTrophy) {
+        this.setTrophySummary();
+        this.scheduleCabinetRefresh();
+      }
     };
 
     // identical awards collapse into one chip, the dialog only ever shows one per kind
@@ -209,13 +213,18 @@
           const ring = $('<span class="lichessTools-trophyRing">')
             .appendTo(chip)
             .attrSafe('aria-hidden','true');
+          // the step is capped so a short label sits as one tight cluster on the front of the
+          // ring rather than spread around the whole circle and only showing one letter at a
+          // time; the run is centred so the word reads left to right whatever its length
+          const n = chars.length;
+          const step = Math.min(30,360/n);
+          const offset = (n-1)/2;
           chars.forEach((char,i)=>{
             const charEl = $('<i class="lichessTools-trophyChar">').text(char);
             charEl.appendTo(ring);
-            charEl[0].style.setProperty('--lt-i',String(i));
+            charEl[0].style.setProperty('--lt-a',String((i-offset)*step)+'deg');
           });
-          ring[0].style.setProperty('--lt-n',String(chars.length));
-          if (chars.length > 24) ring.addClass('lichessTools-trophyWideRing');
+          if (n > 24) ring.addClass('lichessTools-trophyWideRing');
         }
         if (trophy.count > 1) chip.attrSafe('data-lt-count',trophy.count);
       }
@@ -291,15 +300,24 @@
             .each((i,e)=>e.close('cancel'))
             .remove();
         });
+      this.fillCabinetDialog($dialog,content,trophies);
+    };
+
+    // lay the chips into the target and resize the box to hug them: the probe width lets the chips
+    // flow into the room the viewport really allows, and the grid they lay out in is measured back
+    // and handed to the sheet as the --lt custom properties.
+    fillCabinetDialog = ($dialog,content,trophies) => {
+      const dlgEl = $dialog.get(0);
+      dlgEl.style?.setProperty('width','90vw');
       this.buildTrophyChips(trophies,content);
       const chips = content.find('.lichessTools-trophyChip');
       const header = $dialog.find('.dialog-header').get(0);
       const sizing = chips.length
-        ? this.getCabinetSizing(dialog,content.get(0),chips.get(0),header,trophies.length)
+        ? this.getCabinetSizing(dlgEl,content.get(0),chips.get(0),header,trophies.length)
         : undefined;
       // custom properties go out through style.setProperty, which takes a string only: cash
-      // hands the raw value on, so a number here can be dropped by the engine and leave the
-      // css on its fallback counts. setProperty with strings keeps the hand-off typed.
+      // hands the raw value on, so a number here can be dropped by the engine and leave the css
+      // on its fallback counts. setProperty with strings keeps the hand-off typed.
       if (sizing) $dialog.each((i,dlg)=>{
         dlg.style.setProperty('--lt-cols',String(sizing.cols));
         dlg.style.setProperty('--lt-rows',String(sizing.rows));
@@ -311,9 +329,33 @@
         dlg.style.setProperty('--lt-framey',sizing.frameY+'px');
         dlg.style.setProperty('--lt-header',sizing.header+'px');
       });
-      // the probe is dropped once the sheet knows the grid, so the box hugs it instead of filling
-      // the window
-      dialog.style?.removeProperty('width');
+      dlgEl.style?.removeProperty('width');
+    };
+
+    // an already open cabinet follows custom trophies as other tools hand them in: the pill
+    // updates straight away through addTrophy, and the chip set is rebuilt here so the dialog
+    // stops showing the old kinds and the old counts. Only runs when a cabinet dialog is open.
+    refreshCabinetDialog = () => {
+      const $ = this.lichessTools.$;
+      const $dialog = $('dialog.lichessTools-trophyCabinet');
+      if (!$dialog.length) return;
+      const content = $dialog.find('.dialog-content');
+      if (!content.length) return;
+      content.find('.lichessTools-trophyChip').remove();
+      this.fillCabinetDialog($dialog,content,this.getCabinetTrophies());
+    };
+
+    // collapses a run of addTrophy calls into one rebuild: a scan hands its findings back to back,
+    // so one deferred pass at the end of the tick refreshes the cabinet once rather than paying
+    // for one rebuild per add. Nothing is scheduled while no cabinet dialog is open.
+    scheduleCabinetRefresh = () => {
+      if (this._cabinetRefreshScheduled) return;
+      if (!this.lichessTools.$('dialog.lichessTools-trophyCabinet').length) return;
+      this._cabinetRefreshScheduled = true;
+      this.lichessTools.global.setTimeout(()=>{
+        this._cabinetRefreshScheduled = false;
+        this.refreshCabinetDialog();
+      },0);
     };
 
     async init() {

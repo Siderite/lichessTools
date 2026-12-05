@@ -1,15 +1,10 @@
-/* the letters are placed by these two numbers, so they are typed: a value that fails to parse
-   falls back instead of dropping the transform and collapsing every letter onto the centre */
-@property --lt-i {
-  syntax: '<number>';
+/* every letter gets its own ring angle from the tool: the value is typed so a value that fails
+   to parse falls back instead of dropping the transform and collapsing every letter onto the
+   centre; the angle is capped for short labels so the run stays a tight cluster on the front */
+@property --lt-a {
+  syntax: '<angle>';
   inherits: false;
-  initial-value: 0;
-}
-
-@property --lt-n {
-  syntax: '<number>';
-  inherits: true;
-  initial-value: 1;
+  initial-value: 0deg;
 }
 
 /* the awards never get recolored or blurred, only laid out */
@@ -275,7 +270,8 @@ body.lichessTools .lichessTools-trophyIcon :is(.trophy,.shield-trophy)::before {
 }
 
 /* the label rides a tilted ring, so it reads as a torus around the icon; every icon is the same
-   square, so one radius fits every ring - the band sits just outside it and inside the box */
+   square, so one radius fits every ring - the band sits just outside it and inside the box.
+   the tool hands each letter its angle, capped for short labels and centred around the front */
 body.lichessTools .lichessTools-trophyRing {
   position: absolute;
   inset: 0;
@@ -286,13 +282,14 @@ body.lichessTools .lichessTools-trophyRing {
   font-weight: bold;
 }
 
-/* one element per character; the tool gives each one its index and the ring its count */
+/* one element per character; the tool hands each one its angle on the ring, capped so a short
+   label does not spread around the whole circle and centred so the run reads left to right */
 body.lichessTools .lichessTools-trophyChar {
   position: absolute;
   left: 50%;
   top: 50%;
   white-space: pre;
-  transform: translate(-50%,-50%) rotateY(calc(var(--lt-i) * 360deg / var(--lt-n))) translateZ(var(--lt-r));
+  transform: translate(-50%,-50%) rotateY(var(--lt-a)) translateZ(var(--lt-r));
   backface-visibility: hidden;
   color: var(--c-font,#d0d0cc);
   font-family: 'Roboto Mono','Roboto Sans','Courier',monospace;
