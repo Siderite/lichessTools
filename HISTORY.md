@@ -1,5 +1,9 @@
 History of features added to LiChess Tools in time (reversed order)
 
+03 Dec
+
+- Rosen trophies in the trophy cabinet
+
 29 Nov
 
 - xpgn command in PGN Editor
