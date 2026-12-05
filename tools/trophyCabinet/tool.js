@@ -117,8 +117,9 @@
     // icon is an award element the site drew, so the chip keeps that art and the icon font it comes
     // with; without the flag the caller brings a character (icon), an image (iconUrl), or neither,
     // and the gold cup stands in. text is the label that wraps around the icon on the ring, title
-    // the tooltip (text when unset) and linkUrl where a click goes (no click when unset). A
-    // disabled tool takes nothing, so a caller only needs lt.tools.TrophyCabinetTool?.addTrophy(...)
+    // the tooltip (text when unset) and linkUrl where a click goes (no click when unset). A chip
+    // answers one link only, so a link of its own makes a chip of its own. A disabled tool takes
+    // nothing, so a caller only needs lt.tools.TrophyCabinetTool?.addTrophy(...)
     addTrophy = (trophy,lichessTrophy) => {
       if (!this.options?.enabled || !trophy) return;
       const $ = this.lichessTools.$;
@@ -132,11 +133,13 @@
       const text = lichessTrophy
         ? (trophy.text || (node.attr('aria-label') || node.attr('title') || ''))
         : String(trophy.text ?? '');
-      const key = lichessTrophy ? undefined : (String(icon||'')+'|'+String(iconUrl||'')+'|'+text);
+      const key = lichessTrophy
+        ? undefined
+        : (String(icon||'')+'|'+String(iconUrl||'')+'|'+text+'|'+String(trophy.linkUrl||''));
       if (!lichessTrophy) {
         for (const kept of list) {
           if (kept.key != key) continue;
-          kept.count++;
+          kept.count += Math.max(1,Number(trophy.count)||1);
           this.setTrophySummary();
           return;
         }

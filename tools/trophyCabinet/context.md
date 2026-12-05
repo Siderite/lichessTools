@@ -5,7 +5,9 @@
 The **TrophyCabinetTool** folds the awards row of a profile page into a single
 summary ("50 x" plus a gold cup icon) and opens the whole award collection as a
 `lt.dialog` modal, where identical awards collapse into one chip written "N x
-<trophy>". The pill shows at any viewport width - wide screens included - and the
+<trophy>". A trophy another tool handed in collapses only when its link matches too, so one that
+stands for games at two different places shows as two chips. The pill shows at any viewport width -
+wide screens included - and the
 cabinet box sizes itself for four chips on a line, falling back to 90vw x 90vh when the
 viewport cannot give that width. Twelve chips therefore sit 4 x 3 on a desktop and 2 x 6
 on a phone. The fold only pays off on a row worth it: more than five awards, counting the ones
@@ -100,8 +102,12 @@ to ask. Another tool reaches it as `lt.tools.TrophyCabinetTool?.addTrophy(...)`,
   ring, `title` the tooltip (the text when unset) and `linkUrl` where clicking the chip goes - the
   chip is then built as an anchor with `target=_blank`, so the cabinet stays open; with no link a
   click does nothing.
-- A custom trophy seen again only bumps `count`, keyed by `icon|iconUrl|text`, the way
-  identical awards collapse; the Lichess kinds were already collapsed by `getCabinetGroups`.
+- A custom trophy seen again only adds the copies it carries to `count`, keyed by
+  `icon|iconUrl|text|linkUrl`. The link is in the key because a chip answers a single link: the same
+  icon and label handed in with another link becomes a chip of its own, so a count never sits on a
+  chip that cannot reach the games it counts. A trophy with no link and one with a link are
+  therefore two chips. The Lichess kinds keep one chip per kind, since `getCabinetGroups` keys them
+  on the art the site drew and their chips take no link of their own.
 - Entries go to `customTrophies`, which lives across opens because a tool adds its trophies
   once, or to `lichessTrophies`, which `openTrophyCabinet` rebuilds from the row on every
   click. `getCabinetTrophies` hands both over in that order and `getCustomTrophyCount` adds
