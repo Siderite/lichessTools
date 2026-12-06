@@ -125,12 +125,17 @@ to ask. Another tool reaches it as `lt.tools.TrophyCabinetTool?.addTrophy(...)`,
    through `addTrophy(group,true)` so both sources share one door, and stops when no trophy
    is left to show.
 2. Builds the dialog with `lt.dialog({ header, help, noDrag: true })`, re-wraps it in cash and
-   gives it `lichessTools-trophyCabinet`, which every css rule keys on.
+   gives it `lichessTools-trophyCabinet`, which every css rule keys on. The tool declares
+   `dependencies = ['Dialog']`, so the modal factory and the `dismissDialog` teardown it sets on
+   the element are in place before this tool starts - the mirror of the
+   `dependencies = ['TrophyCabinet']` that `addTrophy` callers declare.
 3. An inline `width: 90vw` probe is set, then `dialog.showModal()` opens the real modal - the
    page behind it stops taking interaction and the sheet's `::backdrop` dims it. The probe is
    the widest the viewport allows, so the chips are flowed into the room the box can reach.
-4. `button.close-button` closes and removes the dialog, following the shared
-   dialog idiom.
+4. `button.close-button` closes the modal with `close('cancel')` and removes the element straight
+   away. The Dialog factory sets an equivalent close-and-remove as `dismissDialog` on the element,
+   but each cabinet tool (this one, `boardImage`, `videoSearch`) writes its own wiring, so a change
+   to how a cancelled dialog closes has to be made in all three.
 5. `fillCabinetDialog($dialog,content,trophies)` fills the chip set and hands the grid back in
    one breath: `buildTrophyChips` appends one chip per trophy of `getCabinetTrophies()` - the
    row's awards first, then the ones another tool added - and `getCabinetSizing` reads the
