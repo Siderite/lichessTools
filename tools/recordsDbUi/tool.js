@@ -4189,22 +4189,7 @@
       const lt = this.ctrl.owner.lichessTools;
       rect = fitWindow(rect, windowViewport(lt));
       this.ctrl.setGeometry(rect);
-      const node = this.frame.dialog[0];
-      if (!node) return;
-      const set = (name, value) => {
-        if (node.style?.setProperty) node.style.setProperty(name, value);
-        else node.style[name] = value;
-      };
-      set('left', rect.left + rect.width / 2 + 'px');
-      set('top', rect.top + rect.height / 2 + 'px');
-      set('width', rect.width + 'px');
-      set('height', rect.height + 'px');
-      set('right', 'unset');
-      set('bottom', 'unset');
-      set('min-width', 'auto');
-      set('min-height', 'auto');
-      set('max-width', 'none');
-      set('max-height', 'none');
+      lt.placeDialog(this.frame.dialog, rect);
     }
 
     resizeTo(proposed, edge, dx, dy, base) {

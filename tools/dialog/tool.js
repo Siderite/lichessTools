@@ -1,46 +1,8 @@
 (() => {
-  // The five edges a dialog can be grabbed by: the top and left edges stay where the page put the
-  // dialog, so a grab only ever moves the edge the user took - a north-west handle would mean
-  // moving a dialog that the placement already chose.
+  // Edges a dialog can grab: top and left edges stay at placement.
   const resizeEdges = ['e', 'se', 's', 'sw', 'w'];
 
-  // The one way a dialog's box is written - a centre plus a size, which is how the page places a
-  // dialog (it centres one with `transform: translate(-50%,-50%)`, so a `left`/`top` number names a
-  // centre, and a `right`/`bottom` number names the same centre from the other edge). The writes stay
-  // plain inline ones, and the opposite edge of each axis is set to `unset` rather than left alone:
-  // other tools re-apply a placement they stored (`studyLinks` puts `left`/`right`/`top`/`bottom`
-  // back onto the dialog, `calculationTrainer` keeps the same shape), and they write the same way, so
-  // a priority write or a lone edge would win over their `unset` and leave the dialog over
-  // constrained - both a `left` and a `right` - where the browser then ignores the `right` and the
-  // corner the user left comes back as a centre. The page's min/max are reset to their initial values
-  // so a page rule cannot clamp a size the tool asked for.
-  const placeDialog = (dialog, rect) => {
-    const node = dialog.length ? dialog[0] : dialog;
-    if (!node || !rect) return;
-    const set = (name, value) => {
-      if (node.style?.setProperty) node.style.setProperty(name, value);
-      else node.style[name] = value;
-    };
-    set('left', rect.left + rect.width / 2 + 'px');
-    set('top', rect.top + rect.height / 2 + 'px');
-    set('width', rect.width + 'px');
-    set('height', rect.height + 'px');
-    set('right', 'unset');
-    set('bottom', 'unset');
-    set('min-width', 'auto');
-    set('min-height', 'auto');
-    set('max-width', 'none');
-    set('max-height', 'none');
-  };
-
-  // The resize machine a dialog carries when it is made resizable: the strips, the gate that opens a
-  // gesture, and the box the gesture leaves on the page. A tool that wants a say about the size - the
-  // viewport it lives in, a minimum, where the size is remembered - hands those decisions over as
-  // `resizable: {begin, resize}`: `begin` runs when a gesture opens, and `resize` gets the box the
-  // pointer proposes together with the edge, the deltas and the box the gesture started from, and
-  // answers with the box that goes on the page. With neither the dialog simply takes the box. The
-  // content always keeps its own floor: a box never goes under the width the content cannot wrap,
-  // nor under the full height of a dialog the page cannot scroll.
+  // Resize machine: edge strips, gesture gate, policy hooks, content floor.
   class DialogResize {
     constructor(dialog, policy, lichessTools) {
       this.dialog = dialog;
@@ -49,16 +11,12 @@
       this.gesture;
     }
 
-    // The content the page lays out inside the dialog - the dialog's box is built around it, and a
-    // content sized as a percentage (a video iframe at 100%, a trainer board) only follows a content
-    // that has a size of its own, which is why the machine sizes both.
+    // The `.dialog-content` box the dialog box is built around.
     content() {
       return this.dialog.find('.dialog-content');
     }
 
-    // The gate: one primary press on a strip opens a gesture, and that press is swallowed so the
-    // strip never reaches whatever sits under it. A touch contact reports no button (`-1`), so a
-    // finger opens the gate as a left press does, and a right or middle press never does.
+    // One primary strip press opens one gesture and captures the pointer.
     start(event) {
       const lt = this.lichessTools;
       if (!event || !event.isPrimary || this.gesture) return;
@@ -90,11 +48,7 @@
       capture[0]?.setPointerCapture?.(event.pointerId);
     }
 
-    // The size the content forces the box to keep: the width it cannot be made narrower than, and,
-    // for a dialog the page cannot scroll, the content's full height as well. A box asked for at
-    // zero width reports its own scroll extent - the widest line, image or control that will not
-    // break - which is the width the content needs; the read is synchronous, so the page never
-    // paints at the probe width. Measured when a gesture opens, before the gesture sizes anything.
+    // Measured when a gesture opens, before the gesture sizes anything.
     floor() {
       const content = this.content()[0];
       if (!content) return;
@@ -115,8 +69,7 @@
       return { width, height: scrollable ? 0 : contentBounds.height + padY };
     }
 
-    // A box under that floor is grown back on the axis the grab moves, so the edge the user let go
-    // of still holds where it was and the far edge takes the extra room.
+    // Grow a box back along the moved axis to its content floor.
     grow(rect, edge, floor) {
       if (!floor || !rect) return rect;
       const width = Math.max(rect.width, floor.width);
@@ -129,8 +82,7 @@
       };
     }
 
-    // The box the grabbed edge moves to - the other edges hold still, which is what keeps a west
-    // grab from sliding the whole dialog.
+    // Move only the grabbed edge of the base box.
     propose(base, dx, dy, edge) {
       let left = base.left;
       let right = base.left + base.width;
@@ -141,12 +93,9 @@
       return { left, top: base.top, width: right - left, height: bottom - base.top };
     }
 
-    // The box rides on the dialog as a centre plus a size, and the content is given the room left
-    // inside it. Sizing the dialog alone leaves the content at its own size, and a content sized as a
-    // percentage of its parent - a video iframe at 100%, a trainer board - keeps that size, so the
-    // box grows around it and the content reads as cropped rather than resized.
+    // Write the dialog box, then size the content to the room left inside it.
     apply(rect) {
-      placeDialog(this.dialog, rect);
+      this.lichessTools.placeDialog(this.dialog, rect);
       const content = this.content();
       const pad = this.gesture?.pad;
       if (!content.length || !pad) return;
@@ -156,9 +105,7 @@
       });
     }
 
-    // The drag half: six pixels of travel opens the gesture (a press that never moved stays a press
-    // on the strip), the dialog is marked `resizing` while it moves, and the proposed box goes
-    // through the tool's policy before it is put on the page.
+    // Six pixels start the move; policy boxes are floored before applying.
     move(event) {
       const gesture = this.gesture;
       if (!gesture || !event || gesture.pointerId !== event.pointerId) return;
@@ -176,10 +123,7 @@
       this.apply(rect);
     }
 
-    // The release: the last position lands, the gesture closes, and the two things the old handle
-    // raised still go out - the placement event, so whatever follows the dialog's box sees the new
-    // size, and the click the browser fires under the pointer when a press ends, which would
-    // otherwise press whatever the strip was sitting over.
+    // Release lands the box, emits placement, and swallows the browser click.
     async end(event, emitPlacement) {
       if (!this.gesture || !event || this.gesture.pointerId !== event.pointerId) return;
       this.move(event);
@@ -187,7 +131,8 @@
       this.clear();
       if (!gesture.moved) return;
       emitPlacement?.();
-      const document = this.lichessTools.global.document;
+      const lt = this.lichessTools;
+      const document = lt.global.document;
       const consumeClick = (ev) => {
         ev.preventDefault?.();
         ev.stopImmediatePropagation?.();
@@ -196,8 +141,7 @@
       document.addEventListener('click', consumeClick, true);
     }
 
-    // A pointer the page takes away (a touch lifted, a capture lost) ends the gesture the same way,
-    // minus the release signals - nothing was resized to a new size.
+    // Close a page-taken pointer without release signals.
     stop(event) {
       if (event && event.pointerId === this.gesture?.pointerId) this.clear();
     }
@@ -278,84 +222,120 @@
         lt.pubsub.emit('lichessTools.setDialogPlacement', data);
       },50);
 
-      if (options.header !== undefined) {
-        const header = $('<div class="dialog-header">')
-          .insertBefore(dialog.find('.scrollable,.not-scrollable'));
-        if (typeof(options.header) == 'string') {
-          header.text(options.header);
-        } else 
-        if (options.header){
-          header
-            .empty()
-            .append($(options.header));
-        }
-        if (!options.noDrag) {
-          header
-            .addClass('draggable')
-            .on('pointerdown', ev => {
-              const rect = dialog[0].getBoundingClientRect();
-              // The shift is the pointer's offset from the centre of the box the page just
-              // measured, so the pointer is read in that same space: `getBoundingClientRect`
-              // answers against the viewport, and `placeDialog` writes `left`/`top` against the
-              // viewport the dialog is anchored to. `pageX`/`pageY` answer against the page, a
-              // space whose offset a scroll carries - carried through the two readings it only
-              // cancels while the scroll holds still, and a page that scrolls mid-gesture moves
-              // the dialog by the scroll it just took.
-              const shiftX = ev.clientX - rect.x - rect.width/2;
-              const shiftY = ev.clientY - rect.y - rect.height/2;
-              let left = 0;
-              let top = 0;
+      const header = await this.addHeader(dialog, options);
+      await this.addDragBar(dialog, options, header, emitPlacement);
 
-              const onMouseMove = (ev) => {
-                left = ev.clientX - shiftX;
-                top = ev.clientY - shiftY;
-                dialog.addClass('dragged');
-                // A drag moves the dialog - it never resizes it - so the size the press found is the
-                // size the move keeps, and the box is written the one way it is written everywhere.
-                placeDialog(dialog, { left: left - rect.width / 2, top: top - rect.height / 2, width: rect.width, height: rect.height });
-              };
-
-              $(document).on('pointermove', onMouseMove);
-
-              $(document).one('pointerup', () => {
-                $(document).off('pointermove', onMouseMove);
-                dialog
-                  .removeClass('dragged');
-                emitPlacement();
-              });
-            });
-
-          header.on('dragstart', () => false);
-        }
-      }
-
-      if (options.resizable) {
-        const gesture = new DialogResize(dialog, options.resizable === true ? {} : options.resizable, lt);
-        dialog
-          .on('pointerdown', (ev) => gesture.start(ev))
-          .on('pointermove', (ev) => gesture.move(ev))
-          .on('pointerup', (ev) => gesture.end(ev, emitPlacement))
-          .on('pointercancel', (ev) => gesture.stop(ev))
-          .on('lostpointercapture', (ev) => gesture.stop(ev));
-        for (const edge of resizeEdges) {
-          dialog.append(
-            $('<span class="dialog-resize">')
-              .addClass('dialog-resize-' + edge)
-              .attr('data-resize', edge)
-              .on('dragstart', () => false)
-          );
-        }
-      }
+      await this.addResizeStrips(dialog, options, emitPlacement);
       dialog
         .on('close',()=>{
           lt.global.setTimeout(()=>dialog.remove(),100)
         });
-      // FIX get around the Firefox fit-content problem
+      await this.addFitContentWatch(dialog, view);
+      await this.addEscBlocker(dialog, options);
+
+      return dialog[0];
+    }
+
+    // One box write: centre plus size, clearing the opposite edges and page min/max.
+    placeDialog(dialog, rect) {
+      const node = dialog.length ? dialog[0] : dialog;
+      if (!node || !rect) return;
+      const set = (name, value) => {
+        if (node.style?.setProperty) node.style.setProperty(name, value);
+        else node.style[name] = value;
+      };
+      set('left', rect.left + rect.width / 2 + 'px');
+      set('top', rect.top + rect.height / 2 + 'px');
+      set('width', rect.width + 'px');
+      set('height', rect.height + 'px');
+      set('right', 'unset');
+      set('bottom', 'unset');
+      set('min-width', 'auto');
+      set('min-height', 'auto');
+      set('max-width', 'none');
+      set('max-height', 'none');
+    }
+
+    async addHeader(dialog, options) {
+      if (options.header === undefined) return;
+      const lt = this.lichessTools;
+      const $ = lt.$;
+      const header = $('<div class="dialog-header">')
+        .insertBefore(dialog.find('.scrollable,.not-scrollable'));
+      if (typeof(options.header) === 'string') {
+        header.text(options.header);
+      } else if (options.header) {
+        header
+          .empty()
+          .append($(options.header));
+      }
+      return header;
+    }
+
+    async addDragBar(dialog, options, header, emitPlacement) {
+      if (!header || options.noDrag) return;
+      const lt = this.lichessTools;
+      const $ = lt.$;
+      const document = lt.global.document;
+      header
+        .addClass('draggable')
+        .on('pointerdown', ev => {
+          const rect = dialog[0].getBoundingClientRect();
+          // Keep the press-space shift: pointer deltas are viewport deltas.
+          const shiftX = ev.clientX - rect.x - rect.width/2;
+          const shiftY = ev.clientY - rect.y - rect.height/2;
+          let left = 0;
+          let top = 0;
+
+          const onMouseMove = (ev) => {
+            left = ev.clientX - shiftX;
+            top = ev.clientY - shiftY;
+            dialog.addClass('dragged');
+            lt.placeDialog(dialog, { left: left - rect.width / 2, top: top - rect.height / 2, width: rect.width, height: rect.height });
+          };
+
+          $(document).on('pointermove', onMouseMove);
+
+          $(document).one('pointerup', () => {
+            $(document).off('pointermove', onMouseMove);
+            dialog
+              .removeClass('dragged');
+            emitPlacement();
+          });
+        });
+
+      header.on('dragstart', () => false);
+    }
+
+    async addResizeStrips(dialog, options, emitPlacement) {
+      if (!options.resizable) return;
+      const lt = this.lichessTools;
+      const $ = lt.$;
+      const gesture = new DialogResize(dialog, options.resizable === true ? {} : options.resizable, lt);
+      dialog
+        .on('pointerdown', (ev) => gesture.start(ev))
+        .on('pointermove', (ev) => gesture.move(ev))
+        .on('pointerup', (ev) => gesture.end(ev, emitPlacement))
+        .on('pointercancel', (ev) => gesture.stop(ev))
+        .on('lostpointercapture', (ev) => gesture.stop(ev));
+      for (const edge of resizeEdges) {
+        dialog.append(
+          $('<span class="dialog-resize">')
+            .addClass('dialog-resize-' + edge)
+            .attr('data-resize', edge)
+            .on('dragstart', () => false)
+        );
+      }
+    }
+
+    // Firefox: keep the content height in sync while the dialog is not resizing.
+    async addFitContentWatch(dialog, view) {
       let resizeInterval;
       dialog
         .on('toggle',(ev)=>{
+          const lt = this.lichessTools;
           lt.global.clearInterval(resizeInterval);
-          if (ev.newState=='open') {
+          if (ev.newState === 'open') {
             resizeInterval = lt.global.setInterval(()=>{
               if (dialog.is('.resizing')) return;
               const scrollHeight = view.prop('scrollHeight')||0;
@@ -368,44 +348,44 @@
             },100);
           }
         });
+    }
 
-      // Escape-close suppression (opt-in): Lichess's page-level Escape handler closes any open
-      // <dialog>, so while this dialog is open we swallow Escape at capture phase - ahead of
-      // listener order, so neither Lichess nor LiChess Tools key handlers see it.
-      if (options.noEscClose) {
-        dialog.attr('closedby', 'none');
-        const escBlocker = (ev) => {
-          if (!dialog[0]?.open) {
-            detachEsc();
-            return;
-          }
-          if (ev.key == 'Escape' || ev.keyCode == 27) {
-            ev.preventDefault();
-            ev.stopPropagation();
-            ev.stopImmediatePropagation();
-          }
-        };
-        const attachEsc = () => {
-          document.addEventListener('keydown', escBlocker, true);
-          document.addEventListener('keyup', escBlocker, true);
-        };
-        const detachEsc = () => {
-          document.removeEventListener('keydown', escBlocker, true);
-          document.removeEventListener('keyup', escBlocker, true);
-        };
-        dialog
-          .on('toggle', (ev) => {
-            if (ev.newState == 'open') attachEsc();
-          })
-          .on('close', () => detachEsc());
-      }
-
-      return dialog[0];
+    // Escape suppression: capture-phase key handlers while the dialog is open.
+    async addEscBlocker(dialog, options) {
+      if (!options.noEscClose) return;
+      const lt = this.lichessTools;
+      const document = lt.global.document;
+      dialog.attr('closedby', 'none');
+      const escBlocker = (ev) => {
+        if (!dialog[0]?.open) {
+          detachEsc();
+          return;
+        }
+        if (ev.key === 'Escape' || ev.keyCode === 27) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          ev.stopImmediatePropagation();
+        }
+      };
+      const attachEsc = () => {
+        document.addEventListener('keydown', escBlocker, true);
+        document.addEventListener('keyup', escBlocker, true);
+      };
+      const detachEsc = () => {
+        document.removeEventListener('keydown', escBlocker, true);
+        document.removeEventListener('keyup', escBlocker, true);
+      };
+      dialog
+        .on('toggle', (ev) => {
+          if (ev.newState === 'open') attachEsc();
+        })
+        .on('close', () => detachEsc());
     }
 
     async init() {
       const lt = this.lichessTools;
       lt.dialog = this.createDialog.bind(this);
+      lt.placeDialog = this.placeDialog.bind(this);
     }
   }
   LiChessTools.Tools.Dialog = DialogTool;

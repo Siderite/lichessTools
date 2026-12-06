@@ -99,8 +99,14 @@ This tool declares none — it *is* the `Dialog` dependency, declared by the 15 
 
 ## Key Methods
 
-- `async createDialog(options)` — creates dialog with all features
-- `async init()` — binds `lt.dialog = this.createDialog.bind(this)`
+- `async createDialog(options)` - creates the dialog and calls the split feature methods below
+- `placeDialog(dialog, rect)` - one box write, also bound to `lt.placeDialog`
+- `async addHeader(dialog, options)` - adds a header when `options.header` is present
+- `async addDragBar(dialog, options, header, emitPlacement)` - attaches header drag handlers
+- `async addResizeStrips(dialog, options, emitPlacement)` - attaches the resize machine and edge strips
+- `async addFitContentWatch(dialog, view)` - watches content height while the dialog is open
+- `async addEscBlocker(dialog, options)` - swallows Escape when `noEscClose` is set
+- `async init()` - binds `lt.dialog` and `lt.placeDialog`
 - `class DialogResize` (file-level) — the resize machine a resizable dialog carries: the strips, the gesture gate, the box apply, and the tool's policy hooks
 
 ### Options Parameters
