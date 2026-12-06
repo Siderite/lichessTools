@@ -322,9 +322,9 @@ body.lichessTools .lichessTools-trophyRing {
 
 @keyframes lt-trophy-orbit {
   from {
-    transform: rotateX(-16deg) rotateY(0deg);
+    transform: rotateX(-16deg) rotateY(360deg);
   }
   to {
-    transform: rotateX(-16deg) rotateY(360deg);
+    transform: rotateX(-16deg) rotateY(0deg);
   }
 }
