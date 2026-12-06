@@ -106,7 +106,8 @@
     ratingRangeUpdate = ([minValue, maxValue],...rest)=>{
       const lt = this.lichessTools;
       if (!this.chart) return;
-      let yScale = this.chart.options.scales.y;
+      let yScale = this.chart.options?.scales?.y;
+      if (!yScale) return;
       yScale.suggestedMin=minValue;
       yScale.suggestedMax=maxValue;
 
@@ -121,7 +122,8 @@
       const lt = this.lichessTools;
       if (!this.chart) return;
       const slider = rest.at(-1);
-      let yScale = this.chart.scales.y;
+      let yScale = this.chart.scales?.y;
+      if (!yScale) return;
       const newValues = [yScale.min, yScale.max];
       slider.set(newValues);
       lt.storage.set('LiChessTools.ratingRange',newValues);
