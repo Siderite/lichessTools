@@ -96,6 +96,11 @@ Mobile-specific tools: `mobileExperience`, `fixWakeLock`, `themes` (with the Mob
 
 The `themes/tool.js` loads user-supplied custom CSS themes from `tools/themes/*.css`. There are many pre-built themes: adamisko, arcade, experimental, fatGauge, fatMove, gridBoard, justExplorer, lessIcons, performance, mobile, slimArrows, flairX, squares, firstInteraction, noVariants, noBullet, timeControls, gameMoveList, nonStickyHeader, pieceDrag, toggleStudyChat, fixThirdParties, etc.
 
+The `lichessConstants` tool publishes readable classes (`move-tag`, `active-class`) for the
+obfuscated element and class codes Lichess renders, so theme CSS can key off the readable name
+instead of a code that changes with each site build. The pairs live in one generated block in
+`tools/lichessConstants/tool.js`.
+
 ## Third-Party Integrations
 
 - **ChessDB** (chessdb.cn) — Opening database for explorer eval

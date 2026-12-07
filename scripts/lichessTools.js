@@ -794,7 +794,7 @@
       const isTv = this.location.isTvPage();
       const tvChannel = isTv && this.location.getTvChannel();
       const urlUser = this.location.getUrlUser();
-      const analysisUrl = $('div.buttons a.analysis,bo3 a.analysis').attr('href') || '';
+      const analysisUrl = $('div.buttons a.analysis,.rbuttons-tag a.analysis').attr('href') || '';
       const mAnalysis = /^\/game\/(?<gameId>[^\/]+)\/?(?<isBlack>black)?/.exec(analysisUrl);
       const orientation = $('.main-board > .cg-wrap').is('.orientation-black') ? 'black' : 'white';
       return {

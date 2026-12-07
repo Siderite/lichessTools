@@ -35,25 +35,25 @@ body.lichessTools.lichessTools-theme_mobile.mobile {
     max-height: 25em;
   }
 
-  body.lichessTools.lichessTools-theme_mobile.mobile i5d .col1-moves > button[data-ply] {
+  body.lichessTools.lichessTools-theme_mobile.mobile .rmoves-tag .col1-moves > button[data-ply] {
     font-size: 2em;
     padding: 0 0.75em;
   }
 
-  body.lichessTools.lichessTools-theme_mobile.mobile i5d bo3 {
+  body.lichessTools.lichessTools-theme_mobile.mobile .rmoves-tag .rbuttons-tag {
     justify-content: space-around;
     font-size: 1.25em;
   }
 
-  body.lichessTools.lichessTools-theme_mobile.mobile i5d bo3 .fbt {
+  body.lichessTools.lichessTools-theme_mobile.mobile .rmoves-tag .rbuttons-tag .fbt {
     flex-basis: auto;
   }
 
-  body.lichessTools.lichessTools-theme_mobile.mobile i5d bo3 .noop {
+  body.lichessTools.lichessTools-theme_mobile.mobile .rmoves-tag .rbuttons-tag .noop {
     display:none;
   }
 
-  body.lichessTools.lichessTools-theme_mobile.mobile:has(.ricons .fbt.analysis) i5d bo3 a.fbt.analysis {
+  body.lichessTools.lichessTools-theme_mobile.mobile:has(.ricons .fbt.analysis) .rmoves-tag .rbuttons-tag a.fbt.analysis {
     display:none;
   }
 

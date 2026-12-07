@@ -1,5 +1,9 @@
 History of features added to LiChess Tools in time (reversed order)
 
+07 Dec
+
+- Lichess round classes
+
 29 Nov
 
 - xpgn command in PGN Editor

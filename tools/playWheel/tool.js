@@ -38,7 +38,7 @@
 		 const icon = ev.deltaY > 0 // TODO remove the data-icon part when font icons are removed from Lichess
           ? lt.icon.JumpNext
           : lt.icon.JumpPrev;
-        const button = $('.round__app :is(.buttons,bo3)')
+        const button = $('.round__app :is(.buttons,.rbuttons-tag)')
 		                 .find('button.fbt:has(.icon-'+iconName+'),button.fbt[data-icon="'+icon+'"]'); // TODO remove the data-icon part when font icons are removed from Lichess
         if (!button.prop('disabled')) {
           button

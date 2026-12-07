@@ -82,6 +82,7 @@
         "tools/emitCeval/tool.js",
         "tools/emitRedraw/tool.js",
         "tools/emitContentLoaded/tool.js",
+        "tools/lichessConstants/tool.js",
         "tools/emitChapterChange/tool.js",
         "tools/emitCommentChange/tool.js",
         "tools/gamebookPlayClass/tool.js",

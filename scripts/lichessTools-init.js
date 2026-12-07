@@ -6,6 +6,7 @@ lichessTools.loadTool(LiChessTools.Tools.FontIcons);
 lichessTools.loadTool(LiChessTools.Tools.EmitCeval);
 lichessTools.loadTool(LiChessTools.Tools.EmitRedraw);
 lichessTools.loadTool(LiChessTools.Tools.EmitContentLoaded);
+lichessTools.loadTool(LiChessTools.Tools.LichessConstants);
 lichessTools.loadTool(LiChessTools.Tools.SoundOptions);
 lichessTools.loadTool(LiChessTools.Tools.MuteOwnMoves);
 lichessTools.loadTool(LiChessTools.Tools.AddNotifications);

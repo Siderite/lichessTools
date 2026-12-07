@@ -733,15 +733,15 @@ body.lichessTools.lichessTools-theme_flat group.radio label:hover:not(.disabled,
   box-shadow: none;
 }
 
-body.lichessTools.lichessTools-theme_flat i5d aPp {
+body.lichessTools.lichessTools-theme_flat .rmoves-tag .moves-tag {
   box-shadow: none;
 }
 
-body.lichessTools.lichessTools-theme_flat i5d bo3 {
+body.lichessTools.lichessTools-theme_flat .rmoves-tag .rbuttons-tag {
   box-shadow: none;
 }
 
-body.lichessTools.lichessTools-theme_flat i5d:before {
+body.lichessTools.lichessTools-theme_flat .rmoves-tag:before {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }

@@ -143,11 +143,11 @@ body.lichessTools div.lichessTools-boardOverlay coords {
   opacity: 0;
 }
 
-body.lichessTools.mobile main.lichessTools-standardButtons i5d bo3 {
+body.lichessTools.mobile main.lichessTools-standardButtons .rmoves-tag .rbuttons-tag {
   display: flex;
 }
 
-body.lichessTools.mobile main.lichessTools-standardButtons i5d bo3>a {
+body.lichessTools.mobile main.lichessTools-standardButtons .rmoves-tag .rbuttons-tag>a {
   align-self: center;
 }
 
