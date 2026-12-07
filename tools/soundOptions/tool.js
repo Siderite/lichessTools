@@ -130,6 +130,7 @@
         lt.play('other/failure2.mp3');
       }
     };
+    spokenSet = new Set();
 
     checkClock = ()=>{
       const lt = this.lichessTools;
@@ -158,8 +159,11 @@
       }
       if (this.options.speak5 && time<=this.options.speakSeconds) {
         const seconds = Math.floor(time);
-        if (this.lastSpeak != seconds) {
+        const step = seconds < 6 ? 1 : (seconds <= 15 ? 2 : 5);
+        const already = this.lastSpeak === seconds || (seconds >= 6 && this.spokenSet.has(seconds));
+        if (seconds % step === 0 && !already) {
           this.lastSpeak = seconds;
+          this.spokenSet.add(seconds);
           lt.stopSpeaking();
           lt.speak(seconds);
         }
@@ -374,6 +378,7 @@
       if ($('.playing .round__app').length) {
         const hasTimeAlert = this.options.flickerSound || this.options.times.find(t=>t.enabled) || this.options.speak5 || this.options.behind;
         if (hasTimeAlert) {
+          this.spokenSet = new Set();
           $('.round__app')
             .observer()
             .on('.rclock-bottom *,.rclock-top *',this.checkClock);

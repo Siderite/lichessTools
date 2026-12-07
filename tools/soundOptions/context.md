@@ -30,7 +30,8 @@ At specific thresholds (30s, 60s, 90s, 120s, 180s, 300s):
 ### Speak Seconds
 
 When time <= the `speakSeconds` preference (default 5) and `speak5` enabled: speaks the floor of
-seconds via speech synthesis (stops previous speaking first)
+seconds via speech synthesis (stops previous speaking first). Dedup keeps a persistent Set of read
+values: values >= 6 are never re-read, values below 6 (1-5) may be repeated.
 
 ### Behind Time Alert
 

@@ -2184,13 +2184,11 @@ names.
   scroll host and `div.content-frame` under it is the scroll host. The gesture listeners and the
   resize strips belong to the dialog the factory built, so a paint never carries them.
 
-- `WindowFrame.apply (at `set('left', rect.left + rect.width / 2 + 'px...`)`
-  The centre plus the size, written the way the dialog factory writes a box (`left`/`top` name the
-  centre, the opposite edges go to `unset`, the page's min/max go to their initial values) - tools
-  that re-apply a placement write the same way, and a priority write or a lone edge would hold
-  against their `unset` and leave the dialog over constrained. The sheet anchors the window to the
-  viewport, so the viewport numbers the geometry is kept in are the numbers the write takes, and
-  the page may scroll on underneath a held window.
+- `WindowFrame.apply`
+  Calls `lt.placeDialog`, so the centre plus size box contract lives in one place. The write
+  keeps `left`/`top` as a centre, clears the opposite edges, and resets page min/max. The sheet
+  anchors the window to the viewport, so the viewport numbers the geometry is kept in are the
+  numbers the write takes, and the page may scroll on underneath a held window.
 
 - `WindowFrame.resizeTo`
   The size policy the dialog machine hands over for an edge grab: the grabbed edge moves, the

@@ -29,32 +29,25 @@
       }
     }
 
-    // the cup the pill draws and the icon a trophy that brings nothing of its own stands in for;
     // the hashed asset url answers the same path always, so it is worked out once and kept
     get defaultIconUrl() {
-      if (this._defaultIconUrl === undefined) {
+      if (!this._defaultIconUrl) {
         const lt = this.lichessTools;
         this._defaultIconUrl = lt.assetUrl('images/trophy/Gold-Cup.png');
       }
       return this._defaultIconUrl;
     }
 
-    // what the cabinet shows: the awards of the row that opened it, then the trophies another tool
-    // handed over. The row pass runs on every click, so its list is rebuilt; the other one stays,
-    // because a tool adds its trophies once.
+    // the awards of the row that opened the cabinet, and the custom ones a tool adds once
     lichessTrophies = [];
     customTrophies = [];
 
-    // the fold only pays off once the row holds enough awards to be worth a pill of its own; with
-    // fewer the profile keeps showing them as Lichess wrote them. A trophy another tool added draws
-    // the pill whatever the count, because the cabinet is the only place those trophies show up.
+    // the least awards a row needs for the fold to pay off; a custom trophy always draws the pill
     summaryMinCount = 5;
     // whether this row deserves the pill right now: enough awards, or a trophy another tool added
     summaryWorth = (awards,custom) => custom > 0 || awards + custom > this.summaryMinCount;
 
-    // count the css reads out into the summary; a trophy another tool added keeps the pill drawn
-    // even on a row that holds no award. The row is the one under .box__top; .trophies on its own
-    // also matches the awards of the site's own modal
+    // the parent keeps the selector off the awards of the site's own modal
     setTrophySummary = () => {
       const lt = this.lichessTools;
       const $ = lt.$;
@@ -96,12 +89,10 @@
     // the trophies of both sources, in the order the cabinet shows them
     getCabinetTrophies = () => this.lichessTrophies.concat(this.customTrophies);
 
-    // how many copies the trophies another tool added stand for; the pill writes it out beside the
-    // awards the row holds, so the number counts what the cabinet shows
+    // the copies the custom trophies stand for, which is what the pill counts beside the awards
     getCustomTrophyCount = () => this.customTrophies.reduce((sum,trophy)=>sum+trophy.count,0);
 
-    // is a row on the page worth folding right now; the reveal only waits when it is, so a profile
-    // that keeps its awards as Lichess wrote them drops the body class straight away
+    // whether any row on the page is due a pill; if none is the profile can show straight away
     summaryWorthwhile = () => {
       if (!this.options?.enabled) return false;
       const lt = this.lichessTools;
@@ -113,15 +104,11 @@
       return worth;
     };
 
-    // one trophy into the cabinet, and the door every trophy goes through. The lichess flag says the
-    // icon is an award element the site drew, so the chip keeps that art and the icon font it comes
-    // with; without the flag the caller brings a character (icon), an image (iconUrl), or neither,
-    // and the gold cup stands in. text is the label that wraps around the icon on the ring, title
-    // the tooltip (text when unset) and linkUrl where a click goes (no click when unset). A
-    // disabled tool takes nothing, so a caller only needs lt.tools.TrophyCabinetTool?.addTrophy(...)
+    // the door every trophy goes through; a disabled tool takes nothing, so callers never guard it
     addTrophy = (trophy,lichessTrophy) => {
       if (!this.options?.enabled || !trophy) return;
-      const $ = this.lichessTools.$;
+      const lt = this.lichessTools;
+      const $ = lt.$;
       const node = lichessTrophy ? $(trophy.node || trophy) : undefined;
       if (lichessTrophy && !node.length) return;
       const icon = lichessTrophy ? undefined : trophy.icon;
@@ -138,7 +125,15 @@
         for (const kept of list) {
           if (kept.key != key) continue;
           kept.count += count;
+      const key = lichessTrophy
+        ? undefined
+        : (String(icon||'')+'|'+String(iconUrl||'')+'|'+text+'|'+String(trophy.linkUrl||''));
+      if (!lichessTrophy) {
+        for (const kept of list) {
+          if (kept.key != key) continue;
+          kept.count += Math.max(1,Number(trophy.count)||1);
           this.setTrophySummary();
+          this.scheduleCabinetRefresh();
           return;
         }
       }
@@ -153,7 +148,10 @@
         count,
         key,
       });
-      if (!lichessTrophy) this.setTrophySummary();
+      if (!lichessTrophy) {
+        this.setTrophySummary();
+        this.scheduleCabinetRefresh();
+      }
     };
 
     // identical awards collapse into one chip, the dialog only ever shows one per kind
@@ -178,11 +176,9 @@
       return groups;
     };
 
-    // one chip per trophy: a Lichess chip carries the site's own award element, a custom one the
-    // character or the image the caller gave it. The label rides the ring around the icon, and a
-    // trophy with a link becomes an anchor, which is what makes the whole chip answer a click.
     buildTrophyChips = (trophies,target) => {
-      const $ = this.lichessTools.$;
+      const lt = this.lichessTools;
+      const $ = lt.$;
       for (const trophy of trophies) {
         const chip = $(trophy.linkUrl ? '<a class="lichessTools-trophyChip">' : '<span class="lichessTools-trophyChip">')
           .appendTo(target);
@@ -207,24 +203,22 @@
           const ring = $('<span class="lichessTools-trophyRing">')
             .appendTo(chip)
             .attrSafe('aria-hidden','true');
+          // cap the step and centre the run so a short label stays a tight cluster
+          const n = chars.length;
+          const step = Math.min(30,360/n);
+          const offset = (n-1)/2;
           chars.forEach((char,i)=>{
             const charEl = $('<i class="lichessTools-trophyChar">').text(char);
             charEl.appendTo(ring);
-            charEl[0].style.setProperty('--lt-i',String(i));
+            charEl[0].style.setProperty('--lt-a',String((i-offset)*step)+'deg');
           });
-          ring[0].style.setProperty('--lt-n',String(chars.length));
-          if (chars.length > 24) ring.addClass('lichessTools-trophyWideRing');
+          if (n > 24) ring.addClass('lichessTools-trophyWideRing');
         }
         if (trophy.count > 1) chip.attrSafe('data-lt-count',trophy.count);
       }
     };
 
-    // the grid the chips take: how many chips fit on a line, and how many lines the kinds need.
-    // The count happens here because css cannot divide one length by another, and it is read back
-    // from where the chips actually sit rather than guessed from a font: the chips are 8em x 6em of
-    // the content's em, the content is a font step over the dialog, and the sheet sizes the box in
-    // px. So the box is opened at its widest, the chips are laid out, and one chip, one line and the
-    // frame are measured in px and handed over.
+    // css cannot divide one length by another, so the chip grid is measured from the laid-out box
     getCabinetSizing = (dialog,content,chip,header,kinds) => {
       const lt = this.lichessTools;
       if (!content||!chip) return;
@@ -243,8 +237,7 @@
       const frameY = 2*(padY+(parseFloat(dlgSt.borderTopWidth)||0));
       const headerH = header ? parseFloat(lt.global.getComputedStyle(header)?.height)||0 : 0;
       if (chipW<1||chipH<1||room<chipW||!kinds) return;
-      // a hair of slack on the count: a line that fits to the last fraction of a pixel can wrap the
-      // next chip in, and the box would then be sized for more chips than the line holds
+      // a hair of slack: a line that fits to the last pixel fraction cannot wrap the next chip in
       const cols = Math.max(1,Math.min(4,Math.floor((room+gapX-1)/(chipW+gapX)),kinds));
       return {
         cols,
@@ -264,8 +257,6 @@
       const $ = lt.$;
       const trans = lt.translator;
       $('dialog.lichessTools-trophyCabinet').remove();
-      // the row's awards come through the same door a custom trophy uses, flagged so each chip keeps
-      // the art the site drew for it
       this.lichessTrophies = [];
       for (const group of this.getCabinetGroups(packed)) this.addTrophy(group,true);
       const trophies = this.getCabinetTrophies();
@@ -278,9 +269,7 @@
       const $dialog = $(dialog)
         .addClass('lichessTools-trophyCabinet');
       const content = $dialog.find('.dialog-content');
-      // the box is measured while it is at its widest, so the chips get the room the viewport really
-      // allows: a width from the sheet would already have wrapped them by the time they could be
-      // counted, and the wrap is what the box has to fit
+      // measured at the widest the viewport allows, so the chips get the room they are counted in
       dialog.style?.setProperty('width','90vw');
       dialog.showModal();
       $dialog.find('button.close-button')
@@ -289,15 +278,20 @@
             .each((i,e)=>e.close('cancel'))
             .remove();
         });
+      this.fillCabinetDialog($dialog,content,trophies);
+    };
+
+    // the probe width gives the chips the room they are laid out in, then the grid is measured back
+    fillCabinetDialog = ($dialog,content,trophies) => {
+      const dlgEl = $dialog.get(0);
+      dlgEl.style?.setProperty('width','90vw');
       this.buildTrophyChips(trophies,content);
       const chips = content.find('.lichessTools-trophyChip');
       const header = $dialog.find('.dialog-header').get(0);
       const sizing = chips.length
-        ? this.getCabinetSizing(dialog,content.get(0),chips.get(0),header,trophies.length)
+        ? this.getCabinetSizing(dlgEl,content.get(0),chips.get(0),header,trophies.length)
         : undefined;
-      // custom properties go out through style.setProperty, which takes a string only: cash
-      // hands the raw value on, so a number here can be dropped by the engine and leave the
-      // css on its fallback counts. setProperty with strings keeps the hand-off typed.
+      // the strings keep the custom properties typed - a raw number can be dropped by the engine
       if (sizing) $dialog.each((i,dlg)=>{
         dlg.style.setProperty('--lt-cols',String(sizing.cols));
         dlg.style.setProperty('--lt-rows',String(sizing.rows));
@@ -309,13 +303,36 @@
         dlg.style.setProperty('--lt-framey',sizing.frameY+'px');
         dlg.style.setProperty('--lt-header',sizing.header+'px');
       });
-      // the probe is dropped once the sheet knows the grid, so the box hugs it instead of filling
-      // the window
-      dialog.style?.removeProperty('width');
+      dlgEl.style?.removeProperty('width');
+    };
+
+    // rebuilds the chip set of an open cabinet; the pill count moved there through addTrophy
+    refreshCabinetDialog = () => {
+      const lt = this.lichessTools;
+      const $ = lt.$;
+      const $dialog = $('dialog.lichessTools-trophyCabinet');
+      if (!$dialog.length) return;
+      const content = $dialog.find('.dialog-content');
+      if (!content.length) return;
+      content.find('.lichessTools-trophyChip').remove();
+      this.fillCabinetDialog($dialog,content,this.getCabinetTrophies());
+    };
+
+    // one deferred pass per burst, so a scan of many adds rebuilds the cabinet once
+    scheduleCabinetRefresh = () => {
+      const lt = this.lichessTools;
+      if (this._cabinetRefreshScheduled) return;
+      if (!lt.$('dialog.lichessTools-trophyCabinet').length) return;
+      this._cabinetRefreshScheduled = true;
+      lt.global.setTimeout(()=>{
+        this._cabinetRefreshScheduled = false;
+        this.refreshCabinetDialog();
+      },0);
     };
 
     async init() {
-      if (!this.lichessTools.currentOptions?.getValue('trophyCabinet')) return;
+      const lt = this.lichessTools;
+      if (!lt.currentOptions?.getValue('trophyCabinet')) return;
       this.setInitClass('lichessTools-trophyCabinetHold');
     }
 
@@ -329,9 +346,7 @@
 
       $('body').observer().off('.box__top > .trophies',this.setTrophySummary);
       this.setTrophySummary();
-      // the row only goes blank again when a pill is due: the window is what lets the tools whose
-      // own start runs after this one hand trophies in before it shows. With nothing to reveal the
-      // profile goes back to Lichess's render straight away.
+      // the window the later tools get to hand trophies in before the row shows again
       if (this.summaryWorthwhile()) {
         lt.global.setTimeout(()=>{
           $('body').removeClass('lichessTools-trophyCabinetHold');
