@@ -177,7 +177,7 @@
           const candidate = lt.getNextMoves(parNode, gp.threeFoldRepetition)
             .filter(c => this.isPermanentNode(c))
             .filter(c => !inFlow || this.inCurrentPath(c.path))
-            .find(c => lt.getNodePosition(c) == position);
+            .find(c => lt.getNodePosition(c) === position);
           if (candidate) {
             if (candidate.path !== undefined) {
               analysis.userJump(candidate.path);
@@ -253,7 +253,7 @@
           gp.mistakenPaths?.delete(parPath);
           gp.hintCounts?.delete(parPath);
         }
-        if (gp.isMyMove() && state.feedback == 'play') {
+        if (gp.isMyMove() && state.feedback === 'play') {
           const nextMovesCount = new Set(nextMoves.map(c => c.uci)).size;
           if (!state.hint) {
             state.hint = trans.pluralSame('nextMovesCount', nextMovesCount);
@@ -295,8 +295,8 @@
           func = () => {
             oldFunc();
             $('div.gamebook .comment')
-              .toggleClassSafe('good',state.feedback == 'good')
-              .toggleClassSafe('bad',state.feedback == 'bad');
+              .toggleClassSafe('good',state.feedback === 'good')
+              .toggleClassSafe('bad',state.feedback === 'bad');
           };
         }
         if (!state.comment) {
@@ -329,7 +329,7 @@
         } else {
           const parPath = analysis.path.slice(0, -2);
           const count = +gp.fens[analysis.node.fen] || 0;
-          if (count == 3) {
+          if (count === 3) {
             gp.threeFoldRepetition = false;
           }
           gp.fens[analysis.node.fen] = Math.max(0, count - 1);
@@ -348,7 +348,7 @@
             gp.currentPath = this.getCurrentPath();
             if (!gp.currentPath) return;
             const childPath = gp.currentPath.slice(0, analysis.path.length + 2);
-            if (childPath.length == analysis.path.length + 2) {
+            if (childPath.length === analysis.path.length + 2) {
               child = analysis.tree.nodeAtPath(childPath);
               child.path = childPath;
             }
@@ -414,7 +414,7 @@
       const key = path+'|'+comment;
       const times = this.seen.get(key)||[];
       times.push(Date.now());
-      if (times.length == 1) this.seen.set(key,times);
+      if (times.length === 1) this.seen.set(key,times);
     };
     alreadySeen = (path, comment, isMyMove) => {
       if (!this.seen) return false;
@@ -430,11 +430,11 @@
       const analysis = lichess.analysis;
       const gp = analysis.gamebookPlay();
       if (!gp) return false;
-      const yourSide = ((analysis.turnColor()=='white') ^ gp.isMyMove())
+      const yourSide = ((analysis.turnColor()==='white') ^ gp.isMyMove())
            ? 'white'
            : 'black';
       return !!nodeList
-        .filter(n=>lt.getTurnFromFen(n.fen) == yourSide)
+        .filter(n=>lt.getTurnFromFen(n.fen) === yourSide)
         .flatMap(n=>n.glyphs||[])
         .find(g=>[2,4,6].includes(g.id));
     };
@@ -472,7 +472,7 @@
       if (!gp) return;
       this.loadChapterPaths({});
       const key = analysis.study.data.id + '/' + analysis.study.currentChapter()?.id;
-      const refreshChapterPaths = key != this.prevChapterKey;
+      const refreshChapterPaths = key !== this.prevChapterKey;
       this.prevChapterKey = key;
       let paths = this._paths[key];
       if (!paths) {
@@ -482,10 +482,11 @@
       let currentPath = null;
       if (paths.currentPath && !this.isDonePath(paths.currentPath)) {
         const nodeList = analysis.tree.getNodeList(paths.currentPath);
-        if (nodeList.map(n=>n.id).join('') == paths.currentPath // line exists
-          && !nodeList.find(n=>!this.isPermanentNode(n)) // it's not temporary
-          && !nodeList.at(-1).children?.length // and the last node does not have kids
-          && !this.isExcludedPath(nodeList)) // and no bad glyphs on your side, and no prc:0 mark
+        // the kept line must still exist, be permanent, end at a leaf and not be excluded
+        if (nodeList.map(n=>n.id).join('') === paths.currentPath
+          && !nodeList.find(n=>!this.isPermanentNode(n))
+          && !nodeList.at(-1).children?.length
+          && !this.isExcludedPath(nodeList))
         {
           currentPath = paths.currentPath;
         }
@@ -546,7 +547,7 @@
       this.loadChapterPaths({});
       const paths = this._paths[key] || {};
 
-      const success = badMoves == 0 && !askedForSolution && goodMoves >= Math.floor(path.length / 4);
+      const success = badMoves === 0 && !askedForSolution && goodMoves >= Math.floor(path.length / 4);
       const successRate = badMoves + goodMoves 
         ? goodMoves / (badMoves + goodMoves)
         : 1;
@@ -625,7 +626,7 @@
       const $ = lt.$;
       const analysis = lt.lichess.analysis;
       const gp = analysis?.gamebookPlay();
-      if (this.options.giveUpButton && gp?.state?.feedback != 'end') {
+      if (this.options.giveUpButton && gp?.state?.feedback !== 'end') {
         this.showGiveUpButton();
       } else {
         $('.lichessTools-giveUp').remove();
@@ -705,6 +706,9 @@
     };
 
     originalUserJump = null;
+    lessonWrapFields = [ 'makeState', 'retry', 'next', 'solution' ];
+    lessonUnwrapFields = [ 'makeState', 'retry', 'next', 'solution', 'onSpace', 'hint' ];
+    scoreUnwrapFields = [ 'makeState', 'next', 'retry', 'redraw', 'solution' ];
     patchGamebook = () => {
       const lt = this.lichessTools;
       const analysis = lt.lichess.analysis;
@@ -712,16 +716,15 @@
       const gp = analysis.gamebookPlay();
       if (!gp) return;
       if (this.options.extendedInteractive && !gp.isExtendedInteractiveLessons) {
-        gp.makeState = this.replaceFunction(gp.makeState, this.extendedGamebook.makeState, 'extendedInteractiveLessons');
-        gp.retry = this.replaceFunction(gp.retry, this.extendedGamebook.retry, 'extendedInteractiveLessons');
-        gp.next = this.replaceFunction(gp.next, this.extendedGamebook.next, 'extendedInteractiveLessons');
-        gp.solution = this.replaceFunction(gp.solution, this.extendedGamebook.solution, 'extendedInteractiveLessons');
+        for (const field of this.lessonWrapFields) {
+          gp[field] = this.replaceFunction(gp[field], this.extendedGamebook[field], 'extendedInteractiveLessons');
+        }
         gp.onSpace = lt.wrapFunction(gp.onSpace,{
           id: 'extendedInteractiveLessons',
           before: ($this, ...args)=>{
             if (!this.options.flow.spaceRetry) return;
             if (!this.options.flow.sequential && !this.options.flow.spacedRepetition) return;
-            if (gp.state.feedback=='end') {
+            if (gp.state.feedback==='end') {
               const nextPath = this.getCurrentPath();
               if (!nextPath) return;
               gp.retry();
@@ -750,15 +753,12 @@
           lt.global.setTimeout(() => {
             analysis.userJump = this.originalUserJump;
             if (!gp.state.comment) gp.next();
-          }, analysis.path == '' ? 1100 : 400);
+          }, analysis.path === '' ? 1100 : 400);
         }
       } else if (!this.options.extendedInteractive && gp.isExtendedInteractiveLessons) {
-        gp.makeState = lt.unwrapFunction(gp.makeState, 'extendedInteractiveLessons');
-        gp.retry = lt.unwrapFunction(gp.retry, 'extendedInteractiveLessons');
-        gp.next = lt.unwrapFunction(gp.next, 'extendedInteractiveLessons');
-        gp.solution = lt.unwrapFunction(gp.solution, 'extendedInteractiveLessons');
-        gp.onSpace = lt.unwrapFunction(gp.onSpace, 'extendedInteractiveLessons');
-        gp.hint = lt.unwrapFunction(gp.hint, 'extendedInteractiveLessons');
+        for (const field of this.lessonUnwrapFields) {
+          gp[field] = lt.unwrapFunction(gp[field], 'extendedInteractiveLessons');
+        }
         gp.isExtendedInteractiveLessons = false;
       }
       if (gp.isExtendedInteractiveLessons && !gp.isShowScore) {
@@ -768,8 +768,7 @@
         gp.makeState = lt.wrapFunction(gp.makeState, {
           id: 'showScore',
           after: ($this, result, ...args) => {
-            // fix lichess bug where entering Preview mode keeps using Explorer endpoints in the background
-            // see https://github.com/lichess-org/lila/issues/16890
+            // fix lichess bug: Preview mode keeps Explorer endpoints running in the background
             if (this.explorerEnabled === undefined) {
               this.explorerEnabled = analysis.explorer.enabled();
             }
@@ -805,7 +804,7 @@
         gp.redraw = lt.wrapFunction(gp.redraw, {
           id: 'showScore',
           after: ($this, results, ...args) => {
-            if (gp.state.feedback == 'end' && this.options.showFinalScore) {
+            if (gp.state.feedback === 'end' && this.options.showFinalScore) {
               this.showScore(true);
             } else
               if (this.options.alwaysShowScore) {
@@ -817,7 +816,7 @@
         gp.next = lt.wrapFunction(gp.next, {
           id: 'showScore',
           before: ($this, ...args) => {
-            if (gp.root.node.id == '') {
+            if (gp.root.node.id === '') {
               gp.resetStats?.();
             }
             if (this.options.alwaysShowScore) {
@@ -828,7 +827,7 @@
         gp.retry = lt.wrapFunction(gp.retry, {
           id: 'showScore',
           after: ($this, result, ...args) => {
-            if (gp.root.node.id == '') {
+            if (gp.root.node.id === '') {
               gp.resetStats?.();
             }
             if (this.options.alwaysShowScore) {
@@ -848,11 +847,9 @@
         gp.redraw();
       } else if (!gp.isExtendedInteractiveLessons && gp.isShowScore) {
         gp.isShowScore = false;
-        gp.makeState = lt.unwrapFunction(gp.makeState, 'showScore');
-        gp.next = lt.unwrapFunction(gp.next, 'showScore');
-        gp.retry = lt.unwrapFunction(gp.retry, 'showScore');
-        gp.redraw = lt.unwrapFunction(gp.redraw, 'showScore');
-        gp.solution = lt.unwrapFunction(gp.solution, 'showScore');
+        for (const field of this.scoreUnwrapFields) {
+          gp[field] = lt.unwrapFunction(gp[field], 'showScore');
+        }
       }
       if (analysis.path === '') {
         lt.traverse(undefined, undefined, true);
@@ -876,7 +873,7 @@
       const board = $('div.main-board cg-board');
       $('piece.lichessTools-flash', board).removeClass('lichessTools-flash');
       const show = gp.state?.showHint
-        && gp.state?.feedback == 'play'
+        && gp.state?.feedback === 'play'
         && gp.mistakenPaths?.has(analysis.path)
         && (gp.hintCounts?.get(analysis.path) || 0) >= 2;
       if (!show) return;
@@ -891,42 +888,15 @@
         if (seen.has(orig)) continue;
         seen.add(orig);
         $('piece.' + turn, board)
-          .filter((i, e) => e.cgKey == orig)
+          .filter((i, e) => e.cgKey === orig)
           .addClass('lichessTools-flash');
       }
     };
 
-    addDeviation = async () => {
-      const lt = this.lichessTools;
-      const trans = lt.translator;
-      const analysis = lt.lichess.analysis;
-      const nodePath = analysis.contextMenuPath;
-      const node = analysis.tree.nodeAtPath(nodePath);
-      let gamebook = node.gamebook;
-      if (!gamebook) {
-        gamebook = {};
-        node.gamebook = gamebook;
-      }
-      const text = trans.noarg('addDeviationText');
-      const deviation = await lt.uiApi.dialog.prompt(text, gamebook.deviation);
-      if (deviation == gamebook.deviation) return;
-      gamebook.deviation = deviation;
-      const chapterId = analysis.study.currentChapter()?.id;
-      if (!chapterId) {
-        lt.global.console.warn('Could not determine chapterId');
-        return;
-      }
-      analysis.study.makeChange('setGamebook', {
-        ch: chapterId,
-        path: nodePath,
-        gamebook: gamebook
-      });
-      if (analysis.node === node) {
-        $('div.gamebook-edit div.deviation textarea').val(deviation);
-      }
-    };
+    addDeviation = async () => this.editGamebookField('deviation','addDeviationText');
+    addHint = async () => this.editGamebookField('hint','addHintText');
 
-    addHint = async () => {
+    editGamebookField = async (field, textKey) => {
       const lt = this.lichessTools;
       const trans = lt.translator;
       const analysis = lt.lichess.analysis;
@@ -937,10 +907,9 @@
         gamebook = {};
         node.gamebook = gamebook;
       }
-      const text = trans.noarg('addHintText');
-      const hint = await lt.uiApi.dialog.prompt(text, gamebook.hint);
-      if (hint == gamebook.hint) return;
-      gamebook.hint = hint;
+      const value = await lt.uiApi.dialog.prompt(trans.noarg(textKey), gamebook[field]);
+      if (value === gamebook[field]) return;
+      gamebook[field] = value;
       const chapterId = analysis.study.currentChapter()?.id;
       if (!chapterId) {
         lt.global.console.warn('Could not determine chapterId');
@@ -952,7 +921,7 @@
         gamebook: gamebook
       });
       if (analysis.node === node) {
-        $('div.gamebook-edit div.hint textarea').val(hint);
+        $('div.gamebook-edit div.'+field+' textarea').val(value);
       }
     };
 
@@ -987,11 +956,11 @@
       if (this.options.returnToPreview) {
         $('button.retry, button.fbt.text.back').each((i, e) => {
           let handlers = lt.getEventHandlers(e, 'click');
-          if (handlers.filter(h => h != this.playAgain).length) {
+          if (handlers.filter(h => h !== this.playAgain).length) {
             lt.removeEventHandlers(e, 'click');
             handlers = [];
           }
-          if (!handlers.filter(h => h != this.playAgain).length) {
+          if (!handlers.filter(h => h !== this.playAgain).length) {
             $(e).on('click', this.playAgain);
           }
         });
@@ -1017,25 +986,22 @@
       const menu = $('#analyse-cm');
       const isWritableStudy = study.isWriting();
       if (isWritableStudy && menu.length && study.data.chapter.gamebook) {
-        if (!menu.has('a[data-role="addDeviation"]').length) {
-          const text = trans.noarg('addDeviationText');
-          const title = trans.noarg('addDeviationTitle');
+        const menuRows = [
+          { role: 'addDeviation', icon: lt.icon.NotAllowed, text: 'addDeviationText', title: 'addDeviationTitle', click: this.addDeviation },
+          { role: 'addHint', icon: lt.icon.InfoCircle, text: 'addHintText', title: 'addHintTitle', click: this.addHint },
+        ];
+        const menuRow = (row) => {
           $('<a>')
-            .attr('data-icon', lt.icon.NotAllowed)
-            .attr('data-role', 'addDeviation')
-            .text(text).attr('title', title)
-            .on('click', this.addDeviation)
+            .attr('data-icon', row.icon)
+            .attr('data-role', row.role)
+            .text(trans.noarg(row.text)).attr('title', trans.noarg(row.title))
+            .on('click', row.click)
             .appendTo(menu);
-        }
-        if (!menu.has('a[data-role="addHint"]').length) {
-          const text = trans.noarg('addHintText');
-          const title = trans.noarg('addHintTitle');
-          $('<a>')
-            .attr('data-icon', lt.icon.InfoCircle)
-            .attr('data-role', 'addHint')
-            .text(text).attr('title', title)
-            .on('click', this.addHint)
-            .appendTo(menu);
+        };
+        for (const row of menuRows) {
+          if (!menu.has('a[data-role="'+row.role+'"]').length) {
+            menuRow(row);
+          }
         }
       }
 
@@ -1068,7 +1034,7 @@
         }
         const key = study.data.id + '/' + study.data.chapter.id;
         const paths = this._paths?.[key];
-        const total = paths && Object.keys(paths).filter(k=>k!='currentPath').length;
+        const total = paths && Object.keys(paths).filter(k=>k!=='currentPath').length;
         if (total) {
           optionsArr.push(trans.pluralSame('variationsCountText',total));
         }
@@ -1077,7 +1043,7 @@
     };
 
     isPermanentNode = (node) => {
-      return node?.version == this.currentVersion;
+      return node?.version === this.currentVersion;
     };
 
     refreshNodeVersion = () => {
@@ -1087,6 +1053,14 @@
       this.currentVersion = analysis?.cgVersion?.js;
       lt.traverse(analysis.tree.root, (n, s) => n.version = n.version || this.currentVersion, true);
     };
+
+    actionToggles = [
+      { option: 'extendedInteractive', toggle: 'extendedInteractive', intl: 'extendedInteractiveLesson.extendedInteractive' },
+      { option: 'showFinalScore', toggle: 'showScore', intl: 'extendedInteractiveLesson.showFinalScore' },
+      { option: 'alwaysShowScore', toggle: 'alwaysShowScore', intl: 'extendedInteractiveLesson.alwaysShowScore' },
+      { option: 'returnToPreview', toggle: 'returnToPreview', intl: 'extendedInteractiveLesson.returnToPreview' },
+      { option: 'fastInteractive', toggle: 'fastInteractive', intl: 'extendedInteractiveLesson.fastInteractive' },
+    ];
 
     analysisControls = () => {
       const lt = this.lichessTools;
@@ -1107,38 +1081,27 @@
       }
 
       if (!$('.lichessTools-actionMenu').length) {
-        const html = $('<div>')
-          .append($('<h2 class="lichessTools-actionMenu">').text(trans.noarg('interactiveLessonsText')))
-          .append($.createToggle('abset-extendedInteractive',trans.noarg('extendedInteractiveLesson.extendedInteractive'),'LiChess Tools - '+trans.noarg('extendedInteractiveLesson.extendedInteractive')))
-          .append($.createToggle('abset-showScore',trans.noarg('extendedInteractiveLesson.showFinalScore'),'LiChess Tools - '+trans.noarg('extendedInteractiveLesson.showFinalScore')))
-          .append($.createToggle('abset-alwaysShowScore',trans.noarg('extendedInteractiveLesson.alwaysShowScore'),'LiChess Tools - '+trans.noarg('extendedInteractiveLesson.alwaysShowScore')))
-          .append($.createToggle('abset-returnToPreview',trans.noarg('extendedInteractiveLesson.returnToPreview'),'LiChess Tools - '+trans.noarg('extendedInteractiveLesson.returnToPreview')))
-          .append($.createToggle('abset-fastInteractive',trans.noarg('extendedInteractiveLesson.fastInteractive'),'LiChess Tools - '+trans.noarg('extendedInteractiveLesson.fastInteractive')))
-          .html();
-        container.append(html);
-        $('#abset-extendedInteractive,#abset-showScore,#abset-alwaysShowScore,#abset-returnToPreview,#abset-fastInteractive')
+        const menuDiv = $('<div>')
+          .append($('<h2 class="lichessTools-actionMenu">').text(trans.noarg('interactiveLessonsText')));
+        for (const row of this.actionToggles) {
+          const label = trans.noarg(row.intl);
+          menuDiv.append($.createToggle('abset-'+row.toggle, label, 'LiChess Tools - '+label));
+        }
+        container.append(menuDiv.html());
+        $(this.actionToggles.map((row) => '#abset-'+row.toggle).join(','))
           .on('change', async () => {
             const arr = [];
             const options = lt.currentOptions;
-            if ($('#abset-extendedInteractive').is(':checked')) arr.push('extendedInteractive');
-            if ($('#abset-showScore').is(':checked')) arr.push('showFinalScore');
-            if ($('#abset-alwaysShowScore').is(':checked')) arr.push('alwaysShowScore');
-            if ($('#abset-returnToPreview').is(':checked')) arr.push('returnToPreview');
-            if ($('#abset-fastInteractive').is(':checked')) arr.push('fastInteractive');
+            for (const row of this.actionToggles) {
+              if ($('#abset-'+row.toggle).is(':checked')) arr.push(row.option);
+            }
             options.extendedInteractiveLesson = arr.join(',');
             await lt.applyOptions(options);
           });
       }
-      $('#abset-extendedInteractive')
-        .prop('checked', this.options.extendedInteractive);
-      $('#abset-showScore')
-        .prop('checked', this.options.showFinalScore);
-      $('#abset-alwaysShowScore')
-        .prop('checked', this.options.alwaysShowScore);
-      $('#abset-returnToPreview')
-        .prop('checked', this.options.returnToPreview);
-      $('#abset-fastInteractive')
-        .prop('checked', this.options.fastInteractive);
+      for (const row of this.actionToggles) {
+        $('#abset-'+row.toggle).prop('checked', this.options[row.option]);
+      }
     };
 
     setupReset = (chapterId) => {
@@ -1201,7 +1164,6 @@
       if (!study) return;
       const trans = lt.translator;
       this.loadChapterPaths(null);
-      //$('.study__chapters button[title]').removeAttr('title');
       $('.study__chapters button[data-tooltip]').removeAttr('data-tooltip');
       if (!this._paths) return;
       const list = study.chapters.list.all();
@@ -1217,7 +1179,7 @@
         if (paths) {
           let tooltip = '';
           for (const k in paths) {
-            if (k == 'currentPath') continue;
+            if (k === 'currentPath') continue;
             const item = paths[k];
             const done = this.options.flow.spacedRepetition
               ? item && Date.now() < item.time + item.interval * 86400000
@@ -1232,7 +1194,7 @@
             }
             if (total<10) {
               tooltip += '\u000a'+(total+1)+': '+(status)+(this.options.flow.spacedRepetition?' '+this.getTimeText(item.interval * 86400000):'');
-            } else if (total==10) {
+            } else if (total===10) {
               tooltip += '\u000a  '+lt.icon.Ellipsis;
             }
             total++;
@@ -1243,11 +1205,9 @@
             perc = (100 * doneCount / total) + '%';
             container
               .attr('title', tooltip);
-              //.attr('data-tooltip', tooltip);
           } else {
             container
               .removeAttr('title');
-              //.removeAttr('data-tooltip');
           }
         }
 
@@ -1310,7 +1270,7 @@
       if (translation) {
         const html = translation+'<br/>'+trans.noarg('continueFromHere');
         const text = lt.htmlDecode(html);
-        if (el.text()!=text) {
+        if (el.text()!==text) {
           el
             .html(html)
             .attr('data-icon',glyph.symbol)
@@ -1320,16 +1280,125 @@
       }
     };
 
+    hookSetGamebookOverride = () => {
+      const lt = this.lichessTools;
+      const analysis = lt.lichess?.analysis;
+      const study = analysis?.study;
+      if (!study) return;
+      study.setGamebookOverride = lt.unwrapFunction(study.setGamebookOverride, 'extendedInteractive');
+      if (!this.options.extendedInteractive) return;
+      study.setGamebookOverride = lt.wrapFunction(study.setGamebookOverride, {
+        id: 'extendedInteractive',
+        before: ($this, o) => {
+          if (!o && !study.members.canContribute()) {
+            o = 'play';
+          }
+          if (o === 'play') {
+            this._previewPath = analysis.path;
+            // fix lichess bug where entering Preview mode with engine on keeps engine running
+            if (analysis.ceval && analysis.cevalEnabled()) {
+              analysis.ceval.reset();
+              analysis.ceval.isDeeper(false);
+            }
+            if (this.options.extendedInteractive) {
+              this.refreshNodeVersion();
+            }
+          } else if (this.explorerEnabled && !analysis.explorer.enabled()) {
+            analysis.explorer.enabled(true);
+          }
+          // fix lichess bug with going to analysis after lesson finishes and showing the bad moves, too
+          if (o === 'analyse' && study.members.canContribute()) {
+            const oldSetGamebookOverride = study.setGamebookOverride.__originalFunction;
+            oldSetGamebookOverride();
+          }
+        },
+        after: ($this, result, o) => {
+          this.patchGamebook();
+          const gp = analysis.gamebookPlay();
+          gp?.makeState();
+          lt.analysisRedraw();
+          if (o === 'play') {
+            analysis.userJump(analysis.path);
+          }
+        }
+      });
+    };
+
+    hookActionMenuToggle = () => {
+      const lt = this.lichessTools;
+      const analysis = lt.lichess?.analysis;
+      if (!analysis) return;
+      analysis.actionMenu.toggle = lt.unwrapFunction(analysis.actionMenu.toggle, 'extendedInteractiveLesson');
+      analysis.actionMenu.toggle = lt.wrapFunction(analysis.actionMenu.toggle, {
+        id: 'extendedInteractiveLesson',
+        after: ($this, result, ...args) => {
+          lt.global.setTimeout(this.analysisControls, 100);
+        }
+      });
+      this.analysisControls();
+    };
+
+    hookInstantiateGamebookPlay = () => {
+      const lt = this.lichessTools;
+      const study = lt.lichess?.analysis?.study;
+      if (!study) return;
+      study.instantiateGamebookPlay = lt.unwrapFunction(study.instantiateGamebookPlay, 'extendedInteractiveLesson');
+      if (!(this.options.extendedInteractive || this.options.showFinalScore || this.options.alwaysShowScore)) return;
+      study.instantiateGamebookPlay = lt.wrapFunction(study.instantiateGamebookPlay, {
+        id: 'extendedInteractiveLesson',
+        after: ($this, result, ...args) => {
+          lt.global.setTimeout(this.patchGamebook,1); // refresh node version has to run
+        }
+      });
+    };
+
+    hookStudyOnReload = () => {
+      const lt = this.lichessTools;
+      const analysis = lt.lichess?.analysis;
+      if (!analysis) return;
+      if (analysis.study.onReload) {
+        analysis.study.onReload = lt.unwrapFunction(analysis.study.onReload, 'extendedInteractiveLesson');
+      }
+      if (!this.options.extendedInteractive) return;
+      analysis.study.onReload = lt.wrapFunction(analysis.study.onReload, {
+        id: 'extendedInteractiveLesson',
+        after: ($this, result, ...args) => {
+          this.refreshNodeVersion();
+        }
+      });
+    };
+
+    hookChapterEditToggle = () => {
+      const lt = this.lichessTools;
+      const $ = lt.$;
+      const study = lt.lichess?.analysis?.study;
+      if (!study) return;
+      study.chapters.editForm.toggle = lt.unwrapFunction(study.chapters.editForm.toggle, 'extendedInteractiveLessonFlow');
+      if (!this.options.extendedInteractive) return;
+      study.chapters.editForm.toggle = lt.wrapFunction(study.chapters.editForm.toggle, {
+        id: 'extendedInteractiveLessonFlow',
+        after: ($this, result, chapter) => {
+          const interval = lt.global.setInterval(() => {
+            const currentChapterId = chapter.id;
+            if (!currentChapterId) return;
+            const modal = $('div.dialog-content');
+            if (!modal.length) return;
+            lt.global.clearInterval(interval);
+            this.setupReset(currentChapterId);
+          }, 100);
+        }
+      });
+    };
+
     async start() {
       const lt = this.lichessTools;
       const lichess = lt.lichess;
       if (!lichess || !lt.uiApi) return;
-      const trans = lt.translator;
       const value = lt.currentOptions.getValue('extendedInteractiveLesson');
       const flow = lt.currentOptions.getValue('extendedInteractiveLessonFlow');
 
       const $ = lt.$;
-      $('.lichessTools-actionMenu,.abset-extendedInteractive,.abset-showScore,.abset-alwaysShowScore,.abset-returnToPreview,.abset-fastInteractive').remove();
+      $('.lichessTools-actionMenu,'+this.actionToggles.map((row) => '.abset-'+row.toggle).join(',')).remove();
       if (lt.currentOptions.enableLichessTools === false) return;
 
       this.logOption('Extended interactive lessons', value, 'flow', flow);
@@ -1353,95 +1422,25 @@
         }
       };
       lt.isPermanentNode = this.isPermanentNode.bind(this);
-      study.setGamebookOverride = lt.unwrapFunction(study.setGamebookOverride, 'extendedInteractive');
-      if (this.options.extendedInteractive) {
-        study.setGamebookOverride = lt.wrapFunction(study.setGamebookOverride, {
-          id: 'extendedInteractive',
-          before: ($this, o) => {
-            if (!o && !study.members.canContribute()) {
-              o = 'play';
-            }
-            if (o == 'play') {
-              this._previewPath = analysis.path;
-              // fix lichess bug where entering Preview mode with engine on keeps engine running
-              if (analysis.ceval && analysis.cevalEnabled()) {
-                analysis.ceval.reset();
-                analysis.ceval.isDeeper(false);
-              }
-              if (this.options.extendedInteractive) {
-                this.refreshNodeVersion();
-              }
-            } else {
-              if (this.explorerEnabled && !analysis.explorer.enabled()) {
-                analysis.explorer.enabled(true);
-              }
-            }
-            // fix lichess bug with going to analysis after lesson finishes and showing the bad moves, too
-            if (o == 'analyse' && study.members.canContribute()) {
-              const oldSetGamebookOverride = study.setGamebookOverride.__originalFunction;
-              oldSetGamebookOverride();
-            }
-          },
-          after: ($this, result, o) => {
-            this.patchGamebook();
-            const gp = analysis.gamebookPlay();
-            gp?.makeState();
-            lt.analysisRedraw();
-            if (o == 'play') {
-              analysis.userJump(analysis.path);
-            }
-          }
-        });
-      }
+      this.hookSetGamebookOverride();
       if (this.options.extendedInteractive && !this.currentVersion) {
         this.refreshNodeVersion();
       }
-      lt.pubsub.off('lichessTools.redraw', this.analysisControls);
-      lt.pubsub.on('lichessTools.redraw', this.analysisControls);
-      analysis.actionMenu.toggle = lt.unwrapFunction(analysis.actionMenu.toggle, 'extendedInteractiveLesson');
-      analysis.actionMenu.toggle = lt.wrapFunction(analysis.actionMenu.toggle, {
-        id: 'extendedInteractiveLesson',
-        after: ($this, result, ...args) => {
-          lt.global.setTimeout(this.analysisControls, 100);
-        }
-      });
-      this.analysisControls();
-      lt.pubsub.off('lichessTools.redraw', this.alterUI);
-      //lt.pubsub.off('lichessTools.chapterChange', this.patchGamebook);
-      if (this.options.extendedInteractive) {
-        lt.pubsub.on('lichessTools.redraw', this.alterUI);
-      }
-      study.instantiateGamebookPlay = lt.unwrapFunction(study.instantiateGamebookPlay,'extendedInteractiveLesson');
-      if (this.options.extendedInteractive || this.options.showFinalScore || this.options.alwaysShowScore) {
-        //lt.pubsub.on('lichessTools.chapterChange', this.patchGamebook);
-        study.instantiateGamebookPlay = lt.wrapFunction(study.instantiateGamebookPlay,{
-          id: 'extendedInteractiveLesson',
-          after: ($this, result, ...args) => {
-            lt.global.setTimeout(this.patchGamebook,1); // refresh node version has to run
-          }
-        });
-      }
-      lt.pubsub.off('lichessTools.redraw', this.showScore);
-      if (this.options.showFinalScore || this.options.alwaysShowScore) {
-        lt.pubsub.on('lichessTools.redraw', this.showScore);
-      }
+      const redrawHandler = (handler, on) => {
+        lt.pubsub.off('lichessTools.redraw', handler);
+        if (on) lt.pubsub.on('lichessTools.redraw', handler);
+      };
+      redrawHandler(this.analysisControls, true);
+      this.hookActionMenuToggle();
+      redrawHandler(this.alterUI, this.options.extendedInteractive);
+      this.hookInstantiateGamebookPlay();
+      redrawHandler(this.showScore, this.options.showFinalScore || this.options.alwaysShowScore);
       this.patchGamebook();
 
-      if (analysis.study.onReload) {
-        analysis.study.onReload = lt.unwrapFunction(analysis.study.onReload, 'extendedInteractiveLesson');
-      }
-      lt.pubsub.off('lichessTools.redraw', this.findThreatArrow);
-      if (this.options.extendedInteractive) {
-        lt.pubsub.on('lichessTools.redraw', this.findThreatArrow);
-        analysis.study.onReload = lt.wrapFunction(analysis.study.onReload, {
-          id: 'extendedInteractiveLesson',
-          after: ($this, result, ...args) => {
-            this.refreshNodeVersion();
-          }
-        });
-      }
+      this.hookStudyOnReload();
+      redrawHandler(this.findThreatArrow, this.options.extendedInteractive);
 
-      study.chapters.editForm.toggle = lt.unwrapFunction(study.chapters.editForm.toggle, 'extendedInteractiveLessonFlow');
+      this.hookChapterEditToggle();
       $('div.study__chapters')
         .removeClass('lichesstools-extendedInteractiveLessonFlow')
         .find('i.act.lichessTools-reset')
@@ -1456,19 +1455,6 @@
         lt.pubsub.on('lichessTools.chapterAdd', this.refreshChapterProgress);
         lt.uiApi.events.on('chat.resize', this.refreshChapterProgress);
         this.refreshChapterProgress();
-        study.chapters.editForm.toggle = lt.wrapFunction(study.chapters.editForm.toggle, {
-          id: 'extendedInteractiveLessonFlow',
-          after: ($this, result, chapter) => {
-            const interval = lt.global.setInterval(() => {
-              const currentChapterId = chapter.id;
-              if (!currentChapterId) return;
-              const modal = $('div.dialog-content');
-              if (!modal.length) return;
-              lt.global.clearInterval(interval);
-              this.setupReset(currentChapterId);
-            }, 100);
-          }
-        });
         const form = study?.glyphForm;
         if (form) {
           let all = form.all();

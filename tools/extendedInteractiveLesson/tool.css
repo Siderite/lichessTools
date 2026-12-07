@@ -117,7 +117,7 @@ body.lichessTools .analyse .gamebook button.hint {
 
 body.lichessTools .analyse .gamebook button.hint.data-count::after {
   display: block;
-  background: transparent;
+  background: transparent !important; /* Lichess uses important here for idiotic reasons */
   color: var(--c-primary);
   border-radius: 25%;
   border: 1px solid #80808080;

@@ -41,6 +41,13 @@ The **AnalysisContextActionsTool** adds extra options to the analysis/study tree
 
 ## Menu Items Added
 
+- Every item is written by one `menuRow` builder in `analysisContextMenu`: a spec carries the `data-role`
+  (the id handlers read back from the DOM), the gate (the preference plus any study/ceval condition), the
+  `lt.icon` value, the label/title intl keys and the click handler. An item whose gate is false is not
+  added, and an item already in the menu is not added twice. The duplicate test reads
+  `menu.has('a[data-role="..."]').length`, because cashman's `.has()` returns the matching items and
+  a cash object is always truthy - a bare truthiness test would skip every item.
+
 ### Copy Branch as PGN (`copyPgn`)
 - Adds a menu item "Copy branch as PGN" to the analysis context menu.
 - When clicked, exports the current branch path as PGN and copies it to clipboard via `lt.exportPgn`.
@@ -76,6 +83,27 @@ The **AnalysisContextActionsTool** adds extra options to the analysis/study tree
   - Same evaluation comment mechanism as moveEval (adds `"eval:"` text).
 - Can be toggled off by clicking again.
 
+### Shared evaluation state (both modes)
+
+- One setter carries the pair: `setEvaluation(mode, value, path)` with `mode` = `line` or `terminations`;
+  `setTerminationsEvaluation` and `setLineEvaluation` stay as one-line wrappers because the menu handlers
+  and `doEvaluation` call them by name.
+- Only one mode runs at a time: starting one stops the other (cloud eval is switched off first, then the
+  other mode is stopped and the call returns). `stopEvaluations()` stops both and is what the handlers and
+  `doEvaluation` call when a run has to end.
+- While a run is active, both modes put `lichessTools-evaluationStarted` on `body`; `tool.css` keys on it
+  (it marks the two evaluation menu items with an `X` icon, shows the liveStatus div and adds the training
+  margin). The class is removed on stop.
+- Stopping a run also resets `evaluatedNodesTotal`, empties the `lichessTools-liveStatus label` text and
+  clears `_analysedNode`.
+- `hasCustomEngineDepth()` guards both menu entries: it returns true when `customEngineLevel` is set, and
+  otherwise announces `setCustomEngineDepth` and returns false.
+- `doEvaluation` re-jumps the node it is analysing, and a partial evaluate/stop/restart can leave Lichess
+  ceval idle on the previous node; the tool therefore pushes `analysis.node.autoDeeper` up to
+  `customEngineLevel` and asks `ceval.goDeeper()` (or `isDeeper(true)`) so the run resumes on its own
+  instead of waiting for the user to press `+`. This mirrors the `goDeeper` fallback in
+  `CustomEngineLevelTool` - the mirror was not re-verified against that tool.
+
 ### Highlight All Transpositions (`showTranspos`)
 - Adds a menu item "Highlight all transpositions" to the analysis context menu.
 - When clicked, traverses the tree and identifies all positions that appear multiple times (transpositions).
@@ -105,9 +133,10 @@ The **AnalysisContextActionsTool** adds extra options to the analysis/study tree
 
 ### Position Info (`positionInfo`)
 - Adds a menu item "Position info" to the analysis context menu.
-- **Cheat-risk rows are hidden in a live game / when static analysis is off** — the flag is
-  `hidePositionMetrics = lt.isGamePlaying() || $.cached('body').is('.playing') || gameOngoing || (showStaticAnalysis === false && !analysis?.cevalEnabled())`
-  with `showStaticAnalysis = analysis?.settings?.showStaticAnalysis` and
+- **Cheat-risk rows are hidden in a live game / when mainline analysis is off** — the flag is
+  `hidePositionMetrics = lt.isGamePlaying() || $.cached('body').is('.playing') || gameOngoing ||`
+  `(showMainlineAnalysis === false && !analysis?.cevalEnabled())`
+  with `showMainlineAnalysis = analysis?.settings?.showMainlineAnalysis` and
   `gameOngoing = analysis.data.game` exists, `id != 'synthetic'` and `status.id <= 20` (the Lichess "still running" status range).
   `lt.isGamePlaying()` is the repo helper (`analysis.ongoing || analysis.study?.practice`) — it is what fires on the analysis board of an ongoing game,
   where the Lichess body does **not** carry `.playing`; the `body.playing` and `status.id` tests are belt-and-braces for game pages and for imported games.
@@ -115,6 +144,7 @@ The **AnalysisContextActionsTool** adds extra options to the analysis/study tree
   from Legal moves onwards (tension, pawn structure, Euwe-Kramer, weak squares, coordination, K-MAPS, sharpness, position difficulty, brilliancy, interestingness) no row and no spinner placeholder
   is created, the Stockfish search is skipped (`engineOn = engineDepth > 0 && allowPositionMetrics`) and no metric runs — async values go through `setRowLazy(pair, ()=> …)`.
 - When clicked, shows a `Dialog` (class `lichessTools-positionInfo`, header = move number + SAN + glyphs, or `positionInfoText` for the root) with one row per metric; rows are rendered as explicit `(label, value)` DOM pairs inside `div.dialog-content` (`<div><span>label</span><span>value</span></div>`).
+- The rows come from one table that is walked once: each entry is `{ key, gate, value }` or `{ key, gate, load }` (plus an optional `css` class for the value cell, used by the pawn-structure row that `tool.css` sizes). `gate` false means no row and no placeholder is created; `value` rows are written straight away and `load` rows get the spinner placeholder that `setRowLazy` fills when the promise resolves. Adding a metric means adding one entry.
 - Every metric is wrapped in its own `try/catch` (`lt.global.console.warn` on failure); a row whose value is unavailable (null/undefined/empty/NaN) is skipped, never printed as `undefined`.
 - `dialog.showModal()` is called before the first potentially slow `await`; slow rows get a spinner placeholder (`lt.spinnerHtml`) that is filled in place as each result arrives (`fillRow` empties the value span, or removes the row when the value turned out unavailable).
 - **Tree stats group** (values identical to the previous `positionInfoOutputText` template):
@@ -179,6 +209,15 @@ When evaluation features are active (`moveEval` or `lineEval`):
 - Listens to `contextmenu` on `.tview2` → triggers `analysisContextMenu`.
 - Listens to `keydown keyup` on body → triggers `alterModifierText` (changes copyPgn menu text based on modifiers).
 - When disabled: clears all listeners and intervals, stops evaluations.
+
+## Known Issues
+
+- The `removeSuperfluous` cleanup removes the bubble-speech and clipboard menu items with two selectors
+  each: the modern `a:has(.icon-bubbleSpeech)` / `a:has(.icon-clipboard)` one and the older
+  `a[data-icon="<icon>"]` / `a.glyph-icon` one. The `data-icon` half only matches while Lichess still draws
+  those items as font icons; it was kept from the earlier code ("remove when font icons are removed from
+  Lichess") and nobody has checked the current Lichess DOM, so no one knows whether that half is already
+  dead. Deleting it would make the cleanup silently stop working if Lichess goes back to attribute icons.
 
 ## Upgrade History
 

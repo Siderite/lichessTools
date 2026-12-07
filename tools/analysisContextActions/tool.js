@@ -208,7 +208,7 @@
       const showMainlineAnalysis = analysis?.settings?.showMainlineAnalysis;
       const gameData = analysis?.data?.game;
       const gameStatusId = Number(gameData?.status?.id ?? 21);
-      const gameOngoing = !!gameData && gameData.id != 'synthetic' && gameStatusId <= 20;
+      const gameOngoing = !!gameData && gameData.id !== 'synthetic' && gameStatusId <= 20;
       const hidePositionMetrics = lt.isGamePlaying() || $.cached('body').is('.playing') || gameOngoing
         || (showMainlineAnalysis === false && !analysis?.cevalEnabled());
       const allowPositionMetrics = !hidePositionMetrics;
@@ -275,139 +275,155 @@
       const euweKramer = metric('euweKramerFormation',()=> board ? LiChessTools.ChessMetrics.getEuweKramer(board) : null);
       const ekText = euweKramer?.code ? (euweKramer.name ? euweKramer.code + ' ' + euweKramer.name : euweKramer.code) : null;
       const ekUrl = euweKramer?.code ? structureTool?.getEuweKramerUrl?.(euweKramer.code) : null;
-      const namedOpening = (n)=> n?.opening?.name && n.opening.name != '*' ? String(n.opening.name) : null;
+      const namedOpening = (n)=> n?.opening?.name && n.opening.name !== '*' ? String(n.opening.name) : null;
       const pathNodes = analysis.tree?.getNodeList?.(path) || [];
       let openingName = namedOpening(node);
       const openingIsCurrent = !!openingName;
       for (let i = pathNodes.length - 1; i >= 0 && !openingName; i--) openingName = namedOpening(pathNodes[i]);
       const openingHref = openingIsCurrent ? $('section.explorer-box div.data div.title a').attr('href') : null;
       const openingUrl = openingHref && /^\/opening\//i.test(openingHref) ? openingHref : null;
-      addRow(trans.noarg('positionInfoPly'),ply);
-      addRow(trans.noarg('positionInfoMovesSoFar'),movesSoFar);
-      addRow(trans.noarg('positionInfoFollowingMainMoves'),movesMain);
-      addRow(trans.noarg('positionInfoFollowingTotalMoves'),movesTotal);
-      addRow(trans.noarg('positionInfoFollowingBranches'),branches);
-      const coverageOn = this.options.positionInfoCoverageDepth && analysis.study && analysis.explorer.enabled();
-      const coverageRow = coverageOn ? spinnerRow(trans.noarg('positionInfoCoverage')) : null;
-      addRow(trans.noarg('positionInfoOpening'),openingName ? link(openingName,openingUrl) : null);
-      const phase = metric('gamePhase',()=> LiChessTools.ChessMetrics.getGamePhase(fen,lt));
-      addRow(trans.noarg('positionInfoGamePhase'),
-        phase == 'endGame' ? trans.noarg('positionInfoPhaseEndGame')
-          : phase == 'middleGame' ? trans.noarg('positionInfoPhaseMiddleGame')
-          : phase == 'opening' ? trans.noarg('positionInfoPhaseOpening')
-          : null);
-      const position = allowPositionMetrics ? metric('legalMoves',()=> co ? LiChessTools.MoveGen.positionFromFen(fen,co) : null) : null;
-      if (allowPositionMetrics) addRow(trans.noarg('positionInfoLegalMoves'),position ? LiChessTools.MoveGen.legalMoves(position)?.length : null);
-      const tensionCp = allowPositionMetrics ? metric('tension',()=> LiChessTools.ChessMetrics.tension(node,lt)) : null;
-      if (allowPositionMetrics) addRow(trans.noarg('positionInfoTension'),tensionCp == null ? null : (tensionCp/100).toFixed(1));
-      const pawnRow = allowPositionMetrics ? spinnerRow(trans.noarg('positionInfoPawnStructure')) : null;
-      pawnRow?.[1]?.addClass('pawnStructure');
-      if (allowPositionMetrics) addRow(trans.noarg('positionInfoEuweKramerFormation'),ekText ? link(ekText,ekUrl) : null);
-      const weakRow = allowPositionMetrics ? spinnerRow(trans.noarg('positionInfoWeakSquares')) : null;
-      const coordRow = allowPositionMetrics ? spinnerRow(trans.noarg('positionInfoCoordination')) : null;
-      const kingRow = allowPositionMetrics ? spinnerRow(trans.noarg('positionInfoKingSafety')) : null;
-      const kmapsRow = allowPositionMetrics ? spinnerRow(trans.noarg('positionInfoKmapsWhite')) : null;
+      const coverageDepth = this.options.positionInfoCoverageDepth;
+      const coverageOn = coverageDepth && analysis.study && analysis.explorer.enabled();
       const engineOn = engineDepth > 0 && allowPositionMetrics;
-      const sharpnessRow = allowPositionMetrics ? spinnerRow(trans.noarg('positionInfoSharpness')) : null;
-      const difficultyRow = allowPositionMetrics ? spinnerRow(trans.noarg('positionInfoPositionDifficulty')) : null;
-      const brilliancyRow = allowPositionMetrics ? spinnerRow(trans.noarg('positionInfoLastMoveBrilliancy')) : null;
-      const interestingRow = allowPositionMetrics ? spinnerRow(trans.noarg('positionInfoLastMoveInteresting')) : null;
-      dialog.showModal();
-      if (coverageOn) {
-        const coverage = await metricAsync('coverage',async ()=> await this.computeTreeCoverage(node,this.options.positionInfoCoverageDepth));
-        setRow(coverageRow,coverage == null ? null : lt.global.Math.round(coverage*100) + '%');
-      }
-      await setRowLazy(pawnRow,()=> metricAsync('pawnStructure',async ()=>{
-        if (!structure) return null;
-        const named = structureTool?.options ? await structureTool.getStructureName(structure,true) : null;
-        return named?.name
-          ? (named.url
-              ? $('<span>').textSafe(structure + '\n').append(link(named.name,named.url))
-              : structure + '\n' + named.name)
-          : structure;
-      }));
-      await setRowLazy(weakRow,()=> metricAsync('weakSquares',async ()=>{
-        if (!board) return null;
-        const whiteWeak = LiChessTools.ChessMetrics.getWeakSquares(board,true);
-        const blackWeak = LiChessTools.ChessMetrics.getWeakSquares(board,false);
-        return 'W ' + (whiteWeak?.length ?? 0) + ' / B ' + (blackWeak?.length ?? 0);
-      }));
-      await setRowLazy(coordRow,()=> metricAsync('coordination',async ()=>{
-        if (!board) return null;
-        this._positionInfoCoordination ||= new LiChessTools.CoordinationCalculator();
-        const sides = this._positionInfoCoordination.computeConnectivityScoreCapped(fen);
-        const score = (side)=> side?.pieces ? lt.global.Math.round(lt.global.Math.min(50,(5 - side.avg)*side.pieces)) : 0;
-        return 'W ' + score(sides.white) + ' / B ' + score(sides.black);
-      }));
-      await setRowLazy(kingRow, () => metricAsync('kingSafety', async () => {
-        if (!board) return null;
-        const phase = LiChessTools.Material.phaseRemaining(fen);
-        const whiteSafety = LiChessTools.PawnStructure.kingSafety(board, 'white', phase);
-        const blackSafety = LiChessTools.PawnStructure.kingSafety(board, 'black', phase);
-        if (!whiteSafety || !blackSafety) return null;
-        const fmt = (s) => lt.global.Math.round(s.danger * 100) + '% d, r' + s.rank
-          + ' s' + s.shield + ' o' + s.open + ' h' + s.holes;
-        return 'W ' + fmt(whiteSafety) + '\r\nB ' + fmt(blackSafety);
-      }));
-      await setRowLazy(kmapsRow,()=> metricAsync('kmaps',async ()=>{
-        if (!co) return null;
-        const kmaps = await new LiChessTools.ChessKmapsEvaluator(fen,co).evaluate();
-        if (!kmaps) return null;
-        return [ 'K','M','A','P','S' ]
-          .map(letter=> letter + signed(lt.global.Math.round((kmaps[letter] ?? 0)*100),0))
-          .join(' ');
-      }));
-      let search = null;
-      if (engineOn) search = await metricAsync('engineSearch',async ()=> await this.engineSearch(fen,engineDepth,4));
-      const bestLine = search?.lines?.[0];
-      let sharpness = null;
-      let sharpnessSource = null;
-      const explorerItem = allowPositionMetrics ? analysis.explorer?.cache?.[fen] : null;
-      if (explorerItem) {
-        const explorerTotal = (explorerItem.white || 0) + (explorerItem.draws || 0) + (explorerItem.black || 0);
-        if (explorerTotal > 0) {
-          const q = 1000/explorerTotal;
-          sharpness = LiChessTools.ChessMetrics.wdlToSharpness(explorerItem.white*q, lt.global.Math.max(explorerItem.draws,1)*q, explorerItem.black*q);
-          sharpnessSource = trans.noarg('positionInfoSharpnessExplorer');
-        }
-      }
-      if (allowPositionMetrics && sharpness == null && bestLine?.wdl?.length == 3) {
-        sharpness = LiChessTools.ChessMetrics.wdlToSharpness(...bestLine.wdl);
-        sharpnessSource = trans.noarg('positionInfoSharpnessEngine');
-      }
-      setRow(sharpnessRow,sharpness == null || Number.isNaN(sharpness) ? null : lt.global.Math.round(sharpness) + ' (' + sharpnessSource + ')');
-      await setRowLazy(difficultyRow,()=> metricAsync('positionDifficulty',async ()=>{
-        if (!search?.series || search.series.size<2) return null;
-        const difficulty = LiChessTools.PositionDifficultyEvaluator.evaluate(search.series);
-        if (!difficulty) return null;
-        return difficulty.difficulty.toFixed(1) + ' (c ' + difficulty.complexity.toFixed(2) + ' d ' + difficulty.effectiveDepth.toFixed(1) + ')';
-      }));
-      const brilliancy = allowPositionMetrics
-        ? await metricAsync('brilliancy',async ()=> await this.lastMoveBrilliancy(node,prevNode,prev2Node,engineDepth,search))
-        : null;
-      const categoryList = (key)=>{
-        const byType = brilliancy?.res?.byType;
-        if (!byType) return null;
-        const list = Object.keys(byType)
-          .map((name)=>({ label: brilliancy.labels?.[name] ?? name, score: byType[name]?.[key] ?? 0 }))
+      const phaseKey = { opening:'positionInfoPhaseOpening', middleGame:'positionInfoPhaseMiddleGame', endGame:'positionInfoPhaseEndGame' };
+      const phase = metric('gamePhase',()=> LiChessTools.ChessMetrics.getGamePhase(fen,lt));
+      const position = allowPositionMetrics ? metric('legalMoves',()=> co ? LiChessTools.MoveGen.positionFromFen(fen,co) : null) : null;
+      const tensionCp = allowPositionMetrics ? metric('tension',()=> LiChessTools.ChessMetrics.tension(node,lt)) : null;
+      // one engine search feeds the sharpness, difficulty and last-move rows
+      let engineResult = null;
+      let engineDone = false;
+      const ensureEngineResult = async ()=>{
+        if (engineDone) return engineResult;
+        engineDone = true;
+        if (engineOn) engineResult = await metricAsync('engineSearch',async ()=> await this.engineSearch(fen,engineDepth,4));
+        return engineResult;
+      };
+      // the two last-move rows share one analyser run
+      let brilliancy = null;
+      let brilliancyDone = false;
+      const ensureBrilliancy = async ()=>{
+        if (brilliancyDone) return brilliancy;
+        brilliancyDone = true;
+        const search = await ensureEngineResult();
+        brilliancy = await metricAsync('brilliancy',async ()=> await this.lastMoveBrilliancy(node,prevNode,prev2Node,engineDepth,search));
+        return brilliancy;
+      };
+      const categoryText = (result,key,vetoesKey)=>{
+        const res = result?.res;
+        if (!res?.byType) return null;
+        const list = Object.keys(res.byType)
+          .map((name)=>({ label: result.labels?.[name] ?? name, score: res.byType[name]?.[key] ?? 0 }))
           .filter((category)=> category.score > 0)
           .sort((x,y)=> y.score - x.score);
-        return list.length ? list : null;
-      };
-      const brilliantList = categoryList('fit');
-      const interestingList = categoryList('ifit');
-      const categoryText = (list,prefix)=> !list
-        ? null
-        : list
+        if (!list.length) return null;
+        const brilliant = !!res.isBrilliant;
+        const higher = key === 'fit' ? brilliant : brilliant || !!res.isInteresting;
+        const prefix = brilliant ? '!! ' : key === 'fit' || !res.isInteresting ? null : '!? ';
+        const vetoes = higher ? null : res[vetoesKey];
+        return list
           .map((category,i)=> (i === 0 && prefix ? prefix : '') + category.label + ' ' + category.score.toFixed(1))
-          .join('\n');
-      const reason = (vetoes)=> vetoes?.length ? '\nnot higher: ' + vetoes.join('; ') : '';
-      const brilliant = brilliancy?.res?.isBrilliant;
-      setRow(brilliancyRow, !brilliantList ? null
-        : categoryText(brilliantList, brilliant ? '!! ' : null) + (brilliant ? '' : reason(brilliancy?.res?.disqualified)));
-      setRow(interestingRow, !interestingList ? null
-        : categoryText(interestingList, brilliant ? '!! ' : brilliancy?.res?.isInteresting ? '!? ' : null)
-          + (brilliant || brilliancy?.res?.isInteresting ? '' : reason(brilliancy?.res?.interestingVetoes)));
+          .join('\n')
+          + (vetoes?.length ? '\nnot higher: ' + vetoes.join('; ') : '');
+      };
+      // one row per metric: the gate is read once, so a hidden group creates no row and no spinner
+      const rows = [
+        { key:'positionInfoPly', gate:true, value: ply },
+        { key:'positionInfoMovesSoFar', gate:true, value: movesSoFar },
+        { key:'positionInfoFollowingMainMoves', gate:true, value: movesMain },
+        { key:'positionInfoFollowingTotalMoves', gate:true, value: movesTotal },
+        { key:'positionInfoFollowingBranches', gate:true, value: branches },
+        { key:'positionInfoCoverage', gate:coverageOn, load: async ()=>{
+          const coverage = await metricAsync('coverage',async ()=> await this.computeTreeCoverage(node,coverageDepth));
+          return isMissing(coverage) ? null : lt.global.Math.round(coverage*100) + '%';
+        } },
+        { key:'positionInfoOpening', gate:true, value: openingName ? link(openingName,openingUrl) : null },
+        { key:'positionInfoGamePhase', gate:true, value: phaseKey[phase] ? trans.noarg(phaseKey[phase]) : null },
+        { key:'positionInfoLegalMoves', gate:allowPositionMetrics, value: position ? LiChessTools.MoveGen.legalMoves(position)?.length : null },
+        { key:'positionInfoTension', gate:allowPositionMetrics, value: isMissing(tensionCp) ? null : (tensionCp/100).toFixed(1) },
+        { key:'positionInfoPawnStructure', gate:allowPositionMetrics, css:'pawnStructure', load: ()=> metricAsync('pawnStructure',async ()=>{
+          if (!structure) return null;
+          const named = structureTool?.options ? await structureTool.getStructureName(structure,true) : null;
+          return named?.name
+            ? (named.url
+                ? $('<span>').textSafe(structure + '\n').append(link(named.name,named.url))
+                : structure + '\n' + named.name)
+            : structure;
+        }) },
+        { key:'positionInfoEuweKramerFormation', gate:allowPositionMetrics, value: ekText ? link(ekText,ekUrl) : null },
+        { key:'positionInfoWeakSquares', gate:allowPositionMetrics, load: ()=> metricAsync('weakSquares',async ()=>{
+          if (!board) return null;
+          const whiteWeak = LiChessTools.ChessMetrics.getWeakSquares(board,true);
+          const blackWeak = LiChessTools.ChessMetrics.getWeakSquares(board,false);
+          return 'W ' + (whiteWeak?.length ?? 0) + ' / B ' + (blackWeak?.length ?? 0);
+        }) },
+        { key:'positionInfoCoordination', gate:allowPositionMetrics, load: ()=> metricAsync('coordination',async ()=>{
+          if (!board) return null;
+          this._positionInfoCoordination ||= new LiChessTools.CoordinationCalculator();
+          const sides = this._positionInfoCoordination.computeConnectivityScoreCapped(fen);
+          const score = (side)=> side?.pieces ? lt.global.Math.round(lt.global.Math.min(50,(5 - side.avg)*side.pieces)) : 0;
+          return 'W ' + score(sides.white) + ' / B ' + score(sides.black);
+        }) },
+        { key:'positionInfoKingSafety', gate:allowPositionMetrics, load: ()=> metricAsync('kingSafety',async ()=>{
+          if (!board) return null;
+          const phaseRemaining = LiChessTools.Material.phaseRemaining(fen);
+          const whiteSafety = LiChessTools.PawnStructure.kingSafety(board, 'white', phaseRemaining);
+          const blackSafety = LiChessTools.PawnStructure.kingSafety(board, 'black', phaseRemaining);
+          if (!whiteSafety || !blackSafety) return null;
+          const fmt = (s)=> lt.global.Math.round(s.danger * 100) + '% d, r' + s.rank
+            + ' s' + s.shield + ' o' + s.open + ' h' + s.holes;
+          return 'W ' + fmt(whiteSafety) + '\r\nB ' + fmt(blackSafety);
+        }) },
+        { key:'positionInfoKmapsWhite', gate:allowPositionMetrics, load: ()=> metricAsync('kmaps',async ()=>{
+          if (!co) return null;
+          const kmaps = await new LiChessTools.ChessKmapsEvaluator(fen,co).evaluate();
+          if (!kmaps) return null;
+          return [ 'K','M','A','P','S' ]
+            .map(letter=> letter + signed(lt.global.Math.round((kmaps[letter] ?? 0)*100),0))
+            .join(' ');
+        }) },
+        { key:'positionInfoSharpness', gate:allowPositionMetrics, load: async ()=>{
+          const search = await ensureEngineResult();
+          let sharpness = null;
+          let source = null;
+          const explorerItem = analysis.explorer?.cache?.[fen];
+          if (explorerItem) {
+            const explorerTotal = (explorerItem.white || 0) + (explorerItem.draws || 0) + (explorerItem.black || 0);
+            if (explorerTotal > 0) {
+              const q = 1000/explorerTotal;
+              sharpness = LiChessTools.ChessMetrics.wdlToSharpness(explorerItem.white*q, lt.global.Math.max(explorerItem.draws,1)*q, explorerItem.black*q);
+              source = trans.noarg('positionInfoSharpnessExplorer');
+            }
+          }
+          if (isMissing(sharpness) && search?.lines?.[0]?.wdl?.length === 3) {
+            sharpness = LiChessTools.ChessMetrics.wdlToSharpness(...search.lines[0].wdl);
+            source = trans.noarg('positionInfoSharpnessEngine');
+          }
+          return isMissing(sharpness) ? null : lt.global.Math.round(sharpness) + ' (' + source + ')';
+        } },
+        { key:'positionInfoPositionDifficulty', gate:allowPositionMetrics, load: ()=> metricAsync('positionDifficulty',async ()=>{
+          const search = await ensureEngineResult();
+          if (!search?.series || search.series.size<2) return null;
+          const difficulty = LiChessTools.PositionDifficultyEvaluator.evaluate(search.series);
+          if (!difficulty) return null;
+          return difficulty.difficulty.toFixed(1) + ' (c ' + difficulty.complexity.toFixed(2) + ' d ' + difficulty.effectiveDepth.toFixed(1) + ')';
+        }) },
+        { key:'positionInfoLastMoveBrilliancy', gate:allowPositionMetrics, load: async ()=> categoryText(await ensureBrilliancy(),'fit','disqualified') },
+        { key:'positionInfoLastMoveInteresting', gate:allowPositionMetrics, load: async ()=> categoryText(await ensureBrilliancy(),'ifit','interestingVetoes') }
+      ];
+      const lazyRows = [];
+      for (const row of rows) {
+        if (!row.gate) continue;
+        const label = trans.noarg(row.key);
+        if (!row.load) {
+          addRow(label, row.value);
+          continue;
+        }
+        const pair = spinnerRow(label);
+        if (row.css) pair?.[1]?.addClass(row.css);
+        lazyRows.push([ pair, row.load ]);
+      }
+      dialog.showModal();
+      for (const [ pair, load ] of lazyRows) await setRowLazy(pair,load);
     };
 
     engineSearch = async (fen, depth, multipv) => {
@@ -462,7 +478,7 @@
           depth: searchDepth,
           cp: info.cp?.[0] !== undefined ? +info.cp[0] : null,
           mate: info.mate?.[0] !== undefined ? +info.mate[0] : null,
-          wdl: Array.isArray(info.wdl) && info.wdl.length == 3 ? info.wdl.map(v=> +v) : null,
+          wdl: Array.isArray(info.wdl) && info.wdl.length === 3 ? info.wdl.map(v=> +v) : null,
           pv: pv
         });
       }
@@ -473,17 +489,17 @@
     normalizeCeval = (ev)=>{
       if (!ev) return null;
       if (typeof ev.mate === 'number') return { mate: ev.mate };
-      if (ev.mate != null && Number.isFinite(+ev.mate)) return { mate: +ev.mate };
+      if (ev.mate !== null && Number.isFinite(+ev.mate)) return { mate: +ev.mate };
       if (typeof ev.cp === 'number') return { cp: ev.cp };
-      if (ev.cp != null && Number.isFinite(+ev.cp)) return { cp: +ev.cp };
+      if (ev.cp !== null && Number.isFinite(+ev.cp)) return { cp: +ev.cp };
       return null;
     };
 
     engineEval = (search)=>{
       const line = search?.lines?.[0];
       if (!line) return null;
-      if (line.mate != null) return { mate: line.mate * search.side };
-      if (line.cp != null) return { cp: line.cp * search.side };
+      if (line.mate !== null) return { mate: line.mate * search.side };
+      if (line.cp !== null) return { cp: line.cp * search.side };
       return null;
     };
 
@@ -501,10 +517,10 @@
           if (!multiPv) {
             multiPv = parentSearch.lines?.map((line)=>({
               moves: line.pv?.join(' '),
-              cp: line.cp != null ? line.cp*side : undefined,
-              mate: line.mate != null ? line.mate*side : undefined
+              cp: line.cp !== null ? line.cp*side : undefined,
+              mate: line.mate !== null ? line.mate*side : undefined
             }))
-              .filter((line)=> line.cp != null || line.mate != null);
+              .filter((line)=> line.cp !== undefined || line.mate !== undefined);
           }
           if (!evalBefore) evalBefore = this.engineEval(parentSearch);
         }
@@ -538,7 +554,7 @@
       const explorer = analysis?.explorer;
       const explorerCache = explorer?.cache;
       if (!explorerCache) return null;
-      const side = analysis.getOrientation() == 'black' ? 'white' : 'black';
+      const side = analysis.getOrientation() === 'black' ? 'white' : 'black';
 
       const recurse = async (n, depth) => {
         if (depth <= 0) return 1.0;
@@ -548,7 +564,7 @@
         let expl = explorerCache[n.fen];
         if (!expl) {
           if (n.path === undefined) lt.traverse();
-          if (n.path != analysis.path) {
+          if (n.path !== analysis.path) {
             analysis.setPath(n.path);
           }
           await explorer.setNode();
@@ -566,7 +582,7 @@
 
         const byUci = new Map();
         for (const m of expl.moves) {
-          if ((lt.getMoverFromNode(n) == side) && !n.children.find(c=>c.uci==m.uci)) continue;
+          if ((lt.getMoverFromNode(n) === side) && !n.children.find(c=>c.uci===m.uci)) continue;
           const games = (m.white || 0) + (m.draws || 0) + (m.black || 0);
           if (games > 0) {
             byUci.set(m.uci, games);
@@ -591,7 +607,7 @@
       try {
         return await recurse(node, maxDepth);
       } finally {
-        if (initialPath != analysis.path) {
+        if (initialPath !== analysis.path) {
           analysis.setPath(initialPath);
         }
       }
@@ -621,49 +637,48 @@
       lt.saveComment(evalText, node.path);
     };
 
-    setTerminationsEvaluation = (value) => {
+    setEvaluation = (mode, value, path) => {
       const lt = this.lichessTools;
       const $ = lt.$;
-      const lichess = lt.lichess;
-      const analysis = lichess.analysis;
-      if (this.evaluateLineStarted) {
+      const analysis = lt.lichess.analysis;
+      const line = mode === 'line';
+      // only one mode runs at a time, so starting one stops the other
+      if (line ? this.evaluateTerminationsStarted : this.evaluateLineStarted) {
         if (analysis.cevalEnabled()) {
           analysis.cevalEnabled(false);
         }
-        this.setLineEvaluation(false);
+        this.setEvaluation(line ? 'terminations' : 'line', false);
         return;
       }
-      if (!!this.evaluateTerminationsStarted == !!value) return;
-      this.evaluateTerminationsStarted = value;
-      $.cached('body').toggleClass('lichessTools-evaluationStarted', !!value);
-      if (!value) {
-        this.evaluatedNodesTotal = 0;
-        $('.lichessTools-liveStatus label').textSafe('');
-        this._analysedNode = null;
+      const started = line ? this.evaluateLineStarted : this.evaluateTerminationsStarted;
+      if (!!started === !!value) return;
+      if (line) {
+        this.evaluateLinePath = value ? path : null;
+        this.evaluateLineStarted = value;
+      } else {
+        this.evaluateTerminationsStarted = value;
       }
+      $.cached('body').toggleClass('lichessTools-evaluationStarted', !!value);
+      if (value) return;
+      this.evaluatedNodesTotal = 0;
+      $('.lichessTools-liveStatus label').textSafe('');
+      this._analysedNode = null;
     };
 
-    setLineEvaluation = (value, path) => {
+    setTerminationsEvaluation = (value) => this.setEvaluation('terminations', value);
+
+    setLineEvaluation = (value, path) => this.setEvaluation('line', value, path);
+
+    stopEvaluations = () => {
+      this.setTerminationsEvaluation(false);
+      this.setLineEvaluation(false);
+    };
+
+    hasCustomEngineDepth = () => {
       const lt = this.lichessTools;
-      const $ = lt.$;
-      const lichess = lt.lichess;
-      const analysis = lichess.analysis;
-      if (this.evaluateTerminationsStarted) {
-        if (analysis.cevalEnabled()) {
-          analysis.cevalEnabled(false);
-        }
-        this.setTerminationsEvaluation(false);
-        return;
-      }
-      if (!!this.evaluateLineStarted == !!value) return;
-      this.evaluateLinePath = value ? path : null;
-      this.evaluateLineStarted = value;
-      $.cached('body').toggleClass('lichessTools-evaluationStarted', !!value);
-      if (!value) {
-        this.evaluatedNodesTotal = 0;
-        $('.lichessTools-liveStatus label').textSafe('');
-        this._analysedNode = null;
-      }
+      if (lt.currentOptions.getValue('customEngineLevel')) return true;
+      lt.announce(lt.translator.noarg('setCustomEngineDepth'));
+      return false;
     };
 
     doEvaluation = () => {
@@ -677,8 +692,7 @@
       if (!lt.isTreeviewVisible()) return;
       if (!study && this.evaluateTerminationsStarted) return;
       if (!analysis.cevalEnabled() || analysis.threatMode()) {
-        this.setTerminationsEvaluation(false);
-        this.setLineEvaluation(false);
+        this.stopEvaluations();
         return;
       }
       this.state = lt.traverse();
@@ -698,8 +712,7 @@
       $('.lichessTools-liveStatus label').textSafe(liveStatus);
       const node = nodes[0];
       if (!node) {
-        this.setTerminationsEvaluation(false);
-        this.setLineEvaluation(false);
+        this.stopEvaluations();
         if (analysis.cevalEnabled()) {
           analysis.cevalEnabled(false);
         }
@@ -708,11 +721,7 @@
       lt.assertPathSet(node);
       this._analysedNode = node;
       analysis.userJumpIfCan(node.path);
-      // After a partial evaluate-then-stop-then-restart, Lichess may leave the
-      // ceval idle on the previous node (state == 2). Force the engine toward
-      // the configured customEngineLevel for the freshly-jumped node so the
-      // run resumes immediately instead of sitting idle until the user presses
-      // '+'. Mirrors the goDeeper fallback path in CustomEngineLevelTool.
+      // keep ceval pushing toward customEngineLevel on the node it just jumped to
       const customEngineDepth = +lt.currentOptions.getValue('customEngineLevel') || 0;
       if (customEngineDepth && analysis.ceval) {
         analysis.node.autoDeeper = Math.max(analysis.node.autoDeeper || 0, customEngineDepth);
@@ -726,12 +735,8 @@
     evaluateTerminations = async (ev) => {
       const lt = this.lichessTools;
       const lichess = lt.lichess;
-      const $ = lt.$;
-      const announce = lt.announce;
-      const trans = lt.translator;
       const analysis = lichess.analysis;
       const study = analysis?.study;
-      const customEngineDepth = lt.currentOptions.getValue('customEngineLevel');
       if (ev) ev.preventDefault();
       if (!study || !lt.isTreeviewVisible()) return;
       if (this.evaluateTerminationsStarted) {
@@ -741,11 +746,7 @@
       if (analysis.threatMode()) {
         analysis.threatMode(false);
       }
-      if (!customEngineDepth) {
-        const dependsOnCustomEngineDepth = trans.noarg('setCustomEngineDepth');
-        announce(dependsOnCustomEngineDepth);
-        return;
-      }
+      if (!this.hasCustomEngineDepth()) return;
       this.setTerminationsEvaluation(true);
       await this.ensureCevalRunning()
       this.doEvaluation();
@@ -754,11 +755,7 @@
     evaluateLine = async (ev) => {
       const lt = this.lichessTools;
       const lichess = lt.lichess;
-      const $ = lt.$;
-      const announce = lt.announce;
-      const trans = lt.translator;
       const analysis = lichess.analysis;
-      const customEngineDepth = lt.currentOptions.getValue('customEngineLevel');
       if (ev) ev.preventDefault();
       if (!lt.isTreeviewVisible()) return;
       if (this.evaluateLineStarted) {
@@ -768,11 +765,7 @@
       if (analysis.threatMode()) {
         analysis.threatMode(false);
       }
-      if (!customEngineDepth) {
-        const dependsOnCustomEngineDepth = trans.noarg('setCustomEngineDepth');
-        announce(dependsOnCustomEngineDepth);
-        return;
-      }
+      if (!this.hasCustomEngineDepth()) return;
       this.setLineEvaluation(true, analysis.contextMenuPath);
       await this.ensureCevalRunning()
       this.doEvaluation();
@@ -827,7 +820,7 @@
           if (lt.transpositionBehavior?.excludeSameLine) {
             pos = pos.filter((n,i,arr)=>{
               for (let j=0; j<arr.length; j++) {
-                if (i==j) continue;
+                if (i===j) continue;
                 const paths = [n.path,arr[j].path];
                 paths.sort((a,b)=>a.length-b.length);
                 if (paths[1].startsWith(paths[0])) return false;
@@ -855,7 +848,7 @@
       const path = analysis.contextMenuPath.slice(0,-2);
 
       let arr;
-      if (index == 1) {
+      if (index === 1) {
         arr = [ index ];
       } else {
         arr=[ index-1, index ];
@@ -871,7 +864,7 @@
           forceVariation.push(subPath);
         }
       }
-      if (forceVariation.at(-1) == path) {
+      if (forceVariation.at(-1) === path) {
         analysis.forceVariation(path+parentNode.children[0].id,false);
       }
       for (const childPath of arr) {
@@ -909,64 +902,64 @@
       const menu = $('#analyse-cm');
       if (!menu.length) return;
 
-      if (this.options.copyPgn && !menu.has('a[data-role="copyPgn"]').length) {
-        const text = trans.noarg('extractVariationText' + (this.suffix || ''));
-        const title = trans.noarg('extractVariationTitle');
-        $('<a>')
-          .attr('data-icon', lt.icon.ShareAndroid)
-          .addClass('lichessTools-icon-rotate')
-          .attr('data-role', 'copyPgn')
-          .text(text).attr('title', title)
-          .on('click', this.extractVariationAsPGN)
-          .appendTo(menu);
-      }
-
       const isWritableStudy = study?.isWriting();
-      if (this.options.moveEval
-        && isWritableStudy
-        && analysis.isCevalAllowed()
-        && !menu.has('a[data-role="evaluateTerminations"]').length) {
-        const text = trans.noarg('evaluateTerminationsText');
-        const title = trans.noarg('evaluateTerminationsTitle');
-        $('<a>')
-          .attr('data-icon', lt.icon.BarChart)
-          .attr('data-role', 'evaluateTerminations')
-          .text(text).attr('title', title)
-          .on('click', this.evaluateTerminations)
-          .appendTo(menu);
-      }
+      // one shell for every item: the icon, the data-role the handlers read back, the label and the click
+      const menuRow = (row)=>{
+        if (!row.gate) return;
+        // .has answers matching items, so the count is the test
+        if (menu.has('a[data-role="' + row.role + '"]').length) return;
+        const item = $('<a>')
+          .attr('data-icon', row.icon)
+          .attr('data-role', row.role)
+          .text(trans.noarg(row.text + (row.suffix ? this.suffix || '' : '')))
+          .attr('title', trans.noarg(row.title))
+          .on('click', row.click);
+        if (row.rotate) item.addClass('lichessTools-icon-rotate');
+        item.appendTo(menu);
+      };
 
-      if (this.options.lineEval
-        && analysis.isCevalAllowed()
-        && !menu.has('a[data-role="evaluateLine"]').length) {
-        const text = trans.noarg('evaluateLineText');
-        const title = trans.noarg('evaluateLineTitle');
-        $('<a>')
-          .attr('data-icon', lt.icon.LineGraph)
-          .attr('data-role', 'evaluateLine')
-          .text(text).attr('title', title)
-          .on('click', this.evaluateLine)
-          .appendTo(menu);
-      }
-
-      if (this.options.showTranspos
-        && !menu.has('a[data-role="showTranspos"]').length) {
-        const text = trans.noarg('showTransposText');
-        const title = trans.noarg('showTransposTitle');
-        $('<a>')
-          .attr('data-icon', lt.icon.ShowTranspositions)
-          .attr('data-role', 'showTranspos')
-          .text(text).attr('title', title)
-          .on('click', this.showTranspos)
-          .appendTo(menu);
-      }
+      menuRow({
+        role:'copyPgn',
+        gate:this.options.copyPgn,
+        icon:lt.icon.ShareAndroid,
+        rotate:true,
+        text:'extractVariationText',
+        suffix:true,
+        title:'extractVariationTitle',
+        click:this.extractVariationAsPGN
+      });
+      menuRow({
+        role:'evaluateTerminations',
+        gate:this.options.moveEval && isWritableStudy && analysis.isCevalAllowed(),
+        icon:lt.icon.BarChart,
+        text:'evaluateTerminationsText',
+        title:'evaluateTerminationsTitle',
+        click:this.evaluateTerminations
+      });
+      menuRow({
+        role:'evaluateLine',
+        gate:this.options.lineEval && analysis.isCevalAllowed(),
+        icon:lt.icon.LineGraph,
+        text:'evaluateLineText',
+        title:'evaluateLineTitle',
+        click:this.evaluateLine
+      });
+      menuRow({
+        role:'showTranspos',
+        gate:this.options.showTranspos,
+        icon:lt.icon.ShowTranspositions,
+        text:'showTransposText',
+        title:'showTransposTitle',
+        click:this.showTranspos
+      });
 
       menu.toggleClassSafe('lichessTools-removeSuperfluous',this.options.removeSuperfluous);
       if (this.options.removeSuperfluous) {
-		$('a[data-icon="'+lt.icon.BubbleSpeech+'"],a.glyph-icon', menu).remove(); //TODO remove when font icons are removed from Lichess
+        // the data-icon selectors match the font-icon render of the same item
+        $('a[data-icon="'+lt.icon.BubbleSpeech+'"],a.glyph-icon', menu).remove();
         $('a:has(.icon-bubbleSpeech),a:has(.glyph-icon)', menu).remove();
         if (this.options.copyPgn) {
-		  $('a[data-icon="'+lt.icon.Clipboard+'"]', menu).remove(); //TODO remove when font icons are removed from Lichess
+          $('a[data-icon="'+lt.icon.Clipboard+'"]', menu).remove();
           $('a:has(.icon-clipboard)', menu).remove();
         }
       }
@@ -976,41 +969,32 @@
         const parentNode = analysis?.contextMenuPath && analysis.tree.nodeAtPath(analysis.contextMenuPath.slice(0,-2));
         const index = parentNode?.children?.indexOf(node);
         const total = parentNode?.children?.length;
-
-        if (total>1 && index>0
-          && !menu.has('a[data-role="bumpUp"]').length) {
-            const text = trans.noarg('bumpUpVariationText');
-            const title = trans.noarg('bumpUpVariationTitle');
-            $('<a>')
-              .attr('data-icon', lt.icon.UpwardsWhiteArrow)
-              .attr('data-role', 'bumpUp')
-              .text(text).attr('title', title)
-              .on('click', ()=>this.bump(parentNode,index))
-              .appendTo(menu);
-        }
-        if (total>1 && index<total-1
-          && !menu.has('a[data-role="bumpDown"]').length) {
-            const text = trans.noarg('bumpDownVariationText');
-            const title = trans.noarg('bumpDownVariationTitle');
-            $('<a>')
-              .attr('data-icon', lt.icon.DownwardsWhiteArrow)
-              .attr('data-role', 'bumpDown')
-              .text(text).attr('title', title)
-              .on('click', ()=>this.bump(parentNode,index+1))
-              .appendTo(menu);
-        }
+        menuRow({
+          role:'bumpUp',
+          gate:total>1 && index>0,
+          icon:lt.icon.UpwardsWhiteArrow,
+          text:'bumpUpVariationText',
+          title:'bumpUpVariationTitle',
+          click: ()=> this.bump(parentNode,index)
+        });
+        menuRow({
+          role:'bumpDown',
+          gate:total>1 && index<total-1,
+          icon:lt.icon.DownwardsWhiteArrow,
+          text:'bumpDownVariationText',
+          title:'bumpDownVariationTitle',
+          click: ()=> this.bump(parentNode,index+1)
+        });
       }
 
-      if (this.options.positionInfo && !menu.has('a[data-role="positionInfo"]').length) {
-        const text = trans.noarg('positionInfoText');
-        const title = trans.noarg('positionInfoTitle');
-        $('<a>')
-          .attr('data-icon', lt.icon.StudyBoard)
-          .attr('data-role', 'positionInfo')
-          .text(text).attr('title', title)
-          .on('click', this.showPositionInfo)
-          .appendTo(menu);
-      }
+      menuRow({
+        role:'positionInfo',
+        gate:this.options.positionInfo,
+        icon:lt.icon.StudyBoard,
+        text:'positionInfoText',
+        title:'positionInfoTitle',
+        click:this.showPositionInfo
+      });
     }
 
     ensureShowOnEmpty = () => {
@@ -1026,7 +1010,7 @@
           analysis.jump = lt.wrapFunction(analysis.jump, {
             id: 'showOnEmpty',
             before: ($this, path) => {
-              if (path == '*') return false; // ... and then hack so it doesn't do anything
+              if (path === '*') return false; // ... and then hack so it doesn't do anything
             }
           })
         }
@@ -1052,21 +1036,19 @@
       const ceval = analysis.ceval;
       if (!ceval) return;
       if (!analysis.cevalEnabled() || analysis.threatMode()) {
-        this.setTerminationsEvaluation(false);
-        this.setLineEvaluation(false);
+        this.stopEvaluations();
         return;
       }
-      if (this._analysedNode && analysis.node != this._analysedNode) {
-        this.setTerminationsEvaluation(false);
-        this.setLineEvaluation(false);
+      if (this._analysedNode && analysis.node !== this._analysedNode) {
+        this.stopEvaluations();
         return;
       }
       const state = ceval.state;
-      const isIdle = state == 0 || state == 2 || ceval.showingCloud;
-      const isRunning = state == 3 && !ceval.showingCloud;
+      const isIdle = state === 0 || state === 2 || ceval.showingCloud;
+      const isRunning = state === 3 && !ceval.showingCloud;
       if (this.evaluateTerminationsStarted || this.evaluateLineStarted) {
         const node = this._analysedNode;
-        if (node?.ceval?.depth > customEngineDepth || (node?.ceval?.depth == customEngineDepth && isIdle)) {
+        if (node?.ceval?.depth > customEngineDepth || (node?.ceval?.depth === customEngineDepth && isIdle)) {
           if (this.evaluateTerminationsStarted) {
             this.addEvalComment(node, node.ceval);
           }
@@ -1130,8 +1112,7 @@
         lt.pubsub.on('lichessTools.redraw', this.analysisContextMenu);
         this.engineCheckInterval = setInterval(this.checkEngineLevel, 1000);
       } else {
-        this.setTerminationsEvaluation(false);
-        this.setLineEvaluation(false);
+        this.stopEvaluations();
       }
       if (analysis.ceval) {
         analysis.ceval.available = lt.unwrapFunction(analysis.ceval.available,'analysisContextActions');
