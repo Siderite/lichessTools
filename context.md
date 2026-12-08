@@ -151,15 +151,15 @@ actually belongs; your own updates get no link, as your inbox chat answers nothi
 
 ## Rosen Trophies
 
-`rosenTrophies` (off by default) - on your own profile page, the More dropdown of the button rack
-gains a "Find Rosen trophies" link among its utility links; a click starts a scan of your games
-(newer games first, then back through the history, 100 per request, and a click while it runs stops
-it), while the row of trophies itself carries the "Rosen trophies: games read / games that can be
-searched" line for as long as the scan runs. It looks for the Rosen Score accomplishments a
-single standard game can tell - plus the two clock figures, which pay a second, pricier read of the
-PGN - and hands them to the trophy cabinet with `addTrophy`, each chip linking to the game that
-earned it. Results are kept in local storage so a stopped scan loses nothing and the next scan
-resumes there, and a Web Lock keeps it to one scan at a time across tabs.
+`rosenTrophies` (off by default) - on your own profile page, the More dropdown of the menu that
+holds its account links gains a "Find Rosen trophies" link among its utility links; a click starts a
+scan of your games (newer games first, then back through the history, 100 per request, and a click
+while it runs stops it), while the row of trophies itself carries the "Rosen trophies: games read /
+games that can be searched" line for as long as the scan runs. It looks for the Rosen Score
+accomplishments a single standard game can tell - plus the two clock figures, which pay a second,
+pricier read of the PGN - and hands them to the trophy cabinet with `addTrophy`, each chip linking
+to the game that earned it. Results are kept in local storage so a stopped scan loses nothing and
+the next scan resumes there, and a Web Lock keeps it to one scan at a time across tabs.
 
 ## Global Switch
 

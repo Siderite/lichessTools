@@ -82,19 +82,22 @@ players have accounts that are not bots - unless the profile is itself a bot.
 - Your own profile only: `lt.location.getPersonPage()` must be the bare profile (`route == 'profile'`)
   of `lt.getUserId()`. Other players' profiles get nothing, and no action is drawn there.
 - Nothing is fetched on its own. `start` adds one link to the More dropdown of the profile's button
-  rack, `.menu-container.btn-rack .dropdown.btn-rack__btn .dropdown-window`, the box the page
-  already keeps its account links in, as `<a class="text lichessTools-rosenScan">` with the trophy
-  icon and the label `rosenScanText`. A click starts a scan (`scanClick`), and a click while it runs
-  stops it after the current batch. The label stays put; the tooltip says what a click would do now:
-  the scan offer, a stop, a refused lock, a failed scan, or how many games the last scan read.
+  rack, in the `.dropdown-window` of the profile's `.menu-container` - the desktop rack tags its
+  parts with `btn-rack` classes, the mobile menu only shows a `dropdown visible` - so the window is
+  what both layouts have, and the action goes into it as `<a class="text lichessTools-rosenScan">`
+  with the trophy icon and the label `rosenScanText`. A click starts a scan (`scanClick`), and a
+  click while it runs stops it after the current batch. The label stays put; the tooltip says what
+  a click would do now: the scan offer, a stop, a refused lock, a failed scan, or how many games the
+  last scan read.
 - The progress is not written on the action but into the row of trophies: `updateScanProgress` keeps
   `rosenScanProgressText` in a `span.lichessTools-rosenProgress` under the profile's `.trophies` -
   the same row the cabinet folds into a pill - and takes it away when no scan runs, so an idle
   row carries no line. It says `{games read so far} / {games the account can be searched through}`;
   the denominator is `count.all` of the single account route `/api/user/{user}`, read through
   `lt.api.user.getUserPublicData` (the batch route the Api also offers answers with the ratings only
-  and carries no count). It shows `?` while that count is unknown. `tools/rosenTrophies/tool.css` hands
-  the line back to the folded row, which the cabinet otherwise hides beside the pill.
+  and carries no count). It shows `?` while that count is unknown.
+  `tools/rosenTrophies/tool.css` hands the line back to the folded row, which the cabinet otherwise
+  hides beside the pill.
 - One scan at a time across all tabs: `withScanLock` asks the Web Locks API for
   `LiChessTools.rosenTrophies.scan` with `ifAvailable`, so a click in a second tab while another tab
   scans says "Already scanning in another tab". The lock goes away with its tab. Inside one tab

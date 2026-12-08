@@ -994,17 +994,21 @@
     };
 
     // the scan gets no control of its own: it rides the More dropdown of the profile's button rack,
-    // as one more of the utility links the account page already offers there
+    // as one more of the utility links the account page already offers there. Both layouts keep the
+    // window of that dropdown inside the profile's menu container: the desktop rack names its parts
+    // with btn-rack classes, the mobile menu only shows a visible dropdown, so the window itself is
+    // what both have in common and is what gets asked for
     renderScanAction = () => {
       const lt = this.lichessTools;
       const $ = lt.$;
       $('.lichessTools-rosenScan').remove();
       if (!this.userId) return;
-      const more = $('.menu-container.btn-rack .dropdown.btn-rack__btn .dropdown-window').eq(0);
-      if (!more.length) {
+      const windows = $('.menu-container .dropdown-window');
+      if (!windows.length) {
         lt.global.console.debug('Rosen trophies: no More dropdown on the page to hold the action');
         return;
       }
+      const more = windows.eq(0);
       const action = $('<a class="text lichessTools-rosenScan">')
         .attrSafe('href', '#rosenTrophies')
         .attrSafe('data-icon', lt.icon.Trophy)
