@@ -1,0 +1,20 @@
+/* the scan writes how far it got into the row of trophies itself, beside the pill the cabinet folds
+   that row into; the line only ever exists while a scan runs, so an idle row keeps its own look.
+   The folded row hides every child but the summary, so the line is handed back to it as one flex
+   item after the pill: the two selectors weigh the same, and this sheet loads after the cabinet's,
+   so this is what decides there. */
+body.lichessTools div.trophies > .lichessTools-rosenProgress {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  font-size: 0.9em;
+  color: var(--c-font-dim);
+  text-shadow: none;
+  white-space: nowrap;
+  margin: 0 0 0 1em;
+}
+
+body.lichessTools div.trophies[data-lt-trophies] > .lichessTools-rosenProgress {
+  display: inline-flex;
+  order: 1;
+}

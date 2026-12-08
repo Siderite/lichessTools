@@ -316,6 +316,14 @@
           return data;
         },
 
+        // The public data of one account, as one read: it carries `count`, how many finished games
+        // the account holds, which the batch route answers with ratings only. A failed read throws.
+        async getUserPublicData(userId) {
+          const lt = this.lichessTools;
+          const data = await lt.net.json({ url: '/api/user/{userId}', args: { userId } });
+          return data;
+        },
+
         async getRatingHistory(userId) {
           const lt = this.lichessTools;
           const data = await lt.net.json({ url: '/api/user/{userId}/rating-history', args: { userId } });

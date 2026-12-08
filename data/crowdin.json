@@ -1521,7 +1521,16 @@
     "xpgnGames:one": "Writing XPGN for one PGN",
     "xpgnPly": "XPGN ply %1",
     "xpgnEmpty": "No PGN to convert",
-    "xpgnGameFailed": "Skipped game %1: %2"
+    "xpgnGameFailed": "Skipped game %1: %2",
+    "options.rosenTrophies": "Rosen trophies",
+    "rosenTrophyTitle": "Rosen trophy - %1$s: %2$s",
+    "rosenScanText": "Find Rosen trophies",
+    "rosenScanTitle": "LiChess Tools - scan your games for Rosen trophies",
+    "rosenScanLastTitle": "LiChess Tools - scan your games for Rosen trophies (%1$s games scanned so far)",
+    "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
+    "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
+    "rosenScanBusyText": "Already scanning in another tab",
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
   },
   "zh-CN": {
     "LiChess Tools": "LiChess Tools",
@@ -3045,7 +3054,16 @@
     "xpgnGames:one": "正在为 1 个 PGN 生成 XPGN",
     "xpgnPly": "XPGN 半回合 %1",
     "xpgnEmpty": "没有可转换的 PGN",
-    "xpgnGameFailed": "已跳过对局 %1：%2"
+    "xpgnGameFailed": "已跳过对局 %1：%2",
+    "options.rosenTrophies": "Rosen trophies",
+    "rosenTrophyTitle": "Rosen trophy - %1$s: %2$s",
+    "rosenScanText": "Find Rosen trophies",
+    "rosenScanTitle": "LiChess Tools - scan your games for Rosen trophies",
+    "rosenScanLastTitle": "LiChess Tools - scan your games for Rosen trophies (%1$s games scanned so far)",
+    "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
+    "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
+    "rosenScanBusyText": "Already scanning in another tab",
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
   },
   "zh-TW": {
     "LiChess Tools": "LiChess Tools",
@@ -4569,7 +4587,16 @@
     "xpgnGames:one": "Writing XPGN for one PGN",
     "xpgnPly": "XPGN ply %1",
     "xpgnEmpty": "No PGN to convert",
-    "xpgnGameFailed": "Skipped game %1: %2"
+    "xpgnGameFailed": "Skipped game %1: %2",
+    "options.rosenTrophies": "Rosen trophies",
+    "rosenTrophyTitle": "Rosen trophy - %1$s: %2$s",
+    "rosenScanText": "Find Rosen trophies",
+    "rosenScanTitle": "LiChess Tools - scan your games for Rosen trophies",
+    "rosenScanLastTitle": "LiChess Tools - scan your games for Rosen trophies (%1$s games scanned so far)",
+    "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
+    "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
+    "rosenScanBusyText": "Already scanning in another tab",
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
   },
   "cs-CZ": {
     "LiChess Tools": "LiChess Tools",
@@ -6093,7 +6120,16 @@
     "xpgnGames:one": "Writing XPGN for one PGN",
     "xpgnPly": "XPGN ply %1",
     "xpgnEmpty": "No PGN to convert",
-    "xpgnGameFailed": "Skipped game %1: %2"
+    "xpgnGameFailed": "Skipped game %1: %2",
+    "options.rosenTrophies": "Rosen trophies",
+    "rosenTrophyTitle": "Rosen trophy - %1$s: %2$s",
+    "rosenScanText": "Find Rosen trophies",
+    "rosenScanTitle": "LiChess Tools - scan your games for Rosen trophies",
+    "rosenScanLastTitle": "LiChess Tools - scan your games for Rosen trophies (%1$s games scanned so far)",
+    "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
+    "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
+    "rosenScanBusyText": "Already scanning in another tab",
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
   },
   "nl-NL": {
     "LiChess Tools": "LiChess gereedschap",
@@ -7617,7 +7653,16 @@
     "xpgnGames:one": "Writing XPGN for one PGN",
     "xpgnPly": "XPGN ply %1",
     "xpgnEmpty": "No PGN to convert",
-    "xpgnGameFailed": "Skipped game %1: %2"
+    "xpgnGameFailed": "Skipped game %1: %2",
+    "options.rosenTrophies": "Rosen trophies",
+    "rosenTrophyTitle": "Rosen trophy - %1$s: %2$s",
+    "rosenScanText": "Find Rosen trophies",
+    "rosenScanTitle": "LiChess Tools - scan your games for Rosen trophies",
+    "rosenScanLastTitle": "LiChess Tools - scan your games for Rosen trophies (%1$s games scanned so far)",
+    "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
+    "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
+    "rosenScanBusyText": "Already scanning in another tab",
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
   },
   "en-US": {
     "LiChess Tools": "LiChess Tools",
@@ -9141,7 +9186,16 @@
     "xpgnGames:one": "Writing XPGN for one PGN",
     "xpgnPly": "XPGN ply %1",
     "xpgnEmpty": "No PGN to convert",
-    "xpgnGameFailed": "Skipped game %1: %2"
+    "xpgnGameFailed": "Skipped game %1: %2",
+    "options.rosenTrophies": "Rosen trophies",
+    "rosenTrophyTitle": "Rosen trophy - %1$s: %2$s",
+    "rosenScanText": "Find Rosen trophies",
+    "rosenScanTitle": "LiChess Tools - scan your games for Rosen trophies",
+    "rosenScanLastTitle": "LiChess Tools - scan your games for Rosen trophies (%1$s games scanned so far)",
+    "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
+    "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
+    "rosenScanBusyText": "Already scanning in another tab",
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
   },
   "fr-FR": {
     "LiChess Tools": "LiChess Tools",
@@ -10665,7 +10719,16 @@
     "xpgnGames:one": "Créer un fichier XPGN pour chaque PGN",
     "xpgnPly": "Ply XPGN %1",
     "xpgnEmpty": "Aucun fichier PGN à convertir",
-    "xpgnGameFailed": "Partie ignorée : %1 : %2"
+    "xpgnGameFailed": "Partie ignorée : %1 : %2",
+    "options.rosenTrophies": "Rosen trophies",
+    "rosenTrophyTitle": "Rosen trophy - %1$s: %2$s",
+    "rosenScanText": "Find Rosen trophies",
+    "rosenScanTitle": "LiChess Tools - scan your games for Rosen trophies",
+    "rosenScanLastTitle": "LiChess Tools - scan your games for Rosen trophies (%1$s games scanned so far)",
+    "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
+    "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
+    "rosenScanBusyText": "Already scanning in another tab",
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
   },
   "de-DE": {
     "LiChess Tools": "LiChess Tools",
@@ -12189,7 +12252,16 @@
     "xpgnGames:one": "Schreibe XPGN für ein PGN",
     "xpgnPly": "XPGN ply %1",
     "xpgnEmpty": "Kein PGN zum Konvertieren",
-    "xpgnGameFailed": "Übersprungenes Spiel: %1: %2"
+    "xpgnGameFailed": "Übersprungenes Spiel: %1: %2",
+    "options.rosenTrophies": "Rosen trophies",
+    "rosenTrophyTitle": "Rosen trophy - %1$s: %2$s",
+    "rosenScanText": "Find Rosen trophies",
+    "rosenScanTitle": "LiChess Tools - scan your games for Rosen trophies",
+    "rosenScanLastTitle": "LiChess Tools - scan your games for Rosen trophies (%1$s games scanned so far)",
+    "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
+    "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
+    "rosenScanBusyText": "Already scanning in another tab",
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
   },
   "el-GR": {
     "LiChess Tools": "LiChess Tools",
@@ -13713,7 +13785,16 @@
     "xpgnGames:one": "Writing XPGN for one PGN",
     "xpgnPly": "XPGN ply %1",
     "xpgnEmpty": "No PGN to convert",
-    "xpgnGameFailed": "Skipped game %1: %2"
+    "xpgnGameFailed": "Skipped game %1: %2",
+    "options.rosenTrophies": "Rosen trophies",
+    "rosenTrophyTitle": "Rosen trophy - %1$s: %2$s",
+    "rosenScanText": "Find Rosen trophies",
+    "rosenScanTitle": "LiChess Tools - scan your games for Rosen trophies",
+    "rosenScanLastTitle": "LiChess Tools - scan your games for Rosen trophies (%1$s games scanned so far)",
+    "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
+    "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
+    "rosenScanBusyText": "Already scanning in another tab",
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
   },
   "it-IT": {
     "LiChess Tools": "LiChess Tools",
@@ -15237,7 +15318,16 @@
     "xpgnGames:one": "Writing XPGN for one PGN",
     "xpgnPly": "XPGN ply %1",
     "xpgnEmpty": "No PGN to convert",
-    "xpgnGameFailed": "Skipped game %1: %2"
+    "xpgnGameFailed": "Skipped game %1: %2",
+    "options.rosenTrophies": "Rosen trophies",
+    "rosenTrophyTitle": "Rosen trophy - %1$s: %2$s",
+    "rosenScanText": "Find Rosen trophies",
+    "rosenScanTitle": "LiChess Tools - scan your games for Rosen trophies",
+    "rosenScanLastTitle": "LiChess Tools - scan your games for Rosen trophies (%1$s games scanned so far)",
+    "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
+    "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
+    "rosenScanBusyText": "Already scanning in another tab",
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
   },
   "no-NO": {
     "LiChess Tools": "Lichess verktøy",
@@ -16761,7 +16851,16 @@
     "xpgnGames:one": "Writing XPGN for one PGN",
     "xpgnPly": "XPGN ply %1",
     "xpgnEmpty": "No PGN to convert",
-    "xpgnGameFailed": "Skipped game %1: %2"
+    "xpgnGameFailed": "Skipped game %1: %2",
+    "options.rosenTrophies": "Rosen trophies",
+    "rosenTrophyTitle": "Rosen trophy - %1$s: %2$s",
+    "rosenScanText": "Find Rosen trophies",
+    "rosenScanTitle": "LiChess Tools - scan your games for Rosen trophies",
+    "rosenScanLastTitle": "LiChess Tools - scan your games for Rosen trophies (%1$s games scanned so far)",
+    "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
+    "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
+    "rosenScanBusyText": "Already scanning in another tab",
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
   },
   "nb-NO": {
     "LiChess Tools": "LiChess Tools",
@@ -18285,7 +18384,16 @@
     "xpgnGames:one": "Writing XPGN for one PGN",
     "xpgnPly": "XPGN ply %1",
     "xpgnEmpty": "No PGN to convert",
-    "xpgnGameFailed": "Skipped game %1: %2"
+    "xpgnGameFailed": "Skipped game %1: %2",
+    "options.rosenTrophies": "Rosen trophies",
+    "rosenTrophyTitle": "Rosen trophy - %1$s: %2$s",
+    "rosenScanText": "Find Rosen trophies",
+    "rosenScanTitle": "LiChess Tools - scan your games for Rosen trophies",
+    "rosenScanLastTitle": "LiChess Tools - scan your games for Rosen trophies (%1$s games scanned so far)",
+    "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
+    "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
+    "rosenScanBusyText": "Already scanning in another tab",
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
   },
   "nn-NO": {
     "LiChess Tools": "LiChess Tools",
@@ -19809,7 +19917,16 @@
     "xpgnGames:one": "Writing XPGN for one PGN",
     "xpgnPly": "XPGN ply %1",
     "xpgnEmpty": "No PGN to convert",
-    "xpgnGameFailed": "Skipped game %1: %2"
+    "xpgnGameFailed": "Skipped game %1: %2",
+    "options.rosenTrophies": "Rosen trophies",
+    "rosenTrophyTitle": "Rosen trophy - %1$s: %2$s",
+    "rosenScanText": "Find Rosen trophies",
+    "rosenScanTitle": "LiChess Tools - scan your games for Rosen trophies",
+    "rosenScanLastTitle": "LiChess Tools - scan your games for Rosen trophies (%1$s games scanned so far)",
+    "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
+    "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
+    "rosenScanBusyText": "Already scanning in another tab",
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
   },
   "fa-IR": {
     "LiChess Tools": "LiChess Tools",
@@ -21333,7 +21450,16 @@
     "xpgnGames:one": "Writing XPGN for one PGN",
     "xpgnPly": "XPGN ply %1",
     "xpgnEmpty": "No PGN to convert",
-    "xpgnGameFailed": "Skipped game %1: %2"
+    "xpgnGameFailed": "Skipped game %1: %2",
+    "options.rosenTrophies": "Rosen trophies",
+    "rosenTrophyTitle": "Rosen trophy - %1$s: %2$s",
+    "rosenScanText": "Find Rosen trophies",
+    "rosenScanTitle": "LiChess Tools - scan your games for Rosen trophies",
+    "rosenScanLastTitle": "LiChess Tools - scan your games for Rosen trophies (%1$s games scanned so far)",
+    "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
+    "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
+    "rosenScanBusyText": "Already scanning in another tab",
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
   },
   "pl-PL": {
     "LiChess Tools": "LiChess Tools",
@@ -22857,7 +22983,16 @@
     "xpgnGames:one": "Writing XPGN for one PGN",
     "xpgnPly": "XPGN ply %1",
     "xpgnEmpty": "No PGN to convert",
-    "xpgnGameFailed": "Skipped game %1: %2"
+    "xpgnGameFailed": "Skipped game %1: %2",
+    "options.rosenTrophies": "Rosen trophies",
+    "rosenTrophyTitle": "Rosen trophy - %1$s: %2$s",
+    "rosenScanText": "Find Rosen trophies",
+    "rosenScanTitle": "LiChess Tools - scan your games for Rosen trophies",
+    "rosenScanLastTitle": "LiChess Tools - scan your games for Rosen trophies (%1$s games scanned so far)",
+    "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
+    "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
+    "rosenScanBusyText": "Already scanning in another tab",
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
   },
   "pt-PT": {
     "LiChess Tools": "LiChess Tools",
@@ -24381,7 +24516,16 @@
     "xpgnGames:one": "Writing XPGN for one PGN",
     "xpgnPly": "XPGN ply %1",
     "xpgnEmpty": "No PGN to convert",
-    "xpgnGameFailed": "Skipped game %1: %2"
+    "xpgnGameFailed": "Skipped game %1: %2",
+    "options.rosenTrophies": "Rosen trophies",
+    "rosenTrophyTitle": "Rosen trophy - %1$s: %2$s",
+    "rosenScanText": "Find Rosen trophies",
+    "rosenScanTitle": "LiChess Tools - scan your games for Rosen trophies",
+    "rosenScanLastTitle": "LiChess Tools - scan your games for Rosen trophies (%1$s games scanned so far)",
+    "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
+    "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
+    "rosenScanBusyText": "Already scanning in another tab",
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
   },
   "pt-BR": {
     "LiChess Tools": "LiChess Tools",
@@ -25905,7 +26049,16 @@
     "xpgnGames:one": "Writing XPGN for one PGN",
     "xpgnPly": "XPGN ply %1",
     "xpgnEmpty": "No PGN to convert",
-    "xpgnGameFailed": "Skipped game %1: %2"
+    "xpgnGameFailed": "Skipped game %1: %2",
+    "options.rosenTrophies": "Rosen trophies",
+    "rosenTrophyTitle": "Rosen trophy - %1$s: %2$s",
+    "rosenScanText": "Find Rosen trophies",
+    "rosenScanTitle": "LiChess Tools - scan your games for Rosen trophies",
+    "rosenScanLastTitle": "LiChess Tools - scan your games for Rosen trophies (%1$s games scanned so far)",
+    "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
+    "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
+    "rosenScanBusyText": "Already scanning in another tab",
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
   },
   "ro-RO": {
     "LiChess Tools": "LiChess Tools",
@@ -27429,7 +27582,16 @@
     "xpgnGames:one": "Scriu XPGN pentru un PGN",
     "xpgnPly": "XPGN ply %1",
     "xpgnEmpty": "Niciun PGN de convertit",
-    "xpgnGameFailed": "Am sărit jocul %1: %2"
+    "xpgnGameFailed": "Am sărit jocul %1: %2",
+    "options.rosenTrophies": "Trofee Rosen",
+    "rosenTrophyTitle": "Trofeu Rosen - %1$s: %2$s",
+    "rosenScanText": "Caută trofee Rosen",
+    "rosenScanTitle": "LiChess Tools - caută trofee Rosen în partidele tale",
+    "rosenScanLastTitle": "LiChess Tools - caută trofee Rosen în partidele tale (%1$s partide verificate până acum)",
+    "rosenScanProgressText": "Trofee Rosen: %1$s / %2$s partide",
+    "rosenScanStopTitle": "LiChess Tools - clic pentru a opri căutarea",
+    "rosenScanBusyText": "Căutarea rulează deja în alt tab",
+    "rosenScanErrorText": "Trofee Rosen: căutarea a eșuat, încearcă mai târziu"
   },
   "ru-RU": {
     "LiChess Tools": "LiChess Tools",
@@ -28953,7 +29115,16 @@
     "xpgnGames:one": "Writing XPGN for one PGN",
     "xpgnPly": "XPGN ply %1",
     "xpgnEmpty": "No PGN to convert",
-    "xpgnGameFailed": "Skipped game %1: %2"
+    "xpgnGameFailed": "Skipped game %1: %2",
+    "options.rosenTrophies": "Rosen trophies",
+    "rosenTrophyTitle": "Rosen trophy - %1$s: %2$s",
+    "rosenScanText": "Find Rosen trophies",
+    "rosenScanTitle": "LiChess Tools - scan your games for Rosen trophies",
+    "rosenScanLastTitle": "LiChess Tools - scan your games for Rosen trophies (%1$s games scanned so far)",
+    "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
+    "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
+    "rosenScanBusyText": "Already scanning in another tab",
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
   },
   "es-ES": {
     "LiChess Tools": "LiChess Tools",
@@ -30477,7 +30648,16 @@
     "xpgnGames:one": "Writing XPGN for one PGN",
     "xpgnPly": "XPGN ply %1",
     "xpgnEmpty": "No PGN to convert",
-    "xpgnGameFailed": "Skipped game %1: %2"
+    "xpgnGameFailed": "Skipped game %1: %2",
+    "options.rosenTrophies": "Rosen trophies",
+    "rosenTrophyTitle": "Rosen trophy - %1$s: %2$s",
+    "rosenScanText": "Find Rosen trophies",
+    "rosenScanTitle": "LiChess Tools - scan your games for Rosen trophies",
+    "rosenScanLastTitle": "LiChess Tools - scan your games for Rosen trophies (%1$s games scanned so far)",
+    "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
+    "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
+    "rosenScanBusyText": "Already scanning in another tab",
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
   },
   "ta-IN": {
     "LiChess Tools": "LiChess கருவிகள்",
@@ -32001,7 +32181,16 @@
     "xpgnGames:one": "Writing XPGN for one PGN",
     "xpgnPly": "XPGN ply %1",
     "xpgnEmpty": "No PGN to convert",
-    "xpgnGameFailed": "Skipped game %1: %2"
+    "xpgnGameFailed": "Skipped game %1: %2",
+    "options.rosenTrophies": "Rosen trophies",
+    "rosenTrophyTitle": "Rosen trophy - %1$s: %2$s",
+    "rosenScanText": "Find Rosen trophies",
+    "rosenScanTitle": "LiChess Tools - scan your games for Rosen trophies",
+    "rosenScanLastTitle": "LiChess Tools - scan your games for Rosen trophies (%1$s games scanned so far)",
+    "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
+    "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
+    "rosenScanBusyText": "Already scanning in another tab",
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
   },
   "tr-TR": {
     "LiChess Tools": "LiChess Tools",
@@ -33525,7 +33714,16 @@
     "xpgnGames:one": "Writing XPGN for one PGN",
     "xpgnPly": "XPGN ply %1",
     "xpgnEmpty": "Dönüştürülecek PGN yok",
-    "xpgnGameFailed": "Skipped game %1: %2"
+    "xpgnGameFailed": "Skipped game %1: %2",
+    "options.rosenTrophies": "Rosen trophies",
+    "rosenTrophyTitle": "Rosen trophy - %1$s: %2$s",
+    "rosenScanText": "Find Rosen trophies",
+    "rosenScanTitle": "LiChess Tools - scan your games for Rosen trophies",
+    "rosenScanLastTitle": "LiChess Tools - scan your games for Rosen trophies (%1$s games scanned so far)",
+    "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
+    "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
+    "rosenScanBusyText": "Already scanning in another tab",
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
   },
   "vi-VN": {
     "LiChess Tools": "LiChess Tools",
@@ -35049,6 +35247,15 @@
     "xpgnGames:one": "Writing XPGN for one PGN",
     "xpgnPly": "XPGN ply %1",
     "xpgnEmpty": "No PGN to convert",
-    "xpgnGameFailed": "Skipped game %1: %2"
+    "xpgnGameFailed": "Skipped game %1: %2",
+    "options.rosenTrophies": "Rosen trophies",
+    "rosenTrophyTitle": "Rosen trophy - %1$s: %2$s",
+    "rosenScanText": "Find Rosen trophies",
+    "rosenScanTitle": "LiChess Tools - scan your games for Rosen trophies",
+    "rosenScanLastTitle": "LiChess Tools - scan your games for Rosen trophies (%1$s games scanned so far)",
+    "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
+    "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
+    "rosenScanBusyText": "Already scanning in another tab",
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
   }
 }

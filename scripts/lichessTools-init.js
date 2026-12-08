@@ -44,6 +44,7 @@ lichessTools.loadTool(LiChessTools.Tools.BoardStyle);
 lichessTools.loadTool(LiChessTools.Tools.GameAnalysisLayout);
 lichessTools.loadTool(LiChessTools.Tools.CustomBoardImage);
 lichessTools.loadTool(LiChessTools.Tools.ExtraPieceSets);
+lichessTools.loadTool(LiChessTools.Tools.RosenTrophies);
 
 lichessTools.loadTool(LiChessTools.Tools.QuietModeAllTabs);
 lichessTools.loadTool(LiChessTools.Tools.MobileExperience);

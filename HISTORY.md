@@ -1,5 +1,9 @@
 History of features added to LiChess Tools in time (reversed order)
 
+08 Dec
+
+- Rosen trophies in the trophy cabinet
+
 07 Dec
 
 - Lichess round classes

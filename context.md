@@ -40,7 +40,7 @@ Per-file details live in the sub-summaries, not in this document:
 
 - [`scripts/context.md`](./scripts/context.md) — every file in `scripts/`: the Cash library, `ToolBase`/`PageToolBase`, the sub-systems (`Api`, `Comm`, `Cache`, `Storage`, `Network`, ...), the 13-file chess-metrics library, the loaders and the service worker.
 - [`data/context.md`](./data/context.md) — every dataset in `data/`, how it is shaped and which tools consume it.
-- `tools/<tool-key>/context.md` — notes for individual tools (currently `crowdin`, `showKmaps`, `wikiFen`, `trophyCabinet`).
+- `tools/<tool-key>/context.md` — notes for individual tools (currently `crowdin`, `showKmaps`, `wikiFen`, `trophyCabinet`, `rosenTrophies`).
 
 ## Preferences System
 
@@ -148,6 +148,18 @@ number - or straight away when the row keeps Lichess's render.
 of the team updates page, gets a "Reply" link under its body. The link goes to the inbox chat
 page of the member that wrote the update, which is where a reply to a team announcement
 actually belongs; your own updates get no link, as your inbox chat answers nothing.
+
+## Rosen Trophies
+
+`rosenTrophies` (off by default) - on your own profile page, the More dropdown of the button rack
+gains a "Find Rosen trophies" link among its utility links; a click starts a scan of your games
+(newer games first, then back through the history, 100 per request, and a click while it runs stops
+it), while the row of trophies itself carries the "Rosen trophies: games read / games that can be
+searched" line for as long as the scan runs. It looks for the Rosen Score accomplishments a
+single standard game can tell - plus the two clock figures, which pay a second, pricier read of the
+PGN - and hands them to the trophy cabinet with `addTrophy`, each chip linking to the game that
+earned it. Results are kept in local storage so a stopped scan loses nothing and the next scan
+resumes there, and a Web Lock keeps it to one scan at a time across tabs.
 
 ## Global Switch
 
