@@ -129,26 +129,27 @@
       lt.storage.set('LiChessTools.ratingRange',newValues);
     };
 
-    async start() {
+    setupUiSlider = async ()=>{
       const lt = this.lichessTools;
       const $ = lt.$;
       const trans = lt.translator;
-      const value = lt.currentOptions.getValue('profileSlider');
-      this.logOption('Profile slider', value);
-      this.options = {
-        showText: lt.isOptionSet(value, 'showText'),
-        add1w: lt.isOptionSet(value, 'add1w'),
-        fixSize: lt.isOptionSet(value, 'fixSize'),
-        minmax: lt.isOptionSet(value, 'minmax')
-      };
-      const slider = $('#time-range-slider');
-      const uiSlider = $('#time-range-slider')[0]?.noUiSlider;
-      if (!uiSlider) return;
+
+      if (this.uiSlider) return;
+
+      let uiSlider = null;
+      for (let i=0; i<20 && !uiSlider; i++) {
+        uiSlider = $('#time-range-slider').prop('noUiSlider');
+        if (uiSlider) break;
+        await lt.timeout(200);
+      }
+      if (!uiSlider) {
+        return;
+      }
+      this.uiSlider = uiSlider;
       if (!this.rangeStart) {
         this.rangeStart = uiSlider.options.range.min;
         this.rangeEnd = uiSlider.options.range.max;
       }
-      this.uiSlider = uiSlider;
       $('.time-selector-buttons label.lichessTools-profileSliderText,.time-selector-buttons button.lichessTools-1w').remove();
       $('.time-selector-buttons button:nth-last-of-type(1)')
         .off('mousedown', this.restoreFullRange);
@@ -166,8 +167,45 @@
         $('.time-selector-buttons button:not(.lichessTools-1w)')
           .on('mousedown', this.restoreFullRange);
       }
+      if (this.options.add1w && $('.time-selector-buttons .btn-rack__btn').length>1) {
+        $('<button class="btn-rack__btn lichessTools-1w">')
+          .text('1w')
+          .attr('title', trans.noarg('button1wTitle'))
+          .prependTo('.time-selector-buttons')
+          .on('mousedown', ev => {
+            ev.preventDefault();
+            uiSlider.updateOptions({
+              range: { min: this.rangeEnd - 21 * 86400000, max: this.rangeEnd },
+              start: [this.rangeEnd - 7 * 86400000, this.rangeEnd]
+            });
+            if (this.options.fixSize) {
+              this.setSlider();
+            } else {
+              uiSlider.updateOptions({
+                range: { min: this.rangeStart, max: this.rangeEnd }
+              });
+            }
+            if (this.options.showText) {
+              this.updateSlider(uiSlider.get());
+            }
+          });
+        uiSlider.on('set.lichessTools', this.check1wActive);
+      }
+    };
+
+    setupMinMax = async ()=>{
+      const lt = this.lichessTools;
+      const $ = lt.$;
+      const trans = lt.translator;
       if (this.options.minmax) {
-        const canvas = $('canvas.rating-history');
+        if (this.chart) return;
+        let canvas = null;
+        for (let i=0; i<20 && !canvas?.length; i++) {
+          canvas = $('canvas.rating-history');
+          if (canvas.length) break;
+          await lt.timeout(200);
+        }
+
         if (!this.chart && canvas.length) {
           lt.getChart(canvas[0]).then(async (c)=>{
             this.chart=c;
@@ -194,30 +232,23 @@
       } else {
         lt.storage.remove('LiChessTools.ratingRange');
       }
-      if (this.options.add1w && $('.time-selector-buttons .btn-rack__btn').length>1) {
-        $('<button class="btn-rack__btn lichessTools-1w">')
-          .text('1w')
-          .attr('title', trans.noarg('button1wTitle'))
-          .prependTo('.time-selector-buttons')
-          .on('mousedown', ev => {
-            ev.preventDefault();
-            uiSlider.updateOptions({
-              range: { min: this.rangeEnd - 21 * 86400000, max: this.rangeEnd },
-              start: [this.rangeEnd - 7 * 86400000, this.rangeEnd]
-            });
-            if (this.options.fixSize) {
-              this.setSlider();
-            } else {
-              uiSlider.updateOptions({
-                range: { min: this.rangeStart, max: this.rangeEnd }
-              });
-            }
-            if (this.options.showText) {
-              this.updateSlider(uiSlider.get());
-            }
-          });
-        uiSlider.on('set.lichessTools', this.check1wActive);
-      }
+    };
+
+    async start() {
+      const lt = this.lichessTools;
+      const $ = lt.$;
+      const value = lt.currentOptions.getValue('profileSlider');
+      this.logOption('Profile slider', value);
+      this.options = {
+        showText: lt.isOptionSet(value, 'showText'),
+        add1w: lt.isOptionSet(value, 'add1w'),
+        fixSize: lt.isOptionSet(value, 'fixSize'),
+        minmax: lt.isOptionSet(value, 'minmax')
+      };
+      const userId = lt.location.getUrlUser();
+      if (!userId) return;
+      this.setupUiSlider();
+      this.setupMinMax();
     }
 
   }
