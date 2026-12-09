@@ -618,11 +618,10 @@
     }
 
     getChart = async (canvas) => {
+      let chart = canvas?.chart;
+      if (chart) return chart;
       const lt = this;
       if (!canvas) canvas = lt.global.document.createElement('canvas');
-      let chart = canvas.chart;
-      if (chart) return chart;
-
       const lichess = lt.lichess;
       const mod = await lichess.asset.loadEsm('chart.game');
       chart = await mod.acpl(canvas, {}, []); 
