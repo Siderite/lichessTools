@@ -205,7 +205,9 @@
       this._origLichessHandler(ev);
       if (this._prevControls) {
         const data = analysis?.explorer?.config?.data;
-        data.speed(this._prevControls);
+        if (data) {
+          data.speed(this._prevControls);
+        }
         this._prevControls = null;
       }
     };
@@ -217,9 +219,11 @@
       this._origPlayerHandler(ev);
       if (ev.ctrlKey) {
         const data = analysis?.explorer?.config?.data;
-        this._prevControls = data.speed();
-        const allControls = ['ultraBullet', 'bullet', 'blitz', 'rapid', 'classical', 'correspondence'];
-        data.speed(allControls);
+        if (data) {
+          this._prevControls = data.speed();
+          const allControls = ['ultraBullet', 'bullet', 'blitz', 'rapid', 'classical', 'correspondence'];
+          data.speed(allControls);
+        }
       } else {
         this._prevControls = null;
       }
@@ -356,6 +360,24 @@
         .removeClass('lichessTools-explorerSnaps')
         .prop('_initToggleSnaps',false)
         .off('click', this.toggleSnaps);
+      const playerElem = $('.explorer-title button.player');
+      if (playerElem.length && playerElem.prop('_snapInit')) {
+        playerElem.prop('_snapInit',false);
+        lt.removeEventHandlers(playerElem[0],'click');
+        if (this._origPlayerHandler) {
+          playerElem.on('click',this._origPlayerHandler);
+        }
+        this._origPlayerHandler = null;
+      }
+      const dbElems = $('.explorer-title button.button-link');
+      if (dbElems.length>=2 && dbElems[1]._snapInit) {
+        dbElems[1]._snapInit = false;
+        lt.removeEventHandlers(dbElems[1],'click');
+        if (this._origLichessHandler) {
+          $(dbElems[1]).on('click',this._origLichessHandler);
+        }
+        this._origLichessHandler = null;
+      }
       if (!value) {
         if (this._originalText) {
           $('.explorer-title span.lichess')

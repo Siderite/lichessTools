@@ -15,6 +15,11 @@ body.lichessTools.lichessTools-extendedInteractiveLesson:not(.lichessTools-fontI
   content: var(--icon-Storm);
 }
 
+body.lichessTools.lichessTools-extendedInteractiveLesson:not(.lichessTools-fontIcons) button.preview.active::before {
+  transform: none;
+  top: 0;
+}
+
 body.lichessTools.lichessTools-extendedInteractiveLesson button.preview .icon-eye:before {
   font-family: lichess, lichessTools;
   font-size: 1.2em;

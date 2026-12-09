@@ -24,7 +24,10 @@
         });
         lt.debug > 1 && lt.global.console.debug(url,now,duration);
         if (this.networkLog.arr.length > 20000) {
-          this.networkLog.arr.splice(0, 2000);
+          const dropped = this.networkLog.arr.splice(0, 2000);
+          this.networkLog.size -= dropped.reduce((sum,entry) => sum +(entry.size || 0), 0);
+          this.networkLog.count -= dropped.length;
+          this.networkLog.minTime = this.networkLog.arr[0].time;
           this.storeLog();
         }
         if (lt.debug) {
@@ -81,6 +84,7 @@
       async fetch(url, options) {
         const lt = this.lichessTools;
         const console = lt.global.console;
+        let status = null;
         try {
           let args = null;
           if (url instanceof URL) {
@@ -104,7 +108,7 @@
           const startTime = performance.now();
           const response = await lt.global.fetch(url, options);
           const endTime = performance.now();
-          const status = +(response.status);
+          status = +(response.status);
           if (options?.ignoreStatuses?.includes(status)) {
             this.logNetwork(url, (options?.body?.length || 0), status);
             return null;

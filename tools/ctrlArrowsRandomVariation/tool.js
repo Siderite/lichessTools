@@ -1,7 +1,7 @@
 (() => {
   class CtrlArrowsRandomVariationTool extends LiChessTools.Tools.ToolBase {
 
-    dependencies = ['RandomVariation'];
+    dependencies = ['RandomVariation', 'EmitChapterChange'];
 
     preferences = [
       {
@@ -26,6 +26,10 @@
     }
 
     prevPositions = [];
+    clearPrevPositions = () => {
+      this.prevPositions = [];
+    };
+
     playRandomVariation = () => {
       const lt = this.lichessTools;
       const lichess = lt.lichess;
@@ -51,10 +55,16 @@
       if (!path) return;
       const prevPath = path.slice(0, -2);
       const pos = this.prevPositions.at(-1);
-      if (pos && pos.path != prevPath) {
+      if (pos && pos.path == prevPath) {
+        this.prevPositions.pop();
+        lichess.analysis.userJumpIfCan(prevPath);
+        lt.analysisRedraw();
+        return;
+      }
+      if (pos) {
         const prevNode = lichess.analysis.tree.nodeAtPath(prevPath);
         if (lt.getNodePosition(prevNode) === pos.position) {
-          this.prevPositions.splice(-1, 1);
+          this.prevPositions.pop();
           lichess.analysis.userJump(pos.path);
           lt.analysisRedraw();
           return;
@@ -84,6 +94,11 @@
       const value = lt.currentOptions.getValue('ctrlArrows');
       this.options = { enabled: !!value };
       this.logOption('Ctrl-arrows for random variation', value);
+      this.clearPrevPositions();
+      lt.pubsub.off('lichessTools.chapterChange', this.clearPrevPositions);
+      if (this.options.enabled) {
+        lt.pubsub.on('lichessTools.chapterChange', this.clearPrevPositions);
+      }
       this.bindKeys();
     }
   }

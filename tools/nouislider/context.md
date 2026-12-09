@@ -9,7 +9,7 @@ Provides access to the noUiSlider ES module bundle. NoUiSlider is a bundled Java
 ### Module Loading
 
 When enabled:
-- Creates `lt.noUiSlider` as a Promise function that loads the bundle via comm getChromeUrl from `tools/noUiSlider/noUiSlider.bundle.mjs`
+- Creates `lt.noUiSlider` as a Promise function that loads the bundle via comm getChromeUrl from `tools/nouislider/nouislider.bundle.mjs`
 - Uses dynamic import to load the module
 - Caches loaded result for subsequent calls
 

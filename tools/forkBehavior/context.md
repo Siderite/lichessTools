@@ -42,6 +42,10 @@ Creates a modal dialog containing next moves and transpositions:
 
 Dialog includes submit button ("OK"), infoIcon link to preferences page. Dialog class: `lichessTools-forkBehavior-chessbase`.
 
+While the dialog is open a `ply` listener is registered so an outside move closes it. `dismissForkDialog`
+unbinds that listener on every dismiss path (choice, ArrowLeft, ply, and the stale-dialog cleanup), so a
+dismissed popup cannot leave a handler that clears hovering on an unrelated node later.
+
 ### Interaction Handlers
 - **Desktop**: option mousedown (button=0, target selected) → makeMove; dblclick → makeMove; contextmenu → makeMove; change event → highlight (explorer hover + fork selectedIndex update); submit button click → makeMove
 - **Mobile**: li click → mobileMakeMove (if not selected: select it + highlight; if already selected: makeMove)
@@ -78,4 +82,4 @@ After hook: clears variationSelect (`variationSelect='unset'`, removes classes f
 Sets `variationSelect='unset'`, removes `lichessTools-forkBehavior-hidden` and `lichessTools-forkBehavior-hybrid` classes from `analyse__tools`.
 
 ### Initialization (`start()`)
-Reads preference value. Unwraps existing fork.proceed wrapping. Removes old handlers. Clears variation select. If hybrid/chessbase: binds pubsub redraw + chapterChange events, calls bindFork. Adds hidden class if value == 'hidden'.
+Reads preference value. Unwraps existing fork.proceed and analysis.jump wrapping. Removes old handlers. Clears variation select. If hybrid/chessbase: binds pubsub redraw + chapterChange events, calls bindFork. Adds hidden class if value == 'hidden'.

@@ -17,13 +17,16 @@ Ctrl+RightArrow → `playRandomVariation()`:
 ### Backtrack
 
 Ctrl+LeftArrow → `backOneMove()`:
-- Checks if last recorded position matches previous path node position
-- If match: removes from prevPositions, jumps back to recorded path, redraws
-- If mismatch: clears all prevPositions, userJumpIfCan to previous path, redraws
+- If the last record's path equals the current path without its last move, pops that record and
+  jumps to it with `analysis.userJumpIfCan`
+- Otherwise, if the node at that parent path holds the recorded position (the position reached
+  again through a transposition), pops the record and jumps to the recorded path
+- Otherwise clears prevPositions and jumps to the parent path with `analysis.userJumpIfCan`
 
 ## Dependencies
 
 - RandomVariation (for lt.getRandomVariation function)
+- EmitChapterChange (for the `lichessTools.chapterChange` event that clears prevPositions)
 
 ## Preferences
 
@@ -34,3 +37,6 @@ Ctrl+LeftArrow → `backOneMove()`:
 - `playRandomVariation()` → plays random variation from node children
 - `backOneMove()` → backtracks to previous recorded position or general previous path
 - `async start()` → unbinds existing ctrl+right/left handlers, binds new ones if enabled
+- `clearPrevPositions()` clears the prevPositions record; `start()` calls it and (when the
+  preference is on) subscribes it to the `lichessTools.chapterChange` event, so records from
+  a previous chapter or page re-entry never steer a later Ctrl+left

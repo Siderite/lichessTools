@@ -59,12 +59,19 @@
       this.options = {
         enabled: value
       };
+      // a leftover accumulation would fire a jump on the new board right away
+      this.scrollTotal = 0;
+      // unbind and revert first, so nothing from the previous entry survives a page change
+      $('body')[0]?.removeEventListener('wheel', this.wheel, { passive: false });
+      if (this._oldReleasePC) {
+        Element.prototype.releasePointerCapture = this._oldReleasePC;
+        this._oldReleasePC = null;
+      }
       const isRound = !!$('main.round,main.puzzle,main > div.storm,main > div.racer').length;
       if (!isRound) return;
-      $('body')[0]?.removeEventListener('wheel', this.wheel, { passive: false });
-      this._oldReleasePC ||= Element.prototype.releasePointerCapture;
       if (this.options.enabled) {
         const self = this;
+        this._oldReleasePC = Element.prototype.releasePointerCapture;
         Element.prototype.releasePointerCapture = function(pointerId) {
           if (!pointerId) return;
           return self._oldReleasePC.call(this,pointerId);

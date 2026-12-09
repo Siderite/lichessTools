@@ -126,6 +126,11 @@
         });
       }
       const dismissForkDialog = (dialogElement, onDismissed) => {
+        const plyListener = dialogElement.lichessToolsPlyListener;
+        if (plyListener) {
+          lt.uiApi.events.off('ply', plyListener);
+          dialogElement.lichessToolsPlyListener = null;
+        }
         dialogElement.dismissDialog();
         onDismissed?.();
       };
@@ -133,11 +138,8 @@
       $('dialog.lichessTools-forkBehavior-chessbase')
         .each((i,e)=>dismissForkDialog(e));
       dlg.showModal();
-      let f;
-      f=()=>{
-        lt.uiApi.events.off('ply',f);
-        dismissForkDialog(dlg, clearHovering);
-      };
+      const f = () => dismissForkDialog(dlg, clearHovering);
+      dlg.lichessToolsPlyListener = f;
       lt.uiApi.events.on('ply',f);
       $('<a class="lichessTools-infoIcon">')
         .attr('href', '/page/ltPreferences#forkBehavior')
@@ -392,6 +394,7 @@
       const analysis = lichess?.analysis;
       if (!analysis) return;
       analysis.fork.proceed = lt.unwrapFunction(analysis.fork.proceed, 'forkBehavior');
+      analysis.jump = lt.unwrapFunction(analysis.jump, 'forkBehavior');
       lt.pubsub.off('lichessTools.redraw', this.bindFork);
       lt.pubsub.off('lichessTools.chapterChange', this.clearVariationSelect);
       if (this.oldWheelHandler) {

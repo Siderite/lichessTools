@@ -8,13 +8,14 @@
 
   const recordsDbMaxResults = 10000;
 
-  const treeHandoffKey = 'LichessTools.collectionTree.openFromTree';
+  const treeKeyPrefix = 'LiChessTools.collectionTree.';
+  const treeHandoffKey = treeKeyPrefix + 'openFromTree';
   const treeHandoffMs = 5000;
-  const treeReturnKey = 'LichessTools.collectionTree.cameFrom';
+  const treeReturnKey = treeKeyPrefix + 'cameFrom';
   const treeReturnTrail = 3;
   const treeReturnMs = 5 * 60 * 1000;
-  const treePageKey = 'LichessTools.collectionTree.page';
-  const windowOpenKey = 'LichessTools.collectionTree.windowOpen';
+  const treePageKey = treeKeyPrefix + 'page';
+  const windowOpenKey = treeKeyPrefix + 'windowOpen';
   const windowStateSaveMs = 10 * 1000;
 
   const recordsDbHoverReadLimit = 25;
@@ -391,8 +392,7 @@
     async init() {
       const lt = this.lichessTools;
       if (this.lifetime) return;
-      const AbortControllerClass = (lt.global.AbortController || AbortController);
-      this.lifetime = new AbortControllerClass();
+      this.lifetime = new lt.global.AbortController();
       this.signal = this.lifetime.signal;
       if (this.loaded) return;
       const signal = this.signal;
@@ -409,7 +409,7 @@
 
     logState(label, value) {
       const lt = this.lichessTools;
-      lt.global?.console?.debug(label + ' %c' + value, 'color:#9980FF');
+      lt.global.console?.debug(label + ' %c' + value, 'color:#9980FF');
     }
 
 
@@ -509,7 +509,7 @@
 
     pageTitle() {
       const lt = this.lichessTools;
-      const title = (lt.global?.document?.title ?? '').trim();
+      const title = (lt.global.document?.title ?? '').trim();
       const cut = title.lastIndexOf(' \u2022 ');
       const name = cut > 0 ? title.slice(0, cut).trim() : title;
       return name.length ? name : undefined;
@@ -767,6 +767,7 @@
 
     hoverRead(node) {
       const lt = this.lichessTools;
+      const Date = lt.global.Date;
       if (!lt.currentOptions.getValue('recordsDbCapture')) return false;
       const row = this.registry[node.kind];
       if (!row?.serviced || !row.read) return false;
@@ -837,6 +838,8 @@
     viewHost() {
       const lt = this.lichessTools;
       const $ = lt.$;
+      const Date = lt.global.Date;
+      const JSON = lt.global.JSON;
       this.undoStack = [];
       this.pendingDrag = undefined;
       this.pageDragAttached = false;
@@ -1292,6 +1295,7 @@
 
     pageLeaf(el) {
       const lt = this.lichessTools;
+      const decodeURIComponent = lt.global.decodeURIComponent;
       const cls = el.attr('class') ?? '';
       const href = el.attr('href') ?? '';
       if (/(?:^|\s)draggable(?:\s|$)/.test(cls)) {
@@ -1890,6 +1894,7 @@
     resolvePageLeaves() {
       const lt = this.lichessTools;
       const $ = lt.$;
+      const decodeURIComponent = lt.global.decodeURIComponent;
       const out = [];
       const init = this.pageInitBlob();
       const initStudy = init?.study;
@@ -2236,6 +2241,8 @@
 
     hydrateLeaf(existing, incoming) {
       if (!existing || !incoming) return false;
+      const lt = this.lichessTools;
+      const JSON = lt.global.JSON;
       const renamed = existing.meta?.renamed !== undefined;
       let changed = false;
       for (const key of this.store?.everyAddress ?? [])
@@ -2277,6 +2284,7 @@
     pageTeamRows() {
       const lt = this.lichessTools;
       const $ = lt.$;
+      const decodeURIComponent = lt.global.decodeURIComponent;
       const idOf = (href) => {
         const at = /^\/team\/([^\/?#]+)(?:\/.*)?/.exec((href || '').split('#')[0]);
         if (!at?.[1]) return undefined;
@@ -2436,6 +2444,8 @@
     }
 
     async addLeaf(leaf) {
+      const lt = this.lichessTools;
+      const Date = lt.global.Date;
       if (leaf) delete leaf.dataName;
       const selected = [...this.selected];
       let parent = selected.length === 1 ? selected[0] : undefined;
@@ -2548,8 +2558,10 @@
 
     pushUndo() {
       const chains = this.shapeChains(this.entries);
+      const lt = this.lichessTools;
+      const JSON = lt.global.JSON;
       this.undoStack.push({
-        entries: JSON.parse(JSON.stringify(this.entries)),
+        entries: global.JSON.parse(JSON.stringify(this.entries)),
         selected: [...this.selected].map((node) => chains.get(node)).filter(Boolean),
         expanded: [...this.expanded].map((node) => chains.get(node)).filter(Boolean),
         collapsed: [...this.collapsed].map((node) => chains.get(node)).filter(Boolean),
@@ -2608,6 +2620,7 @@
 
     async confirmCount(which) {
       const lt = this.lichessTools;
+      const Date = lt.global.Date;
       const trans = lt.translator;
       const counts = this.countSelected();
       if (!counts.total) return false;
@@ -2657,6 +2670,7 @@
 
     async confirmRestore(text) {
       const lt = this.lichessTools;
+      const Date = lt.global.Date;
       const trans = lt.translator;
       const dialog = lt.uiApi?.dialog;
       if (dialog?.confirm) {
@@ -2725,6 +2739,7 @@
 
     async downloadTree() {
       const lt = this.lichessTools;
+      const Date = lt.global.Date;
       const userId = lt.getUserId();
       const text = this.store.collectionTree.serializeTree(this.entries);
       const filename = (userId ? userId + '_' : '') + 'lichessToolsRecordsDbTree_' + lt.toTimeString(new Date()) + '.json';
@@ -2821,6 +2836,8 @@
 
 
     editName(node, name) {
+      const lt = this.lichessTools;
+      const Date = lt.global.Date;
       if (!node) return false;
       const trimmed = (name || '').trim();
       if (!trimmed) return false;
@@ -2921,8 +2938,10 @@
       if (!score) return undefined;
       return { score, fields };
     }
+
     async run(search, page, signal) {
       const lt = this.lichessTools;
+      const Date = lt.global.Date;
       const cursor = Math.max(0, page?.cursor ?? 0);
       const size = Math.max(1, page?.size ?? 50);
       const ceiling = recordsDbMaxResults;
@@ -2985,8 +3004,7 @@
       if (!/^[a-zA-Z0-9]{8}$/.test(studyId || '')) return;
       if (!/^[a-zA-Z0-9]{8}$/.test(chapterId || '')) chapterId = undefined;
       this.pending?.abort();
-      const AbortControllerClass = (lt.global.AbortController || AbortController);
-      const pending = this.pending = new AbortControllerClass();
+      const pending = this.pending = new lt.global.AbortController();
       const analysis = lt.lichess?.analysis;
       const study = analysis?.study;
       const sameStudy = study && study.data?.id === studyId;
@@ -3024,8 +3042,8 @@
 
   function popupNode() {
     const lt = recordsDbInstance?.lichessTools;
-      const $ = lt.$;
     if (!lt) return undefined;
+    const $ = lt.$;
     const found = $('#' + popupId);
     if (found.length) return found;
     const body = $('body');
@@ -3044,8 +3062,8 @@
   function showStudyPopup(anchor, items, title) {
     if (dragAidOpen) return;
     const lt = recordsDbInstance?.lichessTools;
-      const $ = lt.$;
     if (!lt) return;
+    const $ = lt.$;
     const anchors = $(anchor);
     if (!anchors.length) return;
     const node = anchors[0];
@@ -3058,7 +3076,7 @@
     const bounds = node?.getBoundingClientRect?.();
     if (!bounds) return;
     popupShown = node;
-    const innerHeight = lt.global.window?.innerHeight || 0;
+    const innerHeight = lt.global.innerHeight || 0;
     const boardItem = (items ?? []).some((data) => data?.board === true);
     const boxFloor = boardItem ? hoverBoardPx + 48 : 160;
     const boxHeight = Math.min(
@@ -3095,8 +3113,9 @@
 
   function schedulePopupHide() {
     const lt = recordsDbInstance?.lichessTools;
+    const setTimeout = lt.global.setTimeout;
     if (!lt || !popupShown || hideTimeout) return;
-    hideTimeout = lt.global.setTimeout(() => {
+    hideTimeout = setTimeout(() => {
       hideTimeout = null;
       hideStudyPopup(popupShown);
     }, popupLeaveMs);
@@ -3112,23 +3131,25 @@
   function hideStudyPopup(anchor) {
     cancelPopupHide();
     const lt = recordsDbInstance?.lichessTools;
-      const $ = lt.$;
     if (!lt || !popupShown) return;
+    const $ = lt.$;
     if (anchor) {
       const node = $(anchor).eq(0)?.[0];
       if (!node || popupShown !== node) return;
     }
     popupShown = undefined;
     const popup = $('#' + popupId).eq(0);
-    if (popup) popup.attr('class', 'record-popup-hide');
+    if (popup)
+      popup.removeClass('record-popup-show popup-s popup-se').addClass('record-popup-hide');
   }
 
 
 
   function studyPublicIcon(entry) {
     if (!entry || entry.visibility !== 'public') return undefined;
-    const lt = recordsDbInstance.lichessTools;
-      const trans = lt.translator;
+    const lt = recordsDbInstance?.lichessTools;
+    if (!lt) return undefined;
+    const trans = lt.translator;
     const $ = lt.$;
     return $('<span class="record-public">')
       .attr('title', trans.noarg('recordsDbPublicStudy'))
@@ -3147,7 +3168,7 @@
   function localTime(lt, value) {
     const ms = Number(value);
     if (!Number.isFinite(ms) || ms <= 0) return undefined;
-    return new Date(ms).toLocaleString(lt.intl?.lang);
+    return new lt.global.Date(ms).toLocaleString(lt.intl?.lang);
   }
 
 
@@ -3170,7 +3191,7 @@
   function localDate(lt, value) {
     const ms = Number(value);
     if (!Number.isFinite(ms) || ms <= 0) return undefined;
-    return new Date(ms).toLocaleDateString(lt.intl?.lang);
+    return new lt.global.Date(ms).toLocaleDateString(lt.intl?.lang);
   }
 
   function perfIcon(lt, key) {
@@ -3398,6 +3419,7 @@
     const lt = recordsDbInstance.lichessTools;
     const trans = lt.translator;
     const $ = lt.$;
+    const JSON = lt.global.JSON;
     const registry = content.registry;
 
     if (content.hayRevision !== content.sync.publishRevision) content.refreshCaches();
@@ -3894,19 +3916,19 @@
     return Math.min(Math.max(value, bounds.min), bounds.max);
   }
 
-  function displayColumns(lichessTools) {
-    const width = lichessTools.global.window?.innerWidth || 0;
+  function displayColumns(lt) {
+    const width = lt.global.innerWidth || 0;
     if (lichessTools.isMobile()) return 1;
     if (width < 1019.3) return 2;
     if (width < 1319.3) return 3;
     return 4;
   }
 
-  function windowViewport(lichessTools) {
-    const $ = lichessTools.$;
-    const global = lichessTools.global;
-    const width = global.document?.documentElement?.clientWidth || global.window?.innerWidth || 0;
-    const height = global.window?.innerHeight || 0;
+  function windowViewport(lt) {
+    const $ = lt.$;
+    const window = lt.global;
+    const width = window.document?.documentElement?.clientWidth || window.innerWidth || 0;
+    const height = window.innerHeight || 0;
     const top = parseFloat($('body').css('---site-header-height')) || 0;
     return { width, height, left: 0, top };
   }
@@ -3991,6 +4013,8 @@
     }
 
     async saveState() {
+      const lt = this.owner.lichessTools;
+      const Date = lt.global.Date;
       if (Date.now() - this.stateSaved < windowStateSaveMs) return;
       this.stateSaved = Date.now();
       return this.owner.save();
@@ -4057,6 +4081,7 @@
 
     async show() {
       const lt = this.ctrl.owner.lichessTools;
+      const window = lt.global;
       const dialog = await lt.dialog({
         class: 'records-db',
         modal: false,
@@ -4103,7 +4128,7 @@
       this.fit();
       try {
         dialog.show?.();
-        lt.global.window.addEventListener('resize', this.resizeHandler);
+        window.addEventListener('resize', this.resizeHandler);
       } catch (ignored) {}
       return true;
     }
@@ -4166,8 +4191,9 @@
       if (this.closed) return;
       this.closed = true;
       const lt = this.ctrl.owner.lichessTools;
+      const window = lt.global;
       try {
-        lt.global.window.removeEventListener('resize', this.resizeHandler);
+        window.removeEventListener('resize', this.resizeHandler);
       } catch (ignored) {}
       const dialogNode = this.frame?.dialog?.length ? this.frame.dialog[0] : undefined;
       if (dialogNode) {
@@ -4261,6 +4287,7 @@
 
     async returned() {
       const lt = this.lichessTools;
+      const Date = lt.global.Date;
       const href = lt.location?.href;
       const left = await lt.storage.get(treePageKey, { session: true });
       await lt.storage.set(treePageKey, href || '', { session: true });
@@ -4279,6 +4306,7 @@
 
     async handoff() {
       const lt = this.lichessTools;
+      const Date = lt.global.Date;
       const flag = await lt.storage.get(treeHandoffKey, { session: true });
       if (!flag) return false;
       await lt.storage.remove(treeHandoffKey, { session: true });
@@ -4307,6 +4335,7 @@
 
     async rememberPage() {
       const lt = this.lichessTools;
+      const Date = lt.global.Date;
       const href = lt.location?.href;
       if (!href) return;
       const remembered = await lt.storage.get(treeReturnKey, { session: true });
@@ -4319,19 +4348,21 @@
 
     listenLeave() {
       const lt = this.lichessTools;
+      const window = lt.global;
       if (this.leaveHandler) return;
       this.leaveHandler = () => {
         if (this.window?.windowFrame) void this.save();
       };
-      lt.global.addEventListener('pagehide', this.leaveHandler);
-      lt.global.addEventListener('beforeunload', this.leaveHandler);
+      window.addEventListener('pagehide', this.leaveHandler);
+      window.addEventListener('beforeunload', this.leaveHandler);
     }
 
     stopLeave() {
       const lt = this.lichessTools;
+      const window = lt.global;
       if (!this.leaveHandler) return;
-      lt.global.removeEventListener('pagehide', this.leaveHandler);
-      lt.global.removeEventListener('beforeunload', this.leaveHandler);
+      window.removeEventListener('pagehide', this.leaveHandler);
+      window.removeEventListener('beforeunload', this.leaveHandler);
       this.leaveHandler = undefined;
     }
 

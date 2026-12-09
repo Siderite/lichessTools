@@ -44,9 +44,10 @@
     async setItems(entries) {
       if (!entries?.length) return;
       const dbInfo = this.getDbInfo(entries[0][0], true);
+      const writes = entries.map(([key, value]) => [value, this.getDbInfo(key).itemName]);
       return this.queueDb(dbInfo, (db) => {
         const store = this.openStore(db, dbInfo, 'readwrite');
-        return Promise.all(entries.map(([key, value]) => this.actionPromise(store.put(value, this.getDbInfo(key).itemName))))
+        return Promise.all(writes.map(([value, itemName]) => this.actionPromise(store.put(value, itemName))))
           .finally(()=>db.close());
       });
     }
@@ -71,36 +72,39 @@
       return this.queueDb(dbInfo, (db) => this.removeByIndex(db, dbInfo, fieldName, threshold));
     }
 
+    // probe first: the connection the upgrade drops must own no unfinished transaction
     async removeByIndex(db, dbInfo, fieldName, threshold) {
-      let store = this.openStore(db, dbInfo, 'readwrite');
       let currentDb = db;
-      if (!store.indexNames.contains(fieldName)) {
-        currentDb.close();
+      const probe = this.openStore(db, dbInfo, 'readonly');
+      if (!probe.indexNames.contains(fieldName)) {
+        db.close();
         currentDb = await this.upgradeDbWithIndex(dbInfo, fieldName);
-        store = this.openStore(currentDb, dbInfo, 'readwrite');
       }
+      const store = this.openStore(currentDb, dbInfo, 'readwrite');
       const range = IDBKeyRange.upperBound(threshold, true);
       const request = store.index(fieldName).openCursor(range);
       const deletions = [];
       return new Promise((resolve, reject) => {
+        const fail = (event) => {
+          currentDb.close();
+          reject(new Error(`Cursor error: ${event.target.error}`));
+        };
         request.onsuccess = (event) => {
           const cursor = event.target.result;
-          if (cursor) {
-            deletions.push(this.actionPromise(store.delete(cursor.primaryKey)));
-            cursor.continue();
-          } else {
+          if (!cursor) {
             Promise.all(deletions)
               .then(()=>resolve({ length: deletions.length }))
               .catch(reject)
               .finally(()=>{
                 currentDb.close();
               });
+            return;
           }
+          deletions.push(this.actionPromise(store.delete(cursor.primaryKey)));
+          const next = cursor.continue();
+          if (next) next.onerror = fail;
         };
-        request.onerror = (event) => {
-          currentDb.close();
-          reject(new Error(`Cursor error: ${event.target.error}`));
-        };
+        request.onerror = fail;
       });
     }
 
@@ -110,7 +114,9 @@
         request.onupgradeneeded = (event) => {
           const db = event.target.result;
           const txn = event.target.transaction;
-          const store = txn.objectStore(dbInfo.storeName);
+          const store = db.objectStoreNames.contains(dbInfo.storeName)
+            ? txn.objectStore(dbInfo.storeName)
+            : db.createObjectStore(dbInfo.storeName);
           store.createIndex(fieldName, fieldName, { unique: false });
         };
         request.onblocked = () => reject(new Error('Upgrade blocked: another connection holds '+dbInfo.dbName));
@@ -126,20 +132,22 @@
     readCursor(request, db) {
       const items = [];
       return new Promise((resolve, reject) => {
-        request.onsuccess = (event) => {
-          const cursor = event.target.result;
-          if (cursor) {
-            items.push(cursor.result);
-            cursor.continue();
-          } else {
-            db.close();
-            resolve(items);
-          }
-        };
-        request.onerror = (event) => {
+        const fail = (event) => {
           db.close();
           reject(event.target.error);
         };
+        request.onsuccess = (event) => {
+          const cursor = event.target.result;
+          if (!cursor) {
+            db.close();
+            resolve(items);
+            return;
+          }
+          items.push(cursor.result);
+          const next = cursor.continue();
+          if (next) next.onerror = fail;
+        };
+        request.onerror = fail;
       });
     }
 

@@ -29,7 +29,8 @@
 
     getTopicFromAnchor = (e)=>{
       const lt = this.lichessTools;
-      const topic = /^\/study\/topic\/(?<topic>[^\/]+)\//.exec($(e).attr('href')).groups.topic;
+      const topic = /^\/study\/topic\/(?<topic>[^\/]+)\//.exec($(e).attr('href') || '')?.groups.topic;
+      if (!topic) return '';
       return lt.global.decodeURIComponent(topic);
     };
 
@@ -40,7 +41,7 @@
       if (!this.options.sortable) return;
       const topics = $('nav.subnav__inner a[href^="/study/topic/"]')
                        .get()
-                       .map(this.getTopicFromAnchor);
+                       .map(this.getTopicFromAnchor).filter(topic=>topic);
       await lt.api.study.setTopics(topics);
       lt.location.reload();
     };
@@ -57,8 +58,9 @@
       if (tagify) return tagify;
 
       if (!lt.global.Tagify) {
-        await lichess.asset.loadIife('npm/tagify.min.js')
+        await lichess.asset.loadIife('npm/tagify.min.js');
       }
+      if (!lt.global.Tagify) return null;
       tagify = new lt.global.Tagify(textarea);
       return tagify;
     };
@@ -72,12 +74,15 @@
       };
       const key = Object.keys(elem).find(k=>/^Sortable\d+$/.test(k));
       if (key) return elem[key];
+      const cached = this.sortables?.get(elem);
+      if (cached?.el) return cached;
       const lt = this.lichessTools;
       const lichess = lt.lichess;
       this._sortable ||= await lichess.asset.loadEsm('sortable.esm', { npm: true });
       const sortable = this._sortable.create(elem, options);
-      this.sortables ||= new Set();
-      this.sortables.add(sortable);
+      this.sortables ||= new Map();
+      this.sortables.set(elem, sortable);
+      return sortable;
     };
 
 
@@ -115,6 +120,8 @@
       $('body').observer()
         .off('tags.tagify',this.handleTopicsDialog);
       if (this.options.sortable) {
+        $('body').observer()
+          .on('tags.tagify',this.handleTopicsDialog);
         if (topicAnchors.length>1) {
           await this.makeSortable($('nav.subnav__inner')[0], {
             draggable: 'nav.subnav__inner a[href^="/study/topic/"]',
@@ -131,15 +138,14 @@
             });
           }
         }
-        $('body').observer()
-          .on('tags.tagify',this.handleTopicsDialog);
       }
 
       if (this.options.expandable && topicAnchors.length && !lt.isMobile()) {
         topicAnchors.each((i,e)=>{
           if (e.__initExpandable) return;
-          e.__initExpandable = true;
           const topic = this.getTopicFromAnchor(e);
+          if (!topic) return;
+          e.__initExpandable = true;
           const el = $(e);
           el.empty()
               .append($('<button type="button" class="lichessTools-topicExpander">')
