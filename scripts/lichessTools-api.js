@@ -571,10 +571,16 @@
           const result = $(html)
                           .find('div.teams a[href^="/team/"]')
                           .get()
-                          .map(e=>({
-                            id: /\/team\/(?<team>[^\/?#\s]*)/.exec($(e).attr('href'))?.groups?.team,
-                            name: $(e).text()
-                          }));
+                          .map(e=>{
+                            const id = /\/team\/(?<team>[^\/?#\s]*)/.exec($(e).attr('href'))?.groups?.team;
+                            const name = $(e).text();
+                            const result = { id, name };
+                            const flairUrl = $('img.uflair',e).attr('src');
+                            if (flairUrl) {
+                              result.flair = /\/(?<name>[^\/]+)\.[^\/\/?#\s]+?$/.exec(flairUrl)?.groups?.name;
+                            }
+                            return result;
+                          });
           return result;
         },
 
