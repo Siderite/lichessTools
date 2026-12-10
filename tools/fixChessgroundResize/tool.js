@@ -23,6 +23,8 @@
     }
 
     monitorElement = (element, callback, identity) => {
+      const lt = this.lichessTools;
+      const screen = lt.global.window;
 
       const getElementAndParents = (el) => {
         const arr = [el];
@@ -59,10 +61,15 @@
         });
       });
 
-      const identityObserver = new MutationObserver(() => identity());
-      if (element.parentElement) {
-        identityObserver.observe(element.parentElement, {childList:true});
-      }
+      // Re-anchor when this element or its slot in the tree stops being the
+      // monitored one: a replacement anywhere up the chain detaches it, and a
+      // move of the same element changes its parent.
+      const anchorParent = element.parentElement;
+      const identityObserver = new MutationObserver(() => {
+        if (element.isConnected && element.parentElement === anchorParent) return;
+        identity();
+      });
+      elemAndParents.slice(1).forEach(ancestor => identityObserver.observe(ancestor, {childList:true}));
 
       resizeObserver.observe(element);
 
@@ -73,11 +80,21 @@
         });
       });
 
+      // Viewport changes move the board without touching any node attribute.
+      const screenResize = () => callback({
+        type: 'position',
+        element: screen,
+        attribute: 'viewport',
+        value: (screen.innerWidth||0)+'x'+(screen.innerHeight||0)
+      });
+      if (screen) screen.addEventListener('resize', screenResize, {passive:true});
+
       // Return a cleanup function
       return () => {
         resizeObserver.disconnect();
         mutationObserver.disconnect();
         identityObserver.disconnect();
+        if (screen) screen.removeEventListener('resize', screenResize);
       };
     }
 
@@ -87,7 +104,7 @@
     _lastAttribute = null;
     _lastValue = null;
 
-    layoutMoveSearch = /(?:^|[;\s])(?:position|left|top|right|bottom|inset|width|height|margin|padding|transform|display|flex|grid|align|justify|order|float|clear|font-size|line-height|zoom)(?![-\w])\s*:/i
+    layoutMoveSearch = /(?:^|[;\s])(?:position|left|top|right|bottom|inset|width|height|margin|padding|transform|display|flex|grid|align|justify|order|float|clear|font|line|zoom)(?:-[a-z]+)*\s*:/i
 
     maybeMoved = (ev)=>{
       if (ev?.type != 'position') return false;
@@ -99,8 +116,10 @@
       this._lastValue = ev.value;
       if (same) return false;
       if (ev.attribute != 'style') return true;
+      // An inline style taken away can undo layout rules, so it always counts.
+      if (!ev.value) return true;
       // A style write that names no layout property cannot move the board.
-      return this.layoutMoveSearch.test(ev.value||'');
+      return this.layoutMoveSearch.test(ev.value);
     };
 
     fireResizeDirect = (ev)=>{
@@ -162,6 +181,10 @@
             if (seed) this._prevRect = {left:seed.left,top:seed.top};
             this.cleanup = this.monitorElement(element, this.fireResize, this.checkBoardPosition);
           }
+        }
+        if (!this.board && !this.interval) {
+          // No board on this page yet; keep looking until one shows up.
+          this.interval = lt.global.setInterval(this.checkBoardPosition, 500);
         }
       } finally {
         this.inCheckBoardPosition=false;
