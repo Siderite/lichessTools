@@ -58,6 +58,8 @@
       return result;
     }
 
+    // The one centipawn number an engine info line carries, or null when it carries none; no
+    // line at all answers undefined, so a scoreless line can never be read as an even position.
     static getCentipawnOnlyValue(info) {
       if (!info || info.depth === 0) return;
       let cp = undefined;
@@ -73,7 +75,7 @@
       }
       if (cp === undefined || Number.isNaN(cp)) {
         console.warn('Failed getting centipawns from ', info);
-        return 0;
+        return null;
       }
       return cp;
     }
@@ -91,7 +93,7 @@
     }
 
     static isSanMate(node) {
-      return node.san?.endsWith('#');
+      return node?.san?.endsWith('#');
     }
 
     static isSanCheck(node) {
@@ -131,7 +133,10 @@
     // mistakes and inaccuracies on (20/10/5 win points of the negation of this). Eval is read as
     // White's point of view, the way those two tools read node.ceval / node.eval; the mover is
     // the side to move in the position before the move, taken from that FEN and elsewise from
-    // ply parity. Feeds BlunderActivity.classify and the winPctLoss field of the XPGN record.
+    // ply parity. XpgnTranslator.winPctLoss makes the same number for the XPGN record and for
+    // BlunderActivity.classify, but from centipawns the caller has already flipped to the mover;
+    // this pair takes them still as White's and flips them here, and nothing outside
+    // test/xpgnMetrics.check.js calls it yet.
     static moverSign(prevNode) {
       const fen = prevNode?.fen || prevNode?.data?.fen;
       if (fen) {
@@ -147,7 +152,7 @@
     static getNodeWinPctLoss(node, prevNode) {
       const after = ChessMetrics.getCentipawnOnlyValue(node?.ceval || node?.eval);
       const before = ChessMetrics.getCentipawnOnlyValue(prevNode?.ceval || prevNode?.eval);
-      if (after === undefined || before === undefined) return null;
+      if (after === null || after === undefined || before === null || before === undefined) return null;
       const sign = ChessMetrics.moverSign(prevNode);
       if (!sign) return null;
       const wAfter = ChessMetrics.centipawnsToWinPercentage(after);
@@ -183,7 +188,7 @@
         splits[2] = arr.join('');
       }
       if (splits[3]) {
-        const m = /^([a-h])([1-8])$/.test(splits[3]);
+        const m = /^([a-h])([1-8])$/.exec(splits[3]);
         if (m) {
           splits[3] = m[1] + (9 - (+m[2]));
         }
@@ -250,7 +255,7 @@
               if (bx >= 0 && bx < 8 && by >= 0 && by < 8) {
                 const ppc = b.get(ChessMetrics._square(bx, by));
                 if (ppc && m !== (ppc.color === 'white' ? 1 : -1)) {
-                  underAttack.push({ m: m, sx: x, sy: y, spc: spc, x: bx, y: by, pc: ChessMetrics._pieceChar(b, fsq) });
+                  underAttack.push({ m: m, sx: x, sy: y, spc: spc, x: bx, y: by, pc: ChessMetrics._pieceChar(b, ChessMetrics._square(bx, by)) });
                 }
               }
             }
