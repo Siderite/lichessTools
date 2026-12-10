@@ -57,7 +57,7 @@
       const lt = this.lichessTools;
       const $ = lt.$;
       const trans = lt.translator;
-      let container = $('nav.subnav__inner .lichessTools-blogTableOfContents');
+      let container = $('body > .lichessTools-blogTableOfContents');
       if (container.length) return;
       container = $('<div class="lichessTools-blogTableOfContents">')
         .append($('<a class="lichessTools-toc">')

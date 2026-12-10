@@ -29,7 +29,7 @@
       }
     }
 
-    teamsCache = new Map();
+    teamsCache = new LiChessTools.MaxSizedMap(1000);
     refreshTeams = async () => {
       const lt = this.lichessTools;
       const $ = lt.$;
@@ -43,6 +43,8 @@
       const promises = [];
       const userLinks = $('.game__meta__players a.user-link');
       if (userLinks.length<2) return;
+      // Mark the page scanned before the fetches, so a failing fetch still leaves it scanned once.
+      crosstable.prop('checkedCommonTeams',true);
       userLinks
         .each((i, e) => {
           if (e.checkedCommonTeams) return;
@@ -50,12 +52,16 @@
           const hrefUserId = lt.userIdFromLink(e);
           if (!hrefUserId) return;
           promises.push((async () => {
-            let teams = this.teamsCache.get(hrefUserId);
-            if (!teams) {
-              teams = await lt.api.team.getUserTeams(hrefUserId);
-              this.teamsCache.set(hrefUserId,teams);
+            try {
+              let teams = this.teamsCache.get(hrefUserId);
+              if (!teams) {
+                teams = await lt.api.team.getUserTeams(hrefUserId);
+                this.teamsCache.set(hrefUserId,teams);
+              }
+              teamsArr.push(teams);
+            } catch (err) {
+              lt.debug && lt.global.console.debug('commonTeams teams fetch failed',err);
             }
-            teamsArr.push(teams);
           })());
         });
       await Promise.all(promises);
@@ -65,7 +71,6 @@
       for (const teams of teamsArr) {
         commonTeams = commonTeams?.filter(t => teams.find(tt => tt.id == t.id)) || teams;
       }
-      crosstable.prop('checkedCommonTeams',true);
       if (!commonTeams.length) return;
       const teamId = commonTeams[0].id;
       const prefix = trans.plural('commonTeamsTitlePrefix', commonTeams.length, commonTeams.length);
@@ -98,6 +103,10 @@
       const value = lt.currentOptions.getValue('commonTeams');
       this.logOption('Common teams', value);
       $('a.lichessTools-commonTeams').remove();
+      // Clear the scan markers as well as the link, so re-entering rescans the page.
+      $('div.crosstable').prop('checkedCommonTeams',false);
+      $('.game__meta__players a.user-link').each((i, e) => { e.checkedCommonTeams = false; });
+      this.teamsCache.clear();
       lt.pubsub.off('lichessTools.redraw', this.refreshTeams);
       if (!value) return;
       lt.pubsub.on('lichessTools.redraw', this.refreshTeams);

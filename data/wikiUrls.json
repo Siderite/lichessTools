@@ -89,6 +89,16 @@
   "rnbqkbnrppp1pppp83p481P6PBPPPPPPRN1QKBNRb": [
     "Chess Opening Theory/1. b3/1...d5/2. Bb2"
   ],
+  "rnbqkbnrppp1pppp83p481P3N2P1PPPPPPRNBQKB1Rb": [
+    "Chess Opening Theory/1. b3/1...d5/2. Nf3"
+  ],
+  "rnbqkbnrpp2pppp82pp481P3N2P1PPPPPPRNBQKB1Rw": [
+    "Chess Opening Theory/1. b3/1...d5/2. Nf3/2...c5"
+  ],
+  "rnbqkbnrpp2pppp82pp481P2PN2P1PP1PPPRNBQKB1Rb": [
+    "Chess Opening Theory/1. b3/1...d5/2. Nf3/2...c5/3. e3",
+    "Chess Opening Theory/1. Nf3/1...d5/2. e3/2...c5/3. b3"
+  ],
   "rnbqkbnrpppp1ppp84p381P6P1PPPPPPRNBQKBNRw": [
     "Chess Opening Theory/1. b3/1...e5"
   ],

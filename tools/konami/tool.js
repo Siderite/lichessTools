@@ -41,7 +41,6 @@
     index = 0;
     code = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'KeyB', 'KeyA'];
     keyCheck = (ev) => {
-      const lt = this.lichessTools;
       if (ev.code == this.code[this.index]) {
         this.index++;
         if (this.index > 7) ev.preventDefault();
@@ -59,7 +58,6 @@
 
     async start() {
       const lt = this.lichessTools;
-      const $ = lt.$;
       const value = lt.currentOptions.getValue('konami');
       lt.global.document.removeEventListener('keydown', this.keyCheck, { capture: true });
       if (!value) return;
