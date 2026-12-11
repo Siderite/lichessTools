@@ -401,6 +401,25 @@ chapters.
 - [ ] **T6.11 Time alert.** Test the time thresholds + *Sound alert* + *Read seconds when less than 6*
       + *Alert when behind on time*. Expected: alerts fire at the configured times.
 - [ ] **T6.12 Player lag indicators.** Test *bars* / *chart*. Expected: lag is shown for players.
+      Then, in a live game, test *Keep player lag indicators in Zen mode* and *Keep online status
+      indicators in Zen mode* (both default **No**), pressing Zen's own toggle to compare:
+      - both **No**: Zen looks exactly as without the extension (no player rows, no status dot, no bars);
+      - lag only, *bars*: one row per player at the usual place, bars at the left, no name, rating,
+        flair or lichess signal; *chart*: the canvas there instead, its hover zoom still working;
+        hovering the bars shows the "ping …ms/latency …ms" tooltip, and clicking or middle-clicking
+        them does nothing (the opponent's profile must not open); Tab to the player link (its name is
+        hidden) and press Enter — nothing opens; right-click → *Open link in new tab* still works.
+        Before pressing Zen, hover the opponent's name so lichess's user info box loads; then in Zen
+        move the mouse onto the kept bars and chart — the info box must not appear, the tooltip still must;
+      - online only: just the status dot, tooltip *Joined the game* / *Left the game*; against a patron
+        opponent (or a patron account), Zen shows the plain dot, not the wings, in the generic colour —
+        outside Zen the wings are back;
+      - both: dot then indicator together at the left, `[status][lag]`;
+      - *Keep player lag indicators in Zen mode* **Yes** while *Player lag indicators* is **None**:
+        still no rows in Zen (there is no indicator to keep);
+      - check the same on a narrow window / phone-sized viewport, where lichess puts the clock and the
+        player row in the same grid cell, and confirm the clock still reads correctly and the row does
+        not overlap it.
 - [ ] **T6.13 Player warning alert.** Test *Disconnect rate*, *Time control discrepancies*, *Highest
       rating*. Expected: a warning appears on opponents matching the criteria.
 - [ ] **T6.14 Hide score tally crosstable.** Expected: the crosstable score tally is hidden during play.
