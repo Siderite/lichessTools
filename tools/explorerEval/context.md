@@ -59,6 +59,7 @@ Adds a `th`/`td` column with class `lichessTools-showBrilliancy` to `table.moves
 Partial credit below a type's interval comes from `_fit()`, and `_fit()` collapses to 0 when an essential principle of the type (see `necessaryPrinciples()`) is a hard 0 in `values` — `1.e4` gives up nothing so `sacrifice` is 0 and every sacrifice type scores 0, and a capture is not a quiet move so the quiet type scores 0. An essential principle at 0 also means the weighted average cannot reach the interval, so this never hides a type that actually applies; the gradient stays for moves whose sacrifice is real but incomplete (Explorer counts for a clearly inferior move also give `bestMove` = 0, which zeroes those types the same way). `multiPv` is never passed to the analyzer, so `onlyMove` and `regainsMaterial` stay null and the `combination` type never applies.
 
 The san for the analyzer comes from ChessOps (`co.san.makeSan` over the node FEN position). Moves are computed inside a `brilliancyBudget` ms time budget per pass (50 ms); rows left over continue on the next animation frame through `lt.requestAF`. Results are cached in `brilliancyCache` (MaxSizedMap 500) keyed by fen + san + the two evals, so redraws stay cheap. `lichessTools-brilliancy-brilliant` is toggled on the cell when the score is brilliant.
+The two evals fed to the analyzer are the number the evaluation column already shows: `rowEval()` takes the value `showEvaluations` stamped on the explorer item (`mate` over `cp`) and falls back to the Explorer counts only for a row that carries no such number. A row whose move value came from the counts gets `lichessTools-brilliancy-stats` on its cell, so that value draws at opacity 0.8 - the counts of a crowded opening say nothing about a single move, while a ChessDb, cloud, computer-eval or engine number does.
 
 ### Cache System
 
@@ -78,6 +79,8 @@ The san for the analyzer comes from ChessOps (`co.san.makeSan` over the node FEN
 - `showEvaluations(result)` → displays evaluation text/classes/titles on moves
 - `showSPOA()` → calculates and displays SPOA on game tables
 - `wdlToEval(item)` → Explorer counts to `{ cp }`
+- `shownEval(item)` → the `{ cp }`/`{ mate }` value `showEvaluations` stamped on the explorer item, null when the row has none
+- `rowEval(item)` → `{ eval, fromStats }`: the shown value first, the Explorer counts only as the fallback
 - `computeBrilliancy(fen, san, evalBefore, evalAfter, co)` → cached UberBrilliance score + the types whose interval holds
 - `showBrilliancy()` → adds the GemStone column with the brilliancy score per explorer move
 - `doEvaluation()` → fetches ChessDb/Lichess/ceval data, caches results

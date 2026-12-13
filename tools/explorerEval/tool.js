@@ -113,6 +113,7 @@
       const orientation = analysis.getOrientation() == 'black' ? -1 : 1;
       $('section.explorer-box table.moves.lichessTools-evalTable').remove();
       if (lt.isGamePlaying()) return;
+
       const isError = analysis.explorer.failing();
       let container = $('section.explorer-box table.moves');
       const tablebase = $('section.explorer-box table.tablebase');
@@ -296,8 +297,11 @@
             case this.engineRank: title = trans.pluralSame('fromEngineTitle', move.depth); break;
           }
 
-          explorerItem.cp = move.cp;
-          explorerItem.mate = move.mate;
+          if (explorerItem.cp != move.cp || explorerItem.mate != move.mate) {
+            explorerItem.cp = move.cp;
+            explorerItem.mate = move.mate;
+            this.showBrilliancyDebounced();
+          }
 
           if (total >= 100) {
             const moveCp = LiChessTools.ChessMetrics.getCentipawnOnlyValue(move);
@@ -314,8 +318,11 @@
             title = trans.noarg('fromStatsTitle');
             text = (cp / 100).toFixed(decimals);
           }
-          explorerItem.cp = cp;
-          explorerItem.mate = undefined;
+          if (explorerItem.cp != cp || !explorerItem.mate) {
+            explorerItem.cp = cp;
+            explorerItem.mate = undefined;
+            this.showBrilliancyDebounced();
+          }
         }
 
         $('td.lichessTools-explorerEval', e)
@@ -538,6 +545,7 @@
                 existingMove.depth = nm.depth;
                 existingMove.cp = nm.cp;
                 existingMove.mate = nm.mate;
+                this.showBrilliancyDebounced();
               }
             } else {
               result.moves.push(nm);
@@ -560,6 +568,7 @@
               existingMove.cp = p.cp;
               existingMove.mate = p.mate;
               existingMove.rank = null;
+              this.showBrilliancyDebounced();
             }
           } else {
             result.moves.push({
@@ -712,6 +721,7 @@
             existing.cp = cp;
             existing.mate = mate;
             existing.rank = this.engineRank;
+            this.showBrilliancyDebounced();
           } else {
             result.moves.push({
               depth: depth,
@@ -921,6 +931,20 @@
       return { cp };
     };
 
+    // The number the evaluation column shows for the row; the Explorer counts only cover a row with no such value.
+    shownEval = (item) => {
+      if (!item) return null;
+      const number = (v) => typeof v === 'number' && Number.isFinite(v);
+      if (number(item.mate)) return { mate: item.mate };
+      if (number(item.cp)) return { cp: item.cp };
+      return null;
+    };
+    rowEval = (item) => {
+      const shown = this.shownEval(item);
+      if (shown) return { eval: shown, fromStats: false };
+      return { eval: this.wdlToEval(item), fromStats: !!item };
+    };
+
     brilliancyKey = (fen, san, evalBefore, evalAfter) => fen + ' ' + san + ' ' + (evalBefore.cp ?? evalBefore.mate) + '/' + (evalAfter.cp ?? evalAfter.mate);
 
     computeBrilliancy = (fen, san, evalBefore, evalAfter, co) => {
@@ -947,9 +971,12 @@
       return result;
     };
 
-    setBrilliancy = (elem, result, trans) => {
+    setBrilliancy = (elem, result, trans, fromStats) => {
       if (result?.score == null || result.score <= 0) {
-        elem.textSafe('').removeAttrSafe('title').toggleClassSafe('lichessTools-brilliancy-brilliant', false);
+        elem
+          .textSafe('').removeAttrSafe('title')
+          .toggleClassSafe('lichessTools-brilliancy-brilliant', false)
+          .toggleClassSafe('lichessTools-brilliancy-stats', false);
         return;
       }
       const types = result.types?.length
@@ -958,7 +985,8 @@
       elem
         .textSafe(trans.pluralSame('brilliancyText', result.score.toFixed(1)))
         .attr('title', trans.pluralSame('brilliancyTitle', result.score) + types)
-        .toggleClassSafe('lichessTools-brilliancy-brilliant', !!result.isBrilliant);
+        .toggleClassSafe('lichessTools-brilliancy-brilliant', !!result.isBrilliant)
+        .toggleClassSafe('lichessTools-brilliancy-stats', !!fromStats);
     };
 
     showBrilliancy = async () => {
@@ -980,7 +1008,7 @@
         return;
       }
       const fen = analysis.node.fen;
-      const evalBefore = this.wdlToEval(current);
+      const evalBefore = this.rowEval(current).eval;
       if (!evalBefore) return;
       const co = await lt.chessops();
       if (!co) return;
@@ -998,9 +1026,9 @@
         const uci = $(e).attr('data-uci');
         const elem = $('td.lichessTools-showBrilliancy', e);
         if (!uci || !elem.length) return;
-        const evalAfter = this.wdlToEval(explorerMoves.find(m => m.uci == uci));
-        if (!evalAfter) return;
-        tasks.push({ uci, elem, evalAfter });
+        const after = this.rowEval(explorerMoves.find(m => m.uci == uci));
+        if (!after.eval) return;
+        tasks.push({ uci, elem, evalAfter: after.eval, fromStats: after.fromStats });
       });
       const started = lt.global.performance.now();
       let unfinished = false;
@@ -1017,7 +1045,7 @@
           || lt.global.performance.now() - started < this.brilliancyBudget) {
           const result = this.computeBrilliancy(fen, san, evalBefore, task.evalAfter, co);
           if (result?.score > 0) shown++;
-          this.setBrilliancy(task.elem, result, trans);
+          this.setBrilliancy(task.elem, result, trans, task.fromStats);
         } else {
           unfinished = true;
         }

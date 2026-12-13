@@ -144,3 +144,7 @@ body.lichessTools .explorer-box .moves td.lichessTools-brilliancy-brilliant {
   color: var(--c-good);
   font-weight: bold;
 }
+
+body.lichessTools .explorer-box .moves td.lichessTools-brilliancy-stats {
+  opacity: 0.8;
+}
