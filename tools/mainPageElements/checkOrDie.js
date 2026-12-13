@@ -82,7 +82,7 @@
       this.dlg = null;
       this.miniBoardRefreshed = false;
 
-      const state = await this.getState();
+      const state = await this.getState(true);
       const puzzle = this.currentPuzzle(state) || state.puzzles.at(-1);
       if (!puzzle) return;
       this.state = state;
@@ -141,15 +141,24 @@
       this.mainPageElements?.addCheckOrDie?.();
     };
 
-    getState = async () => {
+    getState = async (forceCheck) => {
       const lt = this.lichessTools;
       let state = lt.storage.get(this.stateKey);
-      const current = new lt.global.Date().toLocaleDateString('en-CA');
-      if (state?.date == current) return state;
+      let current = lt.api.knightmares.getDateKey();
 
       let daily;
+      if (forceCheck) {
+        try {
+          daily = await lt.api.knightmares.getDailyNoCache();
+          current = daily?.day;
+        } catch (e) {
+          lt.global.console.warn('Knightmares daily fetch failed', e);
+        }
+      }
+
+      if (state?.date == current) return state;
       try {
-        daily = await lt.api.knightmares.getDaily();
+        daily ||= await lt.api.knightmares.getDaily();
       } catch (e) {
         lt.global.console.warn('Knightmares daily fetch failed', e);
       }
@@ -273,6 +282,8 @@
         lt.global.console.warn('Check or Die board failed', e);
         return false;
       }
+
+      $('<div class="knight">').appendTo(this.boardElem);
       return true;
     };
 
@@ -347,6 +358,10 @@
       } else {
         this.updateRules();
       }
+      const solved = this.puzzle?.solved;
+      $(this.dlg)
+        .toggleClass('success',solved===true)
+        .toggleClass('fail',solved===false);
     };
 
     finishPuzzle = async () => {
@@ -362,10 +377,10 @@
       this.puzzle.solved = result?.solved ?? false;
       this.puzzle.completed = true;
       this.saveState();
-      await this.puzzleEnd(result);
+      await this.puzzleEnd();
     };
 
-    puzzleEnd = async (result) => {
+    puzzleEnd = async () => {
       const lt = this.lichessTools;
       const $ = lt.$;
       const trans = lt.translator;
@@ -390,9 +405,9 @@
       });
       this.buttonsElem.append(nextButton);
 
-      const solved = !!this.puzzle?.solved;
+      const solved = this.puzzle?.solved;
       const resultButton = $((solved ? '<a class="button button--good">' : '<a class="button button--bad">'))
-        .attr('href', solved ? this.websiteUrl : this.solutionUrl)
+        .attr('href', (solved ? this.websiteUrl : this.solutionUrl)+'?lt_id='+lt.api.knightmares.getId())
         .attr('target', '_blank')
         .text(trans.noarg(solved ? 'checkOrDieWebsiteButtonText' : 'seeSolutionButtonText'));
       this.buttonsElem.append(resultButton);

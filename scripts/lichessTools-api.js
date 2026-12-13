@@ -1074,16 +1074,17 @@
       knightmares = {
         baseUrl: 'https://api.knightmareschess.com/v1/cod',
         idKey: 'LiChessTools.knightmaresId',
+        getDateKey() { return new Date().toISOString().slice(0, 10); },
         getId() {
           const lt = this.lichessTools;
-          const current = new Date().toLocaleDateString('en-CA');
+          const current = this.getDateKey();
           const stored = lt.storage.get(this.idKey);
           if (stored?.id && stored.date === current) return stored.id;
           const id = lt.randomToken();
           lt.storage.set(this.idKey, { date: current, id });
           return id;
         },
-        async getDaily() {
+        async getDailyNoCache() {
           const lt = this.lichessTools;
           const id = this.getId();
           const url = this.baseUrl + '/daily?lt_id=' + id;
@@ -1097,6 +1098,9 @@
             throw new Error('Knightmares daily fetch failed '+url+' '+(result?.err||''));
           }
           return lt.global.JSON.parse(result.text);
+        },
+        async getDaily() {
+          return this.getDailyNoCache();
         },
         async submitDaily(step, line) {
           const lt = this.lichessTools;

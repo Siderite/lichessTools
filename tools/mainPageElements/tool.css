@@ -284,19 +284,29 @@ body.lichessTools .lichessTools-checkOrDie .bottom {
   font-style: italic;
 }
 
+body.lichessTools dialog.lichessTools-checkOrDieDialog .dialog-header {
+    border-radius: var(---ui-roundness) var(---ui-roundness) 0 0;
+}
+
 body.lichessTools dialog.lichessTools-checkOrDieDialog .dialog-content {
   position: relative;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  border-radius: 0;
 }
 
 body.lichessTools dialog.lichessTools-checkOrDieDialog .board {
+  position: relative;
   width: 400px;
   height: 400px;
   max-width: 90vw;
   max-height: 90vw;
   aspect-ratio: 1;
+}
+
+body.lichessTools dialog.lichessTools-checkOrDieDialog cg-board {
+  border-radius: 0;
 }
 
 body.lichessTools dialog.lichessTools-checkOrDieDialog .buttons {
@@ -327,3 +337,39 @@ body.lichessTools dialog.lichessTools-checkOrDieDialog .rules {
   opacity: .8;
 }
 
+body.lichessTools dialog.lichessTools-checkOrDieDialog div.knight {
+  background-image: url('https://ownchess.app/cod/cocky.webp');
+  animation: cod-sway 2.4s ease-in-out infinite;
+  transform-origin: center bottom;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.3;
+}
+
+body.lichessTools dialog.lichessTools-checkOrDieDialog.success div.knight {
+  background-image: url('https://ownchess.app/cod/beaten.webp');
+  animation: none;
+}
+
+body.lichessTools dialog.lichessTools-checkOrDieDialog.fail div.knight {
+  background-image: url('https://ownchess.app/cod/laugh.webp');
+  transform-origin: center center;
+  animation: cod-laugh .33s ease-in-out infinite;;
+}
+
+@keyframes cod-sway {
+  0%, 100% {
+    transform: rotate(-1.6deg);
+  }
+  50% {
+    transform: rotate(1.6deg);
+  }
+}
+
+@keyframes cod-laugh {
+  50% {
+    transform: translateY(-2.4%) rotate(-2deg);
+  }
+}
