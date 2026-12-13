@@ -42,3 +42,25 @@ body.lichessTools div.round__app canvas.lichessTools-playerLag:hover {
   position: relative;
   z-index: 1;
 }
+
+/* Zen hides the player row; show it when it holds a lag indicator, with nothing else visible or clickable */
+body.lichessTools.zenable.zen div.round__app .ruser:has(.lichessTools-playerLag) {
+  display: flex;
+}
+
+body.lichessTools.zenable.zen div.round__app .ruser:has(.lichessTools-playerLag) > :not(a.user-link) {
+  display: none;
+}
+
+body.lichessTools.zenable.zen div.round__app .ruser:has(.lichessTools-playerLag) > a.user-link {
+  font-size: 0;
+  pointer-events: none;
+}
+
+body.lichessTools.zenable.zen div.round__app signal.lichessTools-playerLag {
+  font-size: 0.96rem;
+}
+
+body.lichessTools.zenable.zen div.round__app canvas.lichessTools-playerLag {
+  font-size: 1.2rem;
+}

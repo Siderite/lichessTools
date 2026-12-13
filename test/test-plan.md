@@ -400,7 +400,8 @@ chapters.
       on any tab; a manual toggle is available.
 - [ ] **T6.11 Time alert.** Test the time thresholds + *Sound alert* + *Read seconds when less than 6*
       + *Alert when behind on time*. Expected: alerts fire at the configured times.
-- [ ] **T6.12 Player lag indicators.** Test *bars* / *chart*. Expected: lag is shown for players.
+- [ ] **T6.12 Player lag indicators.** Test *bars* / *chart*. Expected: lag is shown for players,
+      also in Zen mode.
 - [ ] **T6.13 Player warning alert.** Test *Disconnect rate*, *Time control discrepancies*, *Highest
       rating*. Expected: a warning appears on opponents matching the criteria.
 - [ ] **T6.14 Hide score tally crosstable.** Expected: the crosstable score tally is hidden during play.
