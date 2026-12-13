@@ -54,6 +54,7 @@
         lt.cache.memoizeAsyncFunction(lt.api.lichessladders, 'getUserLadder', { persist: 'session', interval: 60 * 1000, minTime: 1000 });
         lt.cache.memoizeAsyncFunction(lt.api.wikiBooks, 'getWiki', { persist: 'session', interval: 3600 * 1000 });
         lt.cache.memoizeAsyncFunction(lt.api.quotes, 'getRandomQuotes', { persist: 'session', interval: 3600 * 1000 });
+        lt.cache.memoizeAsyncFunction(lt.api.knightmares, 'getDaily', { persist: 'session', interval: 10 * 60 * 1000 });
       }
 
       walkPaged = async (getPage, startPage = 1, count = 1000) => {
@@ -1067,6 +1068,57 @@
             throw new Error('Could not get the data URL for '+fen);
           }
           return lt.net.json(data.dataUrl);
+        }
+      };
+
+      knightmares = {
+        baseUrl: 'https://api.knightmareschess.com/v1/cod',
+        idKey: 'LiChessTools.knightmaresId',
+        getId() {
+          const lt = this.lichessTools;
+          const current = new Date().toLocaleDateString('en-CA');
+          const stored = lt.storage.get(this.idKey);
+          if (stored?.id && stored.date === current) return stored.id;
+          const id = lt.randomToken();
+          lt.storage.set(this.idKey, { date: current, id });
+          return id;
+        },
+        async getDaily() {
+          const lt = this.lichessTools;
+          const id = this.getId();
+          const url = this.baseUrl + '/daily?lt_id=' + id;
+          const result = await lt.comm.fetchText(url, {
+            cache: 'no-store',
+            headers: {
+              accept: 'application/json'
+            }
+          });
+          if (!result?.text) {
+            throw new Error('Knightmares daily fetch failed '+url+' '+(result?.err||''));
+          }
+          return lt.global.JSON.parse(result.text);
+        },
+        async submitDaily(step, line) {
+          const lt = this.lichessTools;
+          const id = this.getId();
+          const url = this.baseUrl + '/daily?lt_id=' + id;
+          const data = await lt.comm.send({
+            type: 'fetchText',
+            options: {
+              url,
+              method: 'POST',
+              cache: 'no-store',
+              headers: {
+                'content-type': 'application/json'
+              },
+              body: lt.global.JSON.stringify({ step, line }),
+              retries: 1
+            }
+          }, null, 15000);
+          if (!data?.text) {
+            throw new Error('Knightmares submission failed for '+url+' '+(data?.err||''));
+          }
+          return lt.global.JSON.parse(data.text);
         }
       };
 

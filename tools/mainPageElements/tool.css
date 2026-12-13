@@ -239,7 +239,6 @@ body.lichessTools .lobby__table .lichessTools-recentGames a.game.crazyhouse:befo
   content: var(--icon-Crazyhouse);
 }
 
-
 body.lichessTools .lobby__table .lichessTools-recentGames a.moreGames {
   align-self: end;
   margin-right: 3em;
@@ -273,3 +272,58 @@ body.lichessTools .lichessTools-countersPie {
     #437047 100%
   );
 }
+
+body.lichessTools main.lobby > .lichessTools-checkOrDie {
+  grid-area: puzzle;
+}
+
+body.lichessTools .lichessTools-checkOrDie .bottom {
+  display: flex;
+  justify-content: space-evenly;
+  color: var(--c-font-clear);
+  font-style: italic;
+}
+
+body.lichessTools dialog.lichessTools-checkOrDieDialog .dialog-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+body.lichessTools dialog.lichessTools-checkOrDieDialog .board {
+  width: 400px;
+  height: 400px;
+  max-width: 90vw;
+  max-height: 90vw;
+  aspect-ratio: 1;
+}
+
+body.lichessTools dialog.lichessTools-checkOrDieDialog .buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  justify-content: center;
+  min-height: 2rem;
+}
+
+body.lichessTools dialog.lichessTools-checkOrDieDialog .button--disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+body.lichessTools dialog.lichessTools-checkOrDieDialog .button--good {
+  background: var(--c-good);
+  color: var(--c-over);
+}
+
+body.lichessTools dialog.lichessTools-checkOrDieDialog .button--bad {
+  background: var(--c-bad);
+  color: var(--c-over);
+}
+
+body.lichessTools dialog.lichessTools-checkOrDieDialog .rules {
+  font-size: .85em;
+  opacity: .8;
+}
+

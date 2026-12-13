@@ -16,7 +16,8 @@
     "https://lichess.dev/*",
     "https://testy.lichess.dev/*",
     "https://*.lichessladders.com/*",
-    "https://api.chess-insights.app/*"
+    "https://api.chess-insights.app/*",
+    "https://api.knightmareschess.com/*"
   ],
   "content_scripts": [{
       "js": [
@@ -172,6 +173,7 @@
         "tools/autoUnselectPiece/tool.js",
         "tools/studyFlairs/tool.js",
         "tools/mainPageElements/tool.js",
+        "tools/mainPageElements/checkOrDie.js",
         "tools/resizeExplorer/tool.js",
         "tools/soundOptions/tool.js",
         "tools/muteOwnMoves/tool.js",

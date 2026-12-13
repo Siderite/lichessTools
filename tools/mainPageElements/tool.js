@@ -1,5 +1,7 @@
 (() => {
   class MainPageElementsTool extends LiChessTools.Tools.ToolBase {
+    dependencies = ['Dialog', 'ChessOps'];
+
 
     preferences = [
       {
@@ -10,7 +12,7 @@
           'side', 'side_streams', 'side_spotlights', 'side_timeline', 
           'app','app_bullet','app_blitz','app_rapid','app_classical',
           'table', 'tv', 'blog', 'puzzle', 'support', 'feed', 'tours', 
-          'about', 'extraCounters', 'recentGames'],
+          'about', 'extraCounters', 'recentGames','checkOrDie'],
         defaultValue: 'side, side_streams, side_spotlights, side_timeline,'+ 
           'app, app_bullet, app_blitz, app_rapid, app_classical,'+
           'table, tv, blog, puzzle, support, feed, tours,'+ 
@@ -42,6 +44,7 @@
         'mainPageElements.app_classical': 'Play:classical',
         'mainPageElements.extraCounters': 'Extra counters',
         'mainPageElements.recentGames': 'Recent games',
+        'mainPageElements.checkOrDie': 'Check or Die puzzle',
         'totalGamesPlayed': 'Total games: %s',
         'yearGamesPlayed': 'Games this year: %s',
         'monthGamesPlayed': 'Games this month: %s',
@@ -54,7 +57,15 @@
         'countersPieTitle': `Time controls last month ($mode):
   Bullet: $bullet%
   Fast: $fast%
-  Slow: $slow%`
+  Slow: $slow%`,
+        'checkOrDieText': 'Check or Die',
+        'checkOrDieManualTitle': 'LiChess Tools - Lobby page elements manual (EN)',
+        'checkOrDiePlayTitle': 'LiChess Tools - Check or Die puzzle',
+        'checkOrDieDialogTitle': 'Check or Die',
+        'nextPuzzleButtonText': 'Next puzzle',
+        'checkOrDieWebsiteButtonText': 'Check or Die website',
+        'seeSolutionButtonText': 'See solution',
+        'checkOrDieRulesText': 'Mate with only checks in %s moves'
       },
       'ro-RO': {
         'options.appearance': 'Aspect',
@@ -78,6 +89,7 @@
         'mainPageElements.app_classical': 'Joc:clasic',
         'mainPageElements.extraCounters': 'Contoare \u00een plus',
         'mainPageElements.recentGames': 'Jocuri recente',
+        'mainPageElements.checkOrDie': 'Puzzle Check or Die',
         'totalGamesPlayed': 'Total jocuri: %s',
         'yearGamesPlayed': 'Jocuri anul acesta: %s',
         'monthGamesPlayed': 'Jocuri luna aceasta: %s',
@@ -90,7 +102,15 @@
         'countersPieTitle': `Controale timp luna trecut\u0103 ($mode):
   Bullet: $bullet%
   Rapide: $fast%
-  \u00e2ncete: $slow%`
+  \u00e2ncete: $slow%`,
+        'checkOrDieText': 'Check or Die',
+        'checkOrDieManualTitle': 'LiChess Tools - manual pentru Elemente pagin\u0103 principal\u0103 (EN)',
+        'checkOrDiePlayTitle': 'LiChess Tools - puzzle Check or Die',
+        'checkOrDieDialogTitle': 'Check or Die',
+        'nextPuzzleButtonText': 'Urm\u0103torul puzzle',
+        'checkOrDieWebsiteButtonText': 'Pagina Check or Die',
+        'seeSolutionButtonText': 'Vezi solu\u0163ia',
+        'checkOrDieRulesText': 'D\u0103 mat doar cu \u015furi \u00een %s mut\u0103ri'
       }
     }
 
@@ -114,7 +134,9 @@
       } else {
         const grid = this.initialGrid.replace(/[a-z]+/g, t => {
           const ft = t === 'timeline' ? 'side' : t;
-          const res = this.options[ft] || (ft == 'side' && $('.lichessTools-pins *,.lichessTools-dailyQuote.side').length)
+          const res = this.options[ft]
+                        || (ft == 'side' && $('.lichessTools-pins *,.lichessTools-dailyQuote.side').length)
+                        || (ft == 'puzzle' && this.options.checkOrDie)
             ? t
             : (ft == 'tv' && !this.options.tv ? 'side' :  '.').padEnd(t.length, ' ');
           return res;
@@ -152,88 +174,107 @@
           }
         }
 
-        $('.lichessTools-recentGames').remove();
-        const userId = lt.getUserId();
-        if (userId && this.options.recentGames) {
-          const playAgainstComputerTitle = trans.noarg('playAgainstComputer');
-          if (!playAgainstComputerTitle) {
-            lt.global.console.warn('Could not determine playAgainstComputer translation string!');
-          }
-          $('button.lobby__start__button--ai').attr('title',playAgainstComputerTitle);
-          const container = $('<div class="lichessTools-recentGames">')
-            .append($('<div class="header">').text(trans.noarg('recentGamesHeaderText')));
+        this.addRecentGames();
 
-          const results = [];
-          const games = await lt.api.game.getUserGamesJson(userId,{ moves: false, max: 8 });
-          games.sort((g1,g2)=>(g2.lastMoveAt || g2.createdAt) - (g1.lastMoveAt || g1.createdAt));
-          for (const game of games) {
-            const id = game.id
-            const variant = game.variant;
-            const variantClass = variant
-              ? variant.toLowerCase()
-              : 'standard';
-            let timeControlClass =  game.perf;
-            const white = game.players?.white?.aiLevel
-              ? trans.pluralSame('AiGameText',game.players.white.aiLevel)
-              : game.players?.white?.user?.name;
-            const black = game.players?.black?.aiLevel
-              ? trans.pluralSame('AiGameText',game.players.black.aiLevel)
-              : game.players?.black?.user?.name;
-            const userWhite = game.players?.white?.user?.id == userId;
-            const opponentId = userWhite ? black : white;
-            const [opponentRating, yourRating, deltaRating] = userWhite 
-              ? [+game.players?.black?.rating || '',+game.players?.white?.rating || '',+game.players?.white?.ratingDiff || '']
-              : [+game.players?.white?.rating || '',+game.players?.black?.rating || '',+game.players?.black?.ratingDiff || ''];
-            const href = '/game/' + id + (userWhite?'':'/black');
-            const winner = game.winner;
-            let resultClass = '';
-            if (winner === 'white') resultClass = userWhite?'win':'loss';
-            if (winner === 'black') resultClass = userWhite?'loss':'win';
-            results.push({
-             href,
-             variantClass,
-             timeControlClass,
-             opponentId,
-             opponentRating,
-             resultClass,
-             userWhite,
-             yourRating,
-             deltaRating
-            });
-          }
-
-          const users = await lt.api.user.getUsers([...new Set(results.map(r=>r.opponentId).filter(id=>id))]);
-          for (const result of results) {
-            const user = users.find(u=>u.id == result.opponentId);
-            if (user) {
-              result.opponentName = (user.title?user.title+' ':'') + user.username;
-            }
-            const name = result.opponentName || result.opponentId;
-            let titleText='';
-            if (result.yourRating) titleText+=result.yourRating;
-            if (result.deltaRating) {
-              titleText+=' ('+(result.deltaRating>0?'+':'')+result.deltaRating+')';
-            }
-            $('<a class="game">')
-              .attr('title',titleText)
-              .addClass(result.variantClass)
-              .addClass(result.resultClass)
-              .addClass(result.timeControlClass)
-              .toggleClass('white',result.userWhite)
-              .attr('href',result.href)
-              .append($('<span>').text(name+(result.opponentRating?' '+result.opponentRating:'')))
-              .appendTo(container)
-              .each((i,e)=>lichess.powertip?.manualGame(e));
-          }
-          $('<a class="moreGames">')
-            .attr('href',`https://lichess.org/@/${userId}/search#games`)
-            .text(trans.noarg('moreGamesText'))
-            .appendTo(container);
-
-          container
-            .insertAfter('.lobby__start')
-        }
+        this.addCheckOrDie();
       }
+    };
+
+    addRecentGames = async ()=>{
+      const lt = this.lichessTools;
+      const lichess = lt.lichess;
+      const trans = lt.translator;
+      const $ = lt.$;
+      $('.lichessTools-recentGames').remove();
+      const userId = lt.getUserId();
+      if (!userId || !this.options.recentGames) return;
+
+      const playAgainstComputerTitle = trans.noarg('playAgainstComputer');
+      if (!playAgainstComputerTitle) {
+        lt.global.console.warn('Could not determine playAgainstComputer translation string!');
+      }
+      $('button.lobby__start__button--ai').attr('title',playAgainstComputerTitle);
+      const container = $('<div class="lichessTools-recentGames">')
+        .append($('<div class="header">').text(trans.noarg('recentGamesHeaderText')));
+
+      const results = [];
+      const games = await lt.api.game.getUserGamesJson(userId,{ moves: false, max: 8 });
+      games.sort((g1,g2)=>(g2.lastMoveAt || g2.createdAt) - (g1.lastMoveAt || g1.createdAt));
+      for (const game of games) {
+        const id = game.id
+        const variant = game.variant;
+        const variantClass = variant
+          ? variant.toLowerCase()
+          : 'standard';
+        let timeControlClass =  game.perf;
+        const white = game.players?.white?.aiLevel
+          ? trans.pluralSame('AiGameText',game.players.white.aiLevel)
+          : game.players?.white?.user?.name;
+        const black = game.players?.black?.aiLevel
+          ? trans.pluralSame('AiGameText',game.players.black.aiLevel)
+          : game.players?.black?.user?.name;
+        const userWhite = game.players?.white?.user?.id == userId;
+        const opponentId = userWhite ? black : white;
+        const [opponentRating, yourRating, deltaRating] = userWhite 
+          ? [+game.players?.black?.rating || '',+game.players?.white?.rating || '',+game.players?.white?.ratingDiff || '']
+          : [+game.players?.white?.rating || '',+game.players?.black?.rating || '',+game.players?.black?.ratingDiff || ''];
+        const href = '/game/' + id + (userWhite?'':'/black');
+        const winner = game.winner;
+        let resultClass = '';
+        if (winner === 'white') resultClass = userWhite?'win':'loss';
+        if (winner === 'black') resultClass = userWhite?'loss':'win';
+        results.push({
+         href,
+         variantClass,
+         timeControlClass,
+         opponentId,
+         opponentRating,
+         resultClass,
+         userWhite,
+         yourRating,
+         deltaRating
+        });
+      }
+
+      const users = await lt.api.user.getUsers([...new Set(results.map(r=>r.opponentId).filter(id=>id))]);
+      for (const result of results) {
+        const user = users.find(u=>u.id == result.opponentId);
+        if (user) {
+          result.opponentName = (user.title?user.title+' ':'') + user.username;
+        }
+        const name = result.opponentName || result.opponentId;
+        let titleText='';
+        if (result.yourRating) titleText+=result.yourRating;
+        if (result.deltaRating) {
+          titleText+=' ('+(result.deltaRating>0?'+':'')+result.deltaRating+')';
+        }
+        $('<a class="game">')
+          .attr('title',titleText)
+          .addClass(result.variantClass)
+          .addClass(result.resultClass)
+          .addClass(result.timeControlClass)
+          .toggleClass('white',result.userWhite)
+          .attr('href',result.href)
+          .append($('<span>').text(name+(result.opponentRating?' '+result.opponentRating:'')))
+          .appendTo(container)
+          .each((i,e)=>lichess.powertip?.manualGame(e));
+      }
+      $('<a class="moreGames">')
+        .attr('href',`https://lichess.org/@/${userId}/search#games`)
+        .text(trans.noarg('moreGamesText'))
+        .appendTo(container);
+
+      container
+        .insertAfter('.lobby__start')
+      
+    };
+
+
+    addCheckOrDie = async ()=>{
+      const CheckOrDieClass = this.constructor.CheckOrDie;
+      if (!CheckOrDieClass) return;
+      if (!this.checkOrDie) this.checkOrDie = new CheckOrDieClass(this);
+      await this.checkOrDie.add();
     };
 
     addPieChart = async (container)=>{
@@ -378,13 +419,14 @@
         about: lt.isOptionSet(value, 'about'),
         extraCounters: lt.isOptionSet(value, 'extraCounters'),
         recentGames: lt.isOptionSet(value, 'recentGames'),
+        checkOrDie: lt.isOptionSet(value, 'checkOrDie'),
         get allSet() {
           return this.side && this.app && this.app_all && this.table && this.tv && this.blog &&
-            this.puzzle && this.support && this.feed && this.tours && this.about;
+            this.puzzle && this.support && this.feed && this.tours && this.about && this.extraCounters && this.recentGames && this.checkOrDie;
         },
         get noneSet() {
           return !this.side && !this.app && !this.table && !this.tv && !this.blog &&
-            !this.puzzle && !this.support && !this.feed && !this.tours && !this.about;
+            !this.puzzle && !this.support && !this.feed && !this.tours && !this.about && !this.extraCounters && !this.recentGames && !this.checkOrDie;
         }
       };
       if (!this.options.side_streams && !this.options.side_spotlights && !this.options.side_timeline) {

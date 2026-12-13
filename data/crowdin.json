@@ -1530,7 +1530,16 @@
     "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
     "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
     "rosenScanBusyText": "Already scanning in another tab",
-    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later",
+    "mainPageElements.checkOrDie": "Check or Die puzzle",
+    "checkOrDieText": "Check or Die",
+    "checkOrDieManualTitle": "LiChess Tools - Lobby page elements manual (EN)",
+    "checkOrDiePlayTitle": "LiChess Tools - Check or Die puzzle",
+    "checkOrDieDialogTitle": "Check or Die",
+    "nextPuzzleButtonText": "Next puzzle",
+    "checkOrDieWebsiteButtonText": "Check or Die website",
+    "seeSolutionButtonText": "See solution",
+    "checkOrDieRulesText": "Mate with only checks in %s moves"
   },
   "zh-CN": {
     "LiChess Tools": "LiChess Tools",
@@ -3063,7 +3072,16 @@
     "rosenScanProgressText": "Rosen 奖杯：%1$s / %2$s 场对局",
     "rosenScanStopTitle": "LiChess Tools - 点击停止扫描",
     "rosenScanBusyText": "已在其他标签页中扫描",
-    "rosenScanErrorText": "Rosen 奖杯：扫描失败，请稍后重试"
+    "rosenScanErrorText": "Rosen 奖杯：扫描失败，请稍后重试",
+    "mainPageElements.checkOrDie": "Check or Die puzzle",
+    "checkOrDieText": "Check or Die",
+    "checkOrDieManualTitle": "LiChess Tools - Lobby page elements manual (EN)",
+    "checkOrDiePlayTitle": "LiChess Tools - Check or Die puzzle",
+    "checkOrDieDialogTitle": "Check or Die",
+    "nextPuzzleButtonText": "Next puzzle",
+    "checkOrDieWebsiteButtonText": "Check or Die website",
+    "seeSolutionButtonText": "See solution",
+    "checkOrDieRulesText": "Mate with only checks in %s moves"
   },
   "zh-TW": {
     "LiChess Tools": "LiChess Tools",
@@ -4596,7 +4614,16 @@
     "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
     "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
     "rosenScanBusyText": "Already scanning in another tab",
-    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later",
+    "mainPageElements.checkOrDie": "Check or Die puzzle",
+    "checkOrDieText": "Check or Die",
+    "checkOrDieManualTitle": "LiChess Tools - Lobby page elements manual (EN)",
+    "checkOrDiePlayTitle": "LiChess Tools - Check or Die puzzle",
+    "checkOrDieDialogTitle": "Check or Die",
+    "nextPuzzleButtonText": "Next puzzle",
+    "checkOrDieWebsiteButtonText": "Check or Die website",
+    "seeSolutionButtonText": "See solution",
+    "checkOrDieRulesText": "Mate with only checks in %s moves"
   },
   "cs-CZ": {
     "LiChess Tools": "LiChess Tools",
@@ -6129,7 +6156,16 @@
     "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
     "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
     "rosenScanBusyText": "Already scanning in another tab",
-    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later",
+    "mainPageElements.checkOrDie": "Check or Die puzzle",
+    "checkOrDieText": "Check or Die",
+    "checkOrDieManualTitle": "LiChess Tools - Lobby page elements manual (EN)",
+    "checkOrDiePlayTitle": "LiChess Tools - Check or Die puzzle",
+    "checkOrDieDialogTitle": "Check or Die",
+    "nextPuzzleButtonText": "Next puzzle",
+    "checkOrDieWebsiteButtonText": "Check or Die website",
+    "seeSolutionButtonText": "See solution",
+    "checkOrDieRulesText": "Mate with only checks in %s moves"
   },
   "nl-NL": {
     "LiChess Tools": "LiChess gereedschap",
@@ -7662,7 +7698,16 @@
     "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
     "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
     "rosenScanBusyText": "Already scanning in another tab",
-    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later",
+    "mainPageElements.checkOrDie": "Check or Die puzzle",
+    "checkOrDieText": "Check or Die",
+    "checkOrDieManualTitle": "LiChess Tools - Lobby page elements manual (EN)",
+    "checkOrDiePlayTitle": "LiChess Tools - Check or Die puzzle",
+    "checkOrDieDialogTitle": "Check or Die",
+    "nextPuzzleButtonText": "Next puzzle",
+    "checkOrDieWebsiteButtonText": "Check or Die website",
+    "seeSolutionButtonText": "See solution",
+    "checkOrDieRulesText": "Mate with only checks in %s moves"
   },
   "en-US": {
     "LiChess Tools": "LiChess Tools",
@@ -9195,7 +9240,16 @@
     "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
     "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
     "rosenScanBusyText": "Already scanning in another tab",
-    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later",
+    "mainPageElements.checkOrDie": "Check or Die puzzle",
+    "checkOrDieText": "Check or Die",
+    "checkOrDieManualTitle": "LiChess Tools - Lobby page elements manual (EN)",
+    "checkOrDiePlayTitle": "LiChess Tools - Check or Die puzzle",
+    "checkOrDieDialogTitle": "Check or Die",
+    "nextPuzzleButtonText": "Next puzzle",
+    "checkOrDieWebsiteButtonText": "Check or Die website",
+    "seeSolutionButtonText": "See solution",
+    "checkOrDieRulesText": "Mate with only checks in %s moves"
   },
   "fr-FR": {
     "LiChess Tools": "LiChess Tools",
@@ -10728,7 +10782,16 @@
     "rosenScanProgressText": "Trophées Rosen : %1$s / %2$s parties",
     "rosenScanStopTitle": "LiChess Tools - cliquer pour arrêter l'analyse",
     "rosenScanBusyText": "Analyse déjà en cours dans un autre onglet",
-    "rosenScanErrorText": "Trophées Rosen : l'analyse a échoué, réessayez plus tard"
+    "rosenScanErrorText": "Trophées Rosen : l'analyse a échoué, réessayez plus tard",
+    "mainPageElements.checkOrDie": "Check or Die puzzle",
+    "checkOrDieText": "Check or Die",
+    "checkOrDieManualTitle": "LiChess Tools - Lobby page elements manual (EN)",
+    "checkOrDiePlayTitle": "LiChess Tools - Check or Die puzzle",
+    "checkOrDieDialogTitle": "Check or Die",
+    "nextPuzzleButtonText": "Next puzzle",
+    "checkOrDieWebsiteButtonText": "Check or Die website",
+    "seeSolutionButtonText": "See solution",
+    "checkOrDieRulesText": "Mate with only checks in %s moves"
   },
   "de-DE": {
     "LiChess Tools": "LiChess Tools",
@@ -12261,7 +12324,16 @@
     "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
     "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
     "rosenScanBusyText": "Already scanning in another tab",
-    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later",
+    "mainPageElements.checkOrDie": "Check or Die puzzle",
+    "checkOrDieText": "Check or Die",
+    "checkOrDieManualTitle": "LiChess Tools - Lobby page elements manual (EN)",
+    "checkOrDiePlayTitle": "LiChess Tools - Check or Die puzzle",
+    "checkOrDieDialogTitle": "Check or Die",
+    "nextPuzzleButtonText": "Next puzzle",
+    "checkOrDieWebsiteButtonText": "Check or Die website",
+    "seeSolutionButtonText": "See solution",
+    "checkOrDieRulesText": "Mate with only checks in %s moves"
   },
   "el-GR": {
     "LiChess Tools": "LiChess Tools",
@@ -13794,7 +13866,16 @@
     "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
     "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
     "rosenScanBusyText": "Already scanning in another tab",
-    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later",
+    "mainPageElements.checkOrDie": "Check or Die puzzle",
+    "checkOrDieText": "Check or Die",
+    "checkOrDieManualTitle": "LiChess Tools - Lobby page elements manual (EN)",
+    "checkOrDiePlayTitle": "LiChess Tools - Check or Die puzzle",
+    "checkOrDieDialogTitle": "Check or Die",
+    "nextPuzzleButtonText": "Next puzzle",
+    "checkOrDieWebsiteButtonText": "Check or Die website",
+    "seeSolutionButtonText": "See solution",
+    "checkOrDieRulesText": "Mate with only checks in %s moves"
   },
   "it-IT": {
     "LiChess Tools": "LiChess Tools",
@@ -15327,7 +15408,16 @@
     "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
     "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
     "rosenScanBusyText": "Already scanning in another tab",
-    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later",
+    "mainPageElements.checkOrDie": "Check or Die puzzle",
+    "checkOrDieText": "Check or Die",
+    "checkOrDieManualTitle": "LiChess Tools - Lobby page elements manual (EN)",
+    "checkOrDiePlayTitle": "LiChess Tools - Check or Die puzzle",
+    "checkOrDieDialogTitle": "Check or Die",
+    "nextPuzzleButtonText": "Next puzzle",
+    "checkOrDieWebsiteButtonText": "Check or Die website",
+    "seeSolutionButtonText": "See solution",
+    "checkOrDieRulesText": "Mate with only checks in %s moves"
   },
   "no-NO": {
     "LiChess Tools": "Lichess verktøy",
@@ -16860,7 +16950,16 @@
     "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
     "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
     "rosenScanBusyText": "Already scanning in another tab",
-    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later",
+    "mainPageElements.checkOrDie": "Check or Die puzzle",
+    "checkOrDieText": "Check or Die",
+    "checkOrDieManualTitle": "LiChess Tools - Lobby page elements manual (EN)",
+    "checkOrDiePlayTitle": "LiChess Tools - Check or Die puzzle",
+    "checkOrDieDialogTitle": "Check or Die",
+    "nextPuzzleButtonText": "Next puzzle",
+    "checkOrDieWebsiteButtonText": "Check or Die website",
+    "seeSolutionButtonText": "See solution",
+    "checkOrDieRulesText": "Mate with only checks in %s moves"
   },
   "nb-NO": {
     "LiChess Tools": "LiChess Tools",
@@ -18393,7 +18492,16 @@
     "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
     "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
     "rosenScanBusyText": "Already scanning in another tab",
-    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later",
+    "mainPageElements.checkOrDie": "Check or Die puzzle",
+    "checkOrDieText": "Check or Die",
+    "checkOrDieManualTitle": "LiChess Tools - Lobby page elements manual (EN)",
+    "checkOrDiePlayTitle": "LiChess Tools - Check or Die puzzle",
+    "checkOrDieDialogTitle": "Check or Die",
+    "nextPuzzleButtonText": "Next puzzle",
+    "checkOrDieWebsiteButtonText": "Check or Die website",
+    "seeSolutionButtonText": "See solution",
+    "checkOrDieRulesText": "Mate with only checks in %s moves"
   },
   "nn-NO": {
     "LiChess Tools": "LiChess Tools",
@@ -19926,7 +20034,16 @@
     "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
     "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
     "rosenScanBusyText": "Already scanning in another tab",
-    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later",
+    "mainPageElements.checkOrDie": "Check or Die puzzle",
+    "checkOrDieText": "Check or Die",
+    "checkOrDieManualTitle": "LiChess Tools - Lobby page elements manual (EN)",
+    "checkOrDiePlayTitle": "LiChess Tools - Check or Die puzzle",
+    "checkOrDieDialogTitle": "Check or Die",
+    "nextPuzzleButtonText": "Next puzzle",
+    "checkOrDieWebsiteButtonText": "Check or Die website",
+    "seeSolutionButtonText": "See solution",
+    "checkOrDieRulesText": "Mate with only checks in %s moves"
   },
   "fa-IR": {
     "LiChess Tools": "LiChess Tools",
@@ -21459,7 +21576,16 @@
     "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
     "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
     "rosenScanBusyText": "Already scanning in another tab",
-    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later",
+    "mainPageElements.checkOrDie": "Check or Die puzzle",
+    "checkOrDieText": "Check or Die",
+    "checkOrDieManualTitle": "LiChess Tools - Lobby page elements manual (EN)",
+    "checkOrDiePlayTitle": "LiChess Tools - Check or Die puzzle",
+    "checkOrDieDialogTitle": "Check or Die",
+    "nextPuzzleButtonText": "Next puzzle",
+    "checkOrDieWebsiteButtonText": "Check or Die website",
+    "seeSolutionButtonText": "See solution",
+    "checkOrDieRulesText": "Mate with only checks in %s moves"
   },
   "pl-PL": {
     "LiChess Tools": "LiChess Tools",
@@ -22992,7 +23118,16 @@
     "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
     "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
     "rosenScanBusyText": "Already scanning in another tab",
-    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later",
+    "mainPageElements.checkOrDie": "Check or Die puzzle",
+    "checkOrDieText": "Check or Die",
+    "checkOrDieManualTitle": "LiChess Tools - Lobby page elements manual (EN)",
+    "checkOrDiePlayTitle": "LiChess Tools - Check or Die puzzle",
+    "checkOrDieDialogTitle": "Check or Die",
+    "nextPuzzleButtonText": "Next puzzle",
+    "checkOrDieWebsiteButtonText": "Check or Die website",
+    "seeSolutionButtonText": "See solution",
+    "checkOrDieRulesText": "Mate with only checks in %s moves"
   },
   "pt-PT": {
     "LiChess Tools": "LiChess Tools",
@@ -24525,7 +24660,16 @@
     "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
     "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
     "rosenScanBusyText": "Already scanning in another tab",
-    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later",
+    "mainPageElements.checkOrDie": "Check or Die puzzle",
+    "checkOrDieText": "Check or Die",
+    "checkOrDieManualTitle": "LiChess Tools - Lobby page elements manual (EN)",
+    "checkOrDiePlayTitle": "LiChess Tools - Check or Die puzzle",
+    "checkOrDieDialogTitle": "Check or Die",
+    "nextPuzzleButtonText": "Next puzzle",
+    "checkOrDieWebsiteButtonText": "Check or Die website",
+    "seeSolutionButtonText": "See solution",
+    "checkOrDieRulesText": "Mate with only checks in %s moves"
   },
   "pt-BR": {
     "LiChess Tools": "LiChess Tools",
@@ -26058,7 +26202,16 @@
     "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
     "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
     "rosenScanBusyText": "Already scanning in another tab",
-    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later",
+    "mainPageElements.checkOrDie": "Check or Die puzzle",
+    "checkOrDieText": "Check or Die",
+    "checkOrDieManualTitle": "LiChess Tools - Lobby page elements manual (EN)",
+    "checkOrDiePlayTitle": "LiChess Tools - Check or Die puzzle",
+    "checkOrDieDialogTitle": "Check or Die",
+    "nextPuzzleButtonText": "Next puzzle",
+    "checkOrDieWebsiteButtonText": "Check or Die website",
+    "seeSolutionButtonText": "See solution",
+    "checkOrDieRulesText": "Mate with only checks in %s moves"
   },
   "ro-RO": {
     "LiChess Tools": "LiChess Tools",
@@ -27591,7 +27744,16 @@
     "rosenScanProgressText": "Trofee Rosen: %1$s / %2$s partide",
     "rosenScanStopTitle": "LiChess Tools - clic pentru a opri căutarea",
     "rosenScanBusyText": "Căutarea rulează deja în alt tab",
-    "rosenScanErrorText": "Trofee Rosen: căutarea a eșuat, încearcă mai târziu"
+    "rosenScanErrorText": "Trofee Rosen: căutarea a eșuat, încearcă mai târziu",
+    "mainPageElements.checkOrDie": "Puzzle Check or Die",
+    "checkOrDieText": "Check or Die",
+    "checkOrDieManualTitle": "LiChess Tools - manual pentru Elemente pagină principală (EN)",
+    "checkOrDiePlayTitle": "LiChess Tools - puzzle Check or Die",
+    "checkOrDieDialogTitle": "Check or Die",
+    "nextPuzzleButtonText": "Următorul puzzle",
+    "checkOrDieWebsiteButtonText": "Site Check or Die",
+    "seeSolutionButtonText": "Vezi soluția",
+    "checkOrDieRulesText": "Dă mat doar cu șahuri în %s mutări"
   },
   "ru-RU": {
     "LiChess Tools": "LiChess Tools",
@@ -29124,7 +29286,16 @@
     "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
     "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
     "rosenScanBusyText": "Already scanning in another tab",
-    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later",
+    "mainPageElements.checkOrDie": "Check or Die puzzle",
+    "checkOrDieText": "Check or Die",
+    "checkOrDieManualTitle": "LiChess Tools - Lobby page elements manual (EN)",
+    "checkOrDiePlayTitle": "LiChess Tools - Check or Die puzzle",
+    "checkOrDieDialogTitle": "Check or Die",
+    "nextPuzzleButtonText": "Next puzzle",
+    "checkOrDieWebsiteButtonText": "Check or Die website",
+    "seeSolutionButtonText": "See solution",
+    "checkOrDieRulesText": "Mate with only checks in %s moves"
   },
   "es-ES": {
     "LiChess Tools": "LiChess Tools",
@@ -30657,7 +30828,16 @@
     "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
     "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
     "rosenScanBusyText": "Already scanning in another tab",
-    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later",
+    "mainPageElements.checkOrDie": "Check or Die puzzle",
+    "checkOrDieText": "Check or Die",
+    "checkOrDieManualTitle": "LiChess Tools - Lobby page elements manual (EN)",
+    "checkOrDiePlayTitle": "LiChess Tools - Check or Die puzzle",
+    "checkOrDieDialogTitle": "Check or Die",
+    "nextPuzzleButtonText": "Next puzzle",
+    "checkOrDieWebsiteButtonText": "Check or Die website",
+    "seeSolutionButtonText": "See solution",
+    "checkOrDieRulesText": "Mate with only checks in %s moves"
   },
   "ta-IN": {
     "LiChess Tools": "LiChess கருவிகள்",
@@ -32190,7 +32370,16 @@
     "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
     "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
     "rosenScanBusyText": "Already scanning in another tab",
-    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later",
+    "mainPageElements.checkOrDie": "Check or Die puzzle",
+    "checkOrDieText": "Check or Die",
+    "checkOrDieManualTitle": "LiChess Tools - Lobby page elements manual (EN)",
+    "checkOrDiePlayTitle": "LiChess Tools - Check or Die puzzle",
+    "checkOrDieDialogTitle": "Check or Die",
+    "nextPuzzleButtonText": "Next puzzle",
+    "checkOrDieWebsiteButtonText": "Check or Die website",
+    "seeSolutionButtonText": "See solution",
+    "checkOrDieRulesText": "Mate with only checks in %s moves"
   },
   "tr-TR": {
     "LiChess Tools": "LiChess Tools",
@@ -33723,7 +33912,16 @@
     "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
     "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
     "rosenScanBusyText": "Already scanning in another tab",
-    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later",
+    "mainPageElements.checkOrDie": "Check or Die puzzle",
+    "checkOrDieText": "Check or Die",
+    "checkOrDieManualTitle": "LiChess Tools - Lobby page elements manual (EN)",
+    "checkOrDiePlayTitle": "LiChess Tools - Check or Die puzzle",
+    "checkOrDieDialogTitle": "Check or Die",
+    "nextPuzzleButtonText": "Next puzzle",
+    "checkOrDieWebsiteButtonText": "Check or Die website",
+    "seeSolutionButtonText": "See solution",
+    "checkOrDieRulesText": "Mate with only checks in %s moves"
   },
   "vi-VN": {
     "LiChess Tools": "LiChess Tools",
@@ -35256,6 +35454,15 @@
     "rosenScanProgressText": "Rosen trophies: %1$s / %2$s games",
     "rosenScanStopTitle": "LiChess Tools - click to stop the scan",
     "rosenScanBusyText": "Already scanning in another tab",
-    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later"
+    "rosenScanErrorText": "Rosen trophies: the scan failed, try again later",
+    "mainPageElements.checkOrDie": "Check or Die puzzle",
+    "checkOrDieText": "Check or Die",
+    "checkOrDieManualTitle": "LiChess Tools - Lobby page elements manual (EN)",
+    "checkOrDiePlayTitle": "LiChess Tools - Check or Die puzzle",
+    "checkOrDieDialogTitle": "Check or Die",
+    "nextPuzzleButtonText": "Next puzzle",
+    "checkOrDieWebsiteButtonText": "Check or Die website",
+    "seeSolutionButtonText": "See solution",
+    "checkOrDieRulesText": "Mate with only checks in %s moves"
   }
 }
