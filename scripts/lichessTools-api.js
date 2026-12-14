@@ -72,11 +72,14 @@
         return result;
       };
 
-      queryString = (options, lead = '?') => {
+      queryString = (options, settings) => {
         const lt = this.lichessTools;
+        const lead = settings?.lead || '?';
+        const filterUndefined = !!settings?.filterUndefined;
         return options
-          ? lead + Object.keys(options)
-            .map(k => k + '=' + lt.global.encodeURIComponent(options[k]))
+          ? lead + Object.entries(options)
+            .filter(e=>!filterUndefined || e[1]!==undefined)
+            .map(e => e[0] + '=' + lt.global.encodeURIComponent(e[1]===undefined?'':e[1]))
             .join('&')
           : '';
       };
@@ -265,7 +268,7 @@
 
         async getUserStatus(userIds, options) {
           const lt = this.lichessTools;
-          const query = lt.api.queryString(options, '&');
+          const query = lt.api.queryString(options, { lead: '&' });
           const arr = await lt.net.json({
             url: '/api/users/status?ids={ids}' + query,
             args: {
@@ -1072,7 +1075,7 @@
       };
 
       knightmares = {
-        baseUrl: 'https://api.knightmareschess.com/v1/cod',
+        baseUrl: 'https://api.knightmareschess.com/v1/lt',
         idKey: 'LiChessTools.knightmaresId',
         getDateKey() { return new Date().toISOString().slice(0, 10); },
         getId() {

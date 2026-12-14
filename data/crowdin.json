@@ -10789,16 +10789,16 @@
     "rosenScanStopTitle": "LiChess Tools - cliquer pour arrêter l'analyse",
     "rosenScanBusyText": "Analyse déjà en cours dans un autre onglet",
     "rosenScanErrorText": "Trophées Rosen : l'analyse a échoué, réessayez plus tard",
-    "mainPageElements.checkOrDie": "Check or Die puzzle",
-    "checkOrDieText": "Check or Die",
+    "mainPageElements.checkOrDie": "Problème \"mater ou perdre\"",
+    "checkOrDieText": "Mater ou perdre",
     "checkOrDieManualTitle": "LiChess Tools – Manuel des éléments de la page du salon (EN)",
-    "checkOrDiePlayTitle": "LiChess Tools - Check or Die puzzle",
-    "checkOrDieDialogTitle": "Check or Die",
+    "checkOrDiePlayTitle": "LiChess Tools - problème \"mater ou perdre\"",
+    "checkOrDieDialogTitle": "Mater ou perdre",
     "nextPuzzleButtonText": "Problème suivant",
-    "checkOrDieWebsiteButtonText": "Check or Die website",
+    "checkOrDieWebsiteButtonText": "Site internet \"Check or Die\"",
     "seeSolutionButtonText": "Voir la solution",
     "checkOrDieRulesText": "Mat en %s coups, uniquement avec des échecs",
-    "positionInfoColorBalance": "Color balance"
+    "positionInfoColorBalance": "Balance des couleurs"
   },
   "de-DE": {
     "LiChess Tools": "LiChess Tools",

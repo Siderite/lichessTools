@@ -7,9 +7,6 @@
       this.stateKey = 'LiChessTools.checkOrDieState';
     }
 
-    websiteUrl = 'https://ownchess.app/check-or-die';
-    solutionUrl = 'https://ownchess.app/check-or-die';
-
     dialogClosed = true;
     co = null;
     board = null;
@@ -210,10 +207,18 @@
       const pos = MoveGen.positionFromFen(fen, co);
       if (!pos) return dests;
 
-      for (const move of MoveGen.legalMoves(pos) || []) {
+      const checks = (move)=>{
         const after = pos.clone();
         after.play(move);
-        if (!after.isCheck()) continue;
+        return after.isCheck();
+      };
+      for (const move of MoveGen.legalMoves(pos) || []) {
+        // MoveGen.legalMoves assumes queen promotions. A pawn reaching the last rank
+        // is offered when the queen OR the knight promotion checks - buildUci plays
+        // queen first, and the knight only when the queen does not check. Rook and
+        // bishop promotions are not offered: buildUci cannot reproduce them.
+        const candidates = move.promotion ? [move, { ...move, promotion: 'knight' }] : [move];
+        if (!candidates.some(checks)) continue;
 
         const from = co.makeSquare(move.from);
         const to = co.makeSquare(move.to);
@@ -258,8 +263,8 @@
 
       if (includeEvents) {
         config.events = {
-          move: (orig, dest, promotion) => {
-            void this.handleMove(orig, dest, promotion);
+          move: (orig, dest) => {
+            void this.handleMove(orig, dest);
           }
         };
       }
@@ -296,7 +301,30 @@
       await this.refreshDialogState();
     };
 
-    handleMove = async (orig, dest, promotion = null) => {
+    // chessground's move event passes the captured piece as its third argument, not a
+    // promotion, so the UCI is built from orig and dest alone. A pawn reaching the last
+    // rank promotes to queen or knight - whichever checks the enemy king; the two can
+    // never check together, since no square is attacked by both a knight jump and a
+    // queen ray from the same square. When neither checks (a discovered check) queen.
+    buildUci = (pos, orig, dest) => {
+      if (!pos || !orig || !dest) return null;
+      const co = this.co;
+      const base = String(orig) + String(dest);
+      const from = co.parseSquare(orig);
+      const piece = from === undefined ? null : pos.board.get(from);
+      const lastRank = piece?.color === 'white' ? '8' : piece?.color === 'black' ? '1' : null;
+      if (!lastRank || piece.role !== 'pawn' || dest[1] !== lastRank) return base;
+      for (const promo of ['q', 'n']) {
+        const move = co.parseUci(base + promo);
+        if (!move || !pos.isLegal(move)) continue;
+        const after = pos.clone();
+        after.play(move);
+        if (after.isCheck()) return base + promo;
+      }
+      return base + 'q';
+    };
+
+    handleMove = async (orig, dest) => {
       if (this.dialogClosed || this.isFinished() || !this.puzzle || !this.co) return;
       const lt = this.lichessTools;
       const co = this.co;
@@ -312,8 +340,8 @@
       this.puzzle.orientation = orientation;
 
       const pos = MoveGen.positionFromFen(beforeFen, co);
-      const uci = (orig || '') + (dest || '') + (promotion || '');
-      const move = co.parseUci(uci);
+      const uci = this.buildUci(pos, orig, dest);
+      const move = uci ? co.parseUci(uci) : null;
       if (!pos || !move || !pos.isLegal(move)) {
         await this.applyCurrentBoard();
         return;
@@ -380,6 +408,23 @@
       await this.puzzleEnd();
     };
 
+    getSiteRedirectUrl = (seeSolution)=>{
+      const lt = this.lichessTools;
+      const state = this.state || {};
+      let show = undefined;
+      if (seeSolution) {
+        const lastFailedIndex = state.puzzles?.findLastIndex(p=>p.solved===false);
+        if (lastFailedIndex>=0) show = lastFailedIndex;
+      }
+      const params = {
+        lt_id: lt.api.knightmares.getId(),
+        lt_day: state.date || lt.api.knightmares.getDateKey(),
+        lt_lines: state.puzzles?.map(p=>p.moves.join('-'))?.filter(Boolean)?.join(','),
+        lt_show: show
+      };
+      return 'https://ownchess.app/check-or-die'+lt.api.queryString(params, { filterUndefined: true });
+    };
+
     puzzleEnd = async () => {
       const lt = this.lichessTools;
       const $ = lt.$;
@@ -407,7 +452,7 @@
 
       const solved = this.puzzle?.solved;
       const resultButton = $((solved ? '<a class="button button--good">' : '<a class="button button--bad">'))
-        .attr('href', (solved ? this.websiteUrl : this.solutionUrl)+'?lt_id='+lt.api.knightmares.getId())
+        .attr('href', this.getSiteRedirectUrl(!solved))
         .attr('target', '_blank')
         .text(trans.noarg(solved ? 'checkOrDieWebsiteButtonText' : 'seeSolutionButtonText'));
       this.buttonsElem.append(resultButton);
