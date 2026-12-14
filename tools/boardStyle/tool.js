@@ -217,16 +217,17 @@
       const lt = this.lichessTools;
       const value = lt.currentOptions.getValue('boardStyle');
       this.logOption('Board style', value);
+      if (!lt.lichess || !lt.uiApi) return;
       const $ = lt.$;
       $('body').observer()
-        .off('square.last-move,square.selected,body,cg-wrap',this.processBoards);
+        .off('square.last-move,square.selected,body,cg-wrap',this.processBoardsDirect);
       $('.lichessTools-lastMoveArrow').remove();
       $('cg-container').toggleClassSafe('lichessTools-boardStyle',false);
       lt.uiApi.events.off('ply', this.processBoards);
       if (value) {
         // executeDirect: arcade.css paints square.last-move from sideToPlay, so the update must stay on the pre-paint path
         $('body').observer()
-          .on('square.last-move,square.selected,body,cg-wrap',this.processBoards, { attributes: true, executeDirect: true });
+          .on('square.last-move,square.selected,body,cg-wrap',this.processBoardsDirect, { attributes: true, executeDirect: true });
         lt.uiApi.events.on('ply', this.processBoards);
         this.processBoards();
       }
