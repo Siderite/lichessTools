@@ -59,7 +59,8 @@
         "scripts/chessMetrics/lichessTools-chessMetrics-TacticMotifs.js",
         "scripts/chessMetrics/lichessTools-chessMetrics-LineDiff.js",
         "scripts/chessMetrics/lichessTools-chessMetrics-NullMoveThreat.js",
-        "scripts/chessMetrics/lichessTools-chessMetrics-PieceRole.js"
+        "scripts/chessMetrics/lichessTools-chessMetrics-PieceRole.js",
+        "scripts/chessMetrics/lichessTools-chessMetrics-ColorBalance.js"
       ],
       "matches": [
         "*://lichess.org/*",

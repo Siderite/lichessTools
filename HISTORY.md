@@ -1,5 +1,9 @@
 History of features added to LiChess Tools in time (reversed order)
 
+14 Dec
+
+- Color balance in Position info
+
 13 Dec
 
 - Check or Die lobby puzzle

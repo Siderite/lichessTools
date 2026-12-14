@@ -1539,7 +1539,8 @@
     "nextPuzzleButtonText": "Next puzzle",
     "checkOrDieWebsiteButtonText": "Check or Die website",
     "seeSolutionButtonText": "See solution",
-    "checkOrDieRulesText": "Mate with only checks in %s moves"
+    "checkOrDieRulesText": "Mate with only checks in %s moves",
+    "positionInfoColorBalance": "Color balance"
   },
   "zh-CN": {
     "LiChess Tools": "LiChess Tools",
@@ -3081,7 +3082,8 @@
     "nextPuzzleButtonText": "Next puzzle",
     "checkOrDieWebsiteButtonText": "Check or Die website",
     "seeSolutionButtonText": "See solution",
-    "checkOrDieRulesText": "Mate with only checks in %s moves"
+    "checkOrDieRulesText": "Mate with only checks in %s moves",
+    "positionInfoColorBalance": "Color balance"
   },
   "zh-TW": {
     "LiChess Tools": "LiChess Tools",
@@ -4623,7 +4625,8 @@
     "nextPuzzleButtonText": "Next puzzle",
     "checkOrDieWebsiteButtonText": "Check or Die website",
     "seeSolutionButtonText": "See solution",
-    "checkOrDieRulesText": "Mate with only checks in %s moves"
+    "checkOrDieRulesText": "Mate with only checks in %s moves",
+    "positionInfoColorBalance": "Color balance"
   },
   "cs-CZ": {
     "LiChess Tools": "LiChess Tools",
@@ -6165,7 +6168,8 @@
     "nextPuzzleButtonText": "Next puzzle",
     "checkOrDieWebsiteButtonText": "Check or Die website",
     "seeSolutionButtonText": "See solution",
-    "checkOrDieRulesText": "Mate with only checks in %s moves"
+    "checkOrDieRulesText": "Mate with only checks in %s moves",
+    "positionInfoColorBalance": "Color balance"
   },
   "nl-NL": {
     "LiChess Tools": "LiChess gereedschap",
@@ -7707,7 +7711,8 @@
     "nextPuzzleButtonText": "Next puzzle",
     "checkOrDieWebsiteButtonText": "Check or Die website",
     "seeSolutionButtonText": "See solution",
-    "checkOrDieRulesText": "Mate with only checks in %s moves"
+    "checkOrDieRulesText": "Mate with only checks in %s moves",
+    "positionInfoColorBalance": "Color balance"
   },
   "en-US": {
     "LiChess Tools": "LiChess Tools",
@@ -9249,7 +9254,8 @@
     "nextPuzzleButtonText": "Next puzzle",
     "checkOrDieWebsiteButtonText": "Check or Die website",
     "seeSolutionButtonText": "See solution",
-    "checkOrDieRulesText": "Mate with only checks in %s moves"
+    "checkOrDieRulesText": "Mate with only checks in %s moves",
+    "positionInfoColorBalance": "Color balance"
   },
   "fr-FR": {
     "LiChess Tools": "LiChess Tools",
@@ -10785,13 +10791,14 @@
     "rosenScanErrorText": "Trophées Rosen : l'analyse a échoué, réessayez plus tard",
     "mainPageElements.checkOrDie": "Check or Die puzzle",
     "checkOrDieText": "Check or Die",
-    "checkOrDieManualTitle": "LiChess Tools - Lobby page elements manual (EN)",
+    "checkOrDieManualTitle": "LiChess Tools – Manuel des éléments de la page du salon (EN)",
     "checkOrDiePlayTitle": "LiChess Tools - Check or Die puzzle",
     "checkOrDieDialogTitle": "Check or Die",
-    "nextPuzzleButtonText": "Next puzzle",
+    "nextPuzzleButtonText": "Problème suivant",
     "checkOrDieWebsiteButtonText": "Check or Die website",
-    "seeSolutionButtonText": "See solution",
-    "checkOrDieRulesText": "Mate with only checks in %s moves"
+    "seeSolutionButtonText": "Voir la solution",
+    "checkOrDieRulesText": "Mat en %s coups, uniquement avec des échecs",
+    "positionInfoColorBalance": "Color balance"
   },
   "de-DE": {
     "LiChess Tools": "LiChess Tools",
@@ -12333,7 +12340,8 @@
     "nextPuzzleButtonText": "Next puzzle",
     "checkOrDieWebsiteButtonText": "Check or Die website",
     "seeSolutionButtonText": "See solution",
-    "checkOrDieRulesText": "Mate with only checks in %s moves"
+    "checkOrDieRulesText": "Mate with only checks in %s moves",
+    "positionInfoColorBalance": "Color balance"
   },
   "el-GR": {
     "LiChess Tools": "LiChess Tools",
@@ -13875,7 +13883,8 @@
     "nextPuzzleButtonText": "Next puzzle",
     "checkOrDieWebsiteButtonText": "Check or Die website",
     "seeSolutionButtonText": "See solution",
-    "checkOrDieRulesText": "Mate with only checks in %s moves"
+    "checkOrDieRulesText": "Mate with only checks in %s moves",
+    "positionInfoColorBalance": "Color balance"
   },
   "it-IT": {
     "LiChess Tools": "LiChess Tools",
@@ -15417,7 +15426,8 @@
     "nextPuzzleButtonText": "Next puzzle",
     "checkOrDieWebsiteButtonText": "Check or Die website",
     "seeSolutionButtonText": "See solution",
-    "checkOrDieRulesText": "Mate with only checks in %s moves"
+    "checkOrDieRulesText": "Mate with only checks in %s moves",
+    "positionInfoColorBalance": "Color balance"
   },
   "no-NO": {
     "LiChess Tools": "Lichess verktøy",
@@ -16959,7 +16969,8 @@
     "nextPuzzleButtonText": "Next puzzle",
     "checkOrDieWebsiteButtonText": "Check or Die website",
     "seeSolutionButtonText": "See solution",
-    "checkOrDieRulesText": "Mate with only checks in %s moves"
+    "checkOrDieRulesText": "Mate with only checks in %s moves",
+    "positionInfoColorBalance": "Color balance"
   },
   "nb-NO": {
     "LiChess Tools": "LiChess Tools",
@@ -18501,7 +18512,8 @@
     "nextPuzzleButtonText": "Next puzzle",
     "checkOrDieWebsiteButtonText": "Check or Die website",
     "seeSolutionButtonText": "See solution",
-    "checkOrDieRulesText": "Mate with only checks in %s moves"
+    "checkOrDieRulesText": "Mate with only checks in %s moves",
+    "positionInfoColorBalance": "Color balance"
   },
   "nn-NO": {
     "LiChess Tools": "LiChess Tools",
@@ -20043,7 +20055,8 @@
     "nextPuzzleButtonText": "Next puzzle",
     "checkOrDieWebsiteButtonText": "Check or Die website",
     "seeSolutionButtonText": "See solution",
-    "checkOrDieRulesText": "Mate with only checks in %s moves"
+    "checkOrDieRulesText": "Mate with only checks in %s moves",
+    "positionInfoColorBalance": "Color balance"
   },
   "fa-IR": {
     "LiChess Tools": "LiChess Tools",
@@ -21585,7 +21598,8 @@
     "nextPuzzleButtonText": "Next puzzle",
     "checkOrDieWebsiteButtonText": "Check or Die website",
     "seeSolutionButtonText": "See solution",
-    "checkOrDieRulesText": "Mate with only checks in %s moves"
+    "checkOrDieRulesText": "Mate with only checks in %s moves",
+    "positionInfoColorBalance": "Color balance"
   },
   "pl-PL": {
     "LiChess Tools": "LiChess Tools",
@@ -23127,7 +23141,8 @@
     "nextPuzzleButtonText": "Next puzzle",
     "checkOrDieWebsiteButtonText": "Check or Die website",
     "seeSolutionButtonText": "See solution",
-    "checkOrDieRulesText": "Mate with only checks in %s moves"
+    "checkOrDieRulesText": "Mate with only checks in %s moves",
+    "positionInfoColorBalance": "Color balance"
   },
   "pt-PT": {
     "LiChess Tools": "LiChess Tools",
@@ -24669,7 +24684,8 @@
     "nextPuzzleButtonText": "Next puzzle",
     "checkOrDieWebsiteButtonText": "Check or Die website",
     "seeSolutionButtonText": "See solution",
-    "checkOrDieRulesText": "Mate with only checks in %s moves"
+    "checkOrDieRulesText": "Mate with only checks in %s moves",
+    "positionInfoColorBalance": "Color balance"
   },
   "pt-BR": {
     "LiChess Tools": "LiChess Tools",
@@ -26211,7 +26227,8 @@
     "nextPuzzleButtonText": "Next puzzle",
     "checkOrDieWebsiteButtonText": "Check or Die website",
     "seeSolutionButtonText": "See solution",
-    "checkOrDieRulesText": "Mate with only checks in %s moves"
+    "checkOrDieRulesText": "Mate with only checks in %s moves",
+    "positionInfoColorBalance": "Color balance"
   },
   "ro-RO": {
     "LiChess Tools": "LiChess Tools",
@@ -27753,7 +27770,8 @@
     "nextPuzzleButtonText": "Următorul puzzle",
     "checkOrDieWebsiteButtonText": "Site Check or Die",
     "seeSolutionButtonText": "Vezi soluția",
-    "checkOrDieRulesText": "Dă mat doar cu șahuri în %s mutări"
+    "checkOrDieRulesText": "Dă mat doar cu șahuri în %s mutări",
+    "positionInfoColorBalance": "Echilibru de culori"
   },
   "ru-RU": {
     "LiChess Tools": "LiChess Tools",
@@ -29295,7 +29313,8 @@
     "nextPuzzleButtonText": "Next puzzle",
     "checkOrDieWebsiteButtonText": "Check or Die website",
     "seeSolutionButtonText": "See solution",
-    "checkOrDieRulesText": "Mate with only checks in %s moves"
+    "checkOrDieRulesText": "Mate with only checks in %s moves",
+    "positionInfoColorBalance": "Color balance"
   },
   "es-ES": {
     "LiChess Tools": "LiChess Tools",
@@ -30837,7 +30856,8 @@
     "nextPuzzleButtonText": "Next puzzle",
     "checkOrDieWebsiteButtonText": "Check or Die website",
     "seeSolutionButtonText": "See solution",
-    "checkOrDieRulesText": "Mate with only checks in %s moves"
+    "checkOrDieRulesText": "Mate with only checks in %s moves",
+    "positionInfoColorBalance": "Color balance"
   },
   "ta-IN": {
     "LiChess Tools": "LiChess கருவிகள்",
@@ -32379,7 +32399,8 @@
     "nextPuzzleButtonText": "Next puzzle",
     "checkOrDieWebsiteButtonText": "Check or Die website",
     "seeSolutionButtonText": "See solution",
-    "checkOrDieRulesText": "Mate with only checks in %s moves"
+    "checkOrDieRulesText": "Mate with only checks in %s moves",
+    "positionInfoColorBalance": "Color balance"
   },
   "tr-TR": {
     "LiChess Tools": "LiChess Tools",
@@ -33921,7 +33942,8 @@
     "nextPuzzleButtonText": "Next puzzle",
     "checkOrDieWebsiteButtonText": "Check or Die website",
     "seeSolutionButtonText": "See solution",
-    "checkOrDieRulesText": "Mate with only checks in %s moves"
+    "checkOrDieRulesText": "Mate with only checks in %s moves",
+    "positionInfoColorBalance": "Color balance"
   },
   "vi-VN": {
     "LiChess Tools": "LiChess Tools",
@@ -35463,6 +35485,7 @@
     "nextPuzzleButtonText": "Next puzzle",
     "checkOrDieWebsiteButtonText": "Check or Die website",
     "seeSolutionButtonText": "See solution",
-    "checkOrDieRulesText": "Mate with only checks in %s moves"
+    "checkOrDieRulesText": "Mate with only checks in %s moves",
+    "positionInfoColorBalance": "Color balance"
   }
 }

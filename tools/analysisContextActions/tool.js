@@ -86,6 +86,7 @@
         'positionInfoPawnStructure': 'Pawn structure',
         'positionInfoEuweKramerFormation': 'Euwe-Kramer formation',
         'positionInfoWeakSquares': 'Weak squares',
+        'positionInfoColorBalance': 'Color balance',
         'positionInfoCoordination': 'Coordination',
         'positionInfoKingSafety': 'King safety',
         'positionInfoKmapsWhite': 'K-MAPS (White)',
@@ -155,6 +156,7 @@
         'positionInfoPawnStructure': 'Structura pionilor',
         'positionInfoEuweKramerFormation': 'Forma\u0163ia Euwe-Kramer',
         'positionInfoWeakSquares': 'P\u0103trate slabe',
+        'positionInfoColorBalance': 'Echilibru de culori',
         'positionInfoCoordination': 'Coordonare',
         'positionInfoKingSafety': 'Siguran\u0163\u0103 rege',
         'positionInfoKmapsWhite': 'K-MAPS (Alb)',
@@ -355,6 +357,12 @@
           const whiteWeak = LiChessTools.ChessMetrics.getWeakSquares(board,true);
           const blackWeak = LiChessTools.ChessMetrics.getWeakSquares(board,false);
           return 'W ' + (whiteWeak?.length ?? 0) + ' / B ' + (blackWeak?.length ?? 0);
+        }) },
+        { key:'positionInfoColorBalance', gate:allowPositionMetrics, load: ()=> metricAsync('colorBalance',async ()=>{
+          if (!board) return null;
+          const cb = LiChessTools.ColorBalance.evaluate(board);
+          if (!cb) return null;
+          return 'W ' + signed(cb.white.value,2) + ' / B ' + signed(cb.black.value,2);
         }) },
         { key:'positionInfoCoordination', gate:allowPositionMetrics, load: ()=> metricAsync('coordination',async ()=>{
           if (!board) return null;
