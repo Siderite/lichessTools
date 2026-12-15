@@ -84,6 +84,10 @@
           : '';
       };
 
+      // A group that reads a host other than Lichess names its throttle policy in the options it
+      // forwards to lt.net; the name form and the instance form are both accepted.
+      rateLimit = (name) => this.lichessTools.net?.getRateLimit(name);
+
       blog = {
         async save(blogId, data) {
           const lt = this.lichessTools;

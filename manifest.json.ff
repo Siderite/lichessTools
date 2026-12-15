@@ -26,6 +26,7 @@
         "scripts/lichessTools.js",
         "scripts/lichessTools-location.js",
         "scripts/lichessTools-translator.js",
+        "scripts/lichessTools-rateLimit.js",
         "scripts/lichessTools-network.js",
         "scripts/lichessTools-storage.js",
         "scripts/lichessTools-comm.js",

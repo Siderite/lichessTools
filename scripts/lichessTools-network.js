@@ -2,10 +2,38 @@
   class Network {
     constructor(lichessTools) {
       this.lichessTools = lichessTools;
+      this.rateLimits = {};
     }
 
-    slowMode = false;
-    slowModeTimeout = null;
+    get slowMode() {
+      return this.rateLimits?.lichess?.slowMode ?? false;
+    }
+
+    getRateLimit(name) {
+      if (!name) return null;
+      const factory = LiChessTools.RateLimit?.strategies?.[name];
+      if (!factory) return null;
+      if (!this.rateLimits[name]) this.rateLimits[name] = factory(this.lichessTools);
+      return this.rateLimits[name];
+    }
+
+    rateLimitFor(url, options) {
+      const lt = this.lichessTools;
+      const forced = options?.rateLimit;
+      if (forced != null) {
+        const instance = typeof forced == 'string' ? this.getRateLimit(forced) : forced;
+        if (instance) return instance;
+        lt.global.console.warn('Unknown rate limit strategy: ' + forced);
+      }
+      const host = LiChessTools.RateLimit.hostOf(url);
+      if (host === null) return this.getRateLimit('lichess');
+      if (!host) return this.getRateLimit('base');
+      for (const name in LiChessTools.RateLimit?.strategies) {
+        const strategy = this.getRateLimit(name);
+        if (LiChessTools.RateLimit.appliesTo(strategy, host)) return strategy;
+      }
+      return this.getRateLimit('base');
+    }
 
       logNetwork(url, size, status, duration) {
         const lt = this.lichessTools;
@@ -100,7 +128,9 @@
               url = url.replace('{' + k + '}', lt.global.encodeURIComponent(args[k]));
             }
           }
-          if (this.slowMode) await lt.timeout(1000);
+          const rateLimit = this.rateLimitFor(url, options);
+          const waitMs = await rateLimit?.wait(url, options);
+          if (waitMs > 0) await lt.timeout(waitMs);
           const ltHeader = `LiChessTools/${lt.currentOptions?.version}`;
           if (!options?.noUserAgent) {
             options = {...options,headers: { ...options?.headers,'X-UA': ltHeader } };
@@ -118,13 +148,8 @@
           }
           if (status >= 400) {
             this.logNetwork(url, (options?.body?.length || 0), status);
-            if (status == 429) {
-              console.debug('429 received!');
-              const translation = lt.translator.noarg('serverOverload');
-              lt.announce(translation);
-              this.slowMode = true;
-              lt.global.clearTimeout(this.slowModeTimeout);
-              this.slowModeTimeout = lt.global.setTimeout(() => this.slowMode = false, 60000);
+            if (rateLimit?.throttleStatuses?.includes(status)) {
+              rateLimit.note(url, status, response);
             }
             const err = new Error('Response status: ' + status);
             err.response = response;
