@@ -87,6 +87,7 @@ body.lichessTools .lobby__table:has(.lichessTools-recentGames) .lobby__start {
   margin-top: 3em;
   flex-direction: row;
   flex-grow: 0;
+  justify-content: space-around;
 }
 
 body.lichessTools .lobby__table:has(.lichessTools-recentGames) .lobby__start .lobby__start__button {
@@ -114,6 +115,7 @@ body.lichessTools .lobby__table .lichessTools-recentGames {
   max-width: 100%;
   border-radius: var(--ui-roundness, 7px);
   background: var(--c-bg-box);
+  padding: 0.75em;
 }
 
 @media (min-width: 799.3px) {
