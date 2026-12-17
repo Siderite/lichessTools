@@ -1151,31 +1151,6 @@
       }
     },
     {
-      "category": "siderite",
-      "name": "Chessivity",
-      "url": "https://siderite.github.io/lichessToolsAdjacent/Chessivity/pieces/",
-      "type": "svg",
-      "cap": "wN",
-      "hashes": {
-        "wp": "yzR0lpZraZQDaTGyshZMKA==",
-        "bp": "nMvLNGiVlOoXF4aOjkxMMA==",
-        "wn": "W5hkZpJ5bZYLtDjIaTGmCA==",
-        "bn": "tWaeGMmFNuoHhiYmBg2aYA==",
-        "wb": "k2xkjY0ztM5hcbKyKrJMDA==",
-        "bb": "jnHgPS2FhfpxD46WlpZMDA==",
-        "wr": "YyU0nZ5jY9gHKTOysjMXKA==",
-        "br": "yzYapTaJwfojI7KWlisrVA==",
-        "wq": "Y5cjlJRqS70HcSlxcWkrqg==",
-        "bq": "YsenyUHcwLdgDQ8zD0krig==",
-        "wk": "jdjIN5diZpkWsivMzBeMCA==",
-        "bk": "GWbnGDiNx/IODswzK8xMCA=="
-      },
-      "coordinates": {
-        "x": 26,
-        "y": 27
-      }
-    },
-    {
       "category": "chesscom",
       "name": "Neo",
       "url": "https://assets-themes.chess.com/image/ejgfv/150/",
