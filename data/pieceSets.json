@@ -23278,6 +23278,20 @@
         "x": 7,
         "y": 0
       }
+    },
+    {
+      "category": "Space-Capybara",
+      "name": "Chesscom Endgame",
+      "url": "https://raw.githubusercontent.com/Space-Capybara/Chesscom-bots-pieces/refs/heads/main/Chesscom-Endgame/",
+      "type": "png",
+      "cap": "wN"
+    },
+    {
+      "category": "Space-Capybara",
+      "name": "Chesscom TrapDoor",
+      "url": "https://raw.githubusercontent.com/Space-Capybara/Chesscom-bots-pieces/refs/heads/main/Chesscom-TrapDoor/",
+      "type": "png",
+      "cap": "wN"
     }
   ]
 }
