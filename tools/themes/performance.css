@@ -1,7 +1,7 @@
 /* Performance */
 
 body.lichessTools.lichessTools-theme_performance,
-body.lichessTools.lichessTools-theme_performance:not(:has(main.recap)) *:not(.spinner,.spinner *,.eval-gauge .black) {
+body.lichessTools.lichessTools-theme_performance:not(:has(main.recap,dialog.lichessTools-trophyCabinet)) *:not(.spinner,.spinner *,.eval-gauge .black) {
   transition: none !important;
   transition-property: none !important;
   animation: none !important;
