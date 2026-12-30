@@ -19,13 +19,17 @@
         'options.appearance': 'Appearance',
         'options.trophyCabinet': 'Trophy cabinet',
         'trophyCabinetTitle': 'LiChess Tools - Trophy cabinet',
-        'trophyCabinetHeader': 'Trophy cabinet'
+        'trophyCabinetHeader': 'Trophy cabinet',
+        'lichessTrophiesHeader': 'Lichess trophies',
+        'otherTrophiesHeader': 'Other trophies'
       },
       'ro-RO': {
         'options.appearance': 'Aspect',
         'options.trophyCabinet': 'Vitrin\u0103 trofee',
         'trophyCabinetTitle': 'LiChess Tools - vitrin\u0103 trofee',
-        'trophyCabinetHeader': 'Vitrin\u0103 trofee'
+        'trophyCabinetHeader': 'Vitrin\u0103 trofee',
+        'lichessTrophiesHeader': 'Trofee Lichess',
+        'otherTrophiesHeader': 'Alte trofee'
       }
     }
 
@@ -119,13 +123,15 @@
       const text = lichessTrophy
         ? (trophy.text || (node.attr('aria-label') || node.attr('title') || ''))
         : String(trophy.text ?? '');
+      // a caller that names its kind keeps one chip for it, whatever game the link moves to
       const key = lichessTrophy
         ? undefined
-        : (String(icon||'')+'|'+String(iconUrl||'')+'|'+text+'|'+String(trophy.linkUrl||''));
+        : (trophy.key ?? String(icon||'')+'|'+String(iconUrl||'')+'|'+text+'|'+String(trophy.linkUrl||''));
       if (!lichessTrophy) {
         for (const kept of list) {
           if (kept.key != key) continue;
           kept.count += Math.max(1,Number(trophy.count)||1);
+          if (trophy.linkUrl) kept.linkUrl = trophy.linkUrl;
           this.setTrophySummary();
           this.scheduleCabinetRefresh();
           return;
@@ -139,6 +145,8 @@
         text,
         title: lichessTrophy ? text : String(trophy.title ?? text),
         linkUrl: lichessTrophy ? undefined : (trophy.linkUrl || undefined),
+        group: lichessTrophy ? undefined : (trophy.group || undefined),
+        onClick: lichessTrophy ? undefined : trophy.onClick,
         count: Math.max(1,Number(trophy.count)||1),
         key,
       });
@@ -146,6 +154,27 @@
         this.setTrophySummary();
         this.scheduleCabinetRefresh();
       }
+    };
+
+    // takes back every trophy handed in under a group, for a caller that starts its count again
+    removeTrophyGroup = (group) => {
+      this.customTrophies = this.customTrophies.filter(trophy=>trophy.group!=group);
+      this.setTrophySummary();
+      this.scheduleCabinetRefresh();
+    };
+
+    // the sections of the cabinet: the site's awards, then one per group, in the order they came
+    getCabinetSections = (trophies) => {
+      const trans = this.lichessTools.translator;
+      const sections = new Map();
+      for (const trophy of trophies) {
+        const name = trophy.lichess
+          ? trans.noarg('lichessTrophiesHeader')
+          : (trophy.group || trans.noarg('otherTrophiesHeader'));
+        if (!sections.has(name)) sections.set(name,[]);
+        sections.get(name).push(trophy);
+      }
+      return [...sections].map(([name,items])=>({ name, items }));
     };
 
     // identical awards collapse into one chip, the dialog only ever shows one per kind
@@ -181,6 +210,7 @@
             .attrSafe('href',String(trophy.linkUrl))
             .attrSafe('target','_blank');
         }
+        if (trophy.onClick) chip.on('click',trophy.onClick);
         const icon = $('<span class="lichessTools-trophyIcon">').appendTo(chip);
         if (trophy.lichess) icon.append(trophy.node.clone());
         else if (trophy.iconUrl) icon.append(
@@ -213,7 +243,7 @@
     };
 
     // css cannot divide one length by another, so the chip grid is measured from the laid-out box
-    getCabinetSizing = (dialog,content,chip,header,kinds) => {
+    getCabinetSizing = (dialog,content,chip,header,kinds,heading) => {
       const lt = this.lichessTools;
       if (!content||!chip) return;
       const st = lt.global.getComputedStyle(content);
@@ -230,19 +260,21 @@
       const frameX = 2*(padX+(parseFloat(dlgSt.borderLeftWidth)||0));
       const frameY = 2*(padY+(parseFloat(dlgSt.borderTopWidth)||0));
       const headerH = header ? parseFloat(lt.global.getComputedStyle(header)?.height)||0 : 0;
-      if (chipW<1||chipH<1||room<chipW||!kinds) return;
+      if (chipW<1||chipH<1||room<chipW||!kinds.length) return;
       // a hair of slack: a line that fits to the last pixel fraction cannot wrap the next chip in
-      const cols = Math.max(1,Math.min(4,Math.floor((room+gapX-1)/(chipW+gapX)),kinds));
+      const cols = Math.max(1,Math.min(4,Math.floor((room+gapX-1)/(chipW+gapX)),Math.max(...kinds)));
+      // each section heading takes a line of its own over the chips
+      const headingH = heading ? (parseFloat(lt.global.getComputedStyle(heading).height)||0)+gapY : 0;
       return {
         cols,
-        rows: Math.ceil(kinds/cols),
+        rows: kinds.reduce((sum,count)=>sum+Math.ceil(count/cols),0),
         step: chipW+gapX+10,
         line: chipH+gapY,
         gapX,
         gapY,
         frameX,
         frameY,
-        header: headerH,
+        header: headerH+(heading ? kinds.length*headingH : 0),
       };
     };
 
@@ -277,13 +309,19 @@
 
     // the probe width gives the chips the room they are laid out in, then the grid is measured back
     fillCabinetDialog = ($dialog,content,trophies) => {
+      const $ = this.lichessTools.$;
       const dlgEl = $dialog.get(0);
       dlgEl.style?.setProperty('width','90vw');
-      this.buildTrophyChips(trophies,content);
+      const sections = this.getCabinetSections(trophies);
+      for (const { name, items } of sections) {
+        // a cabinet of one kind of trophies needs no heading
+        if (sections.length > 1) $('<h3 class="lichessTools-trophySection">').textSafe(name).appendTo(content);
+        this.buildTrophyChips(items,content);
+      }
       const chips = content.find('.lichessTools-trophyChip');
       const header = $dialog.find('.dialog-header').get(0);
       const sizing = chips.length
-        ? this.getCabinetSizing(dlgEl,content.get(0),chips.get(0),header,trophies.length)
+        ? this.getCabinetSizing(dlgEl,content.get(0),chips.get(0),header,sections.map(s=>s.items.length),content.find('.lichessTools-trophySection').get(0))
         : undefined;
       // the strings keep the custom properties typed - a raw number can be dropped by the engine
       if (sizing) $dialog.each((i,dlg)=>{
@@ -308,7 +346,7 @@
       if (!$dialog.length) return;
       const content = $dialog.find('.dialog-content');
       if (!content.length) return;
-      content.find('.lichessTools-trophyChip').remove();
+      content.find('.lichessTools-trophyChip,.lichessTools-trophySection').remove();
       this.fillCabinetDialog($dialog,content,this.getCabinetTrophies());
     };
 

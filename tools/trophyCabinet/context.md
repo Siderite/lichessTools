@@ -108,6 +108,11 @@ to ask. Another tool reaches it as `lt.tools.TrophyCabinetTool?.addTrophy(...)`,
   chip that cannot reach the games it counts. A trophy with no link and one with a link are
   therefore two chips. The Lichess kinds keep one chip per kind, since `getCabinetGroups` keys them
   on the art the site drew and their chips take no link of their own.
+- A caller may also bring `key`, which replaces that key so a kind stays one chip while its link
+  moves, `group`, the name of the section it goes under, and `onClick`, which runs on a click of
+  the chip and may prevent the link. `removeTrophyGroup(group)` takes a group back.
+- `getCabinetSections` splits the cabinet: the Lichess awards, then one section per `group`, and
+  the trophies without one under "Other trophies". The headings only show with several sections.
 - Entries go to `customTrophies`, which lives across opens because a tool adds its trophies
   once, or to `lichessTrophies`, which `openTrophyCabinet` rebuilds from the row on every
   click. `getCabinetTrophies` hands both over in that order and `getCustomTrophyCount` adds

@@ -18,3 +18,99 @@ body.lichessTools div.trophies[data-lt-trophies] > .lichessTools-rosenProgress {
   display: inline-flex;
   order: 1;
 }
+
+/* the icon of a game that earned a trophy sits over the link that covers the whole row */
+body.lichessTools article.game-row {
+  position: relative;
+}
+
+body.lichessTools article.game-row > .lichessTools-rosenGame {
+  position: absolute;
+  top: .5em;
+  right: .5em;
+  z-index: 3;
+  font-size: 1.5em;
+  line-height: 1;
+  color: var(--c-brag,#d8a94e);
+  text-decoration: none;
+}
+
+body.lichessTools dialog.lichessTools-rosenGames .dialog-content {
+  padding: 1em 2em;
+  max-height: 70vh;
+  overflow: auto;
+}
+
+body.lichessTools .lichessTools-rosenGameList a {
+  display: grid;
+  grid-template-columns: 7em 1fr auto;
+  gap: 1em;
+  padding: .5em;
+  text-align: left;
+  color: var(--c-font);
+}
+
+body.lichessTools .lichessTools-rosenGameList a:hover {
+  background: #80808040;
+}
+
+/* the trophies of the shown game stay last in the side panel, whenever the other tools add their
+   lines; the opening then gives up the room it keeps for a second line */
+body.lichessTools div.game__meta section:has(> .lichessTools-rosenMeta) {
+  display: flex;
+  flex-direction: column;
+}
+
+body.lichessTools div.game__meta section:has(> .lichessTools-rosenMeta) > .lichessTools-opening {
+  height: auto;
+}
+
+body.lichessTools .lichessTools-rosenMeta {
+  order: 1;
+  margin-top: .4em;
+}
+
+body.lichessTools .lichessTools-rosenMeta a {
+  display: flex;
+  align-items: baseline;
+  color: var(--c-font);
+}
+
+body.lichessTools .lichessTools-rosenMeta a:hover {
+  color: var(--c-link,#3692e7);
+}
+
+body.lichessTools .lichessTools-rosenMeta a::before {
+  margin-inline-end: .4em;
+  color: var(--c-brag,#d8a94e);
+}
+
+body.lichessTools .lichessTools-rosenMeta small {
+  display: block;
+  opacity: .7;
+}
+
+/* the scan icon closes the row of trophies, after the pill and the progress, folded or not. It only
+   shows when there are games to scan, or a scan to stop */
+body.lichessTools div.trophies > .lichessTools-rosenScanIcon:not(.lichessTools-rosenScanDue) {
+  display: none;
+}
+
+body.lichessTools div.trophies > .lichessTools-rosenScanIcon.lichessTools-rosenScanDue {
+  display: inline-flex;
+  align-items: center;
+  order: 2;
+  flex: none;
+  margin: 0;
+  padding: .3em;
+  border: none;
+  background: none;
+  font-size: 1.2em;
+  color: var(--c-font-dim,#999);
+  text-shadow: none;
+  cursor: pointer;
+}
+
+body.lichessTools div.trophies > .lichessTools-rosenScanIcon:hover {
+  color: var(--c-link,#3692e7);
+}
