@@ -20,7 +20,7 @@ The tool does nothing when the trophy cabinet itself is off.
 
 ## Dependencies
 
-`['ChessOps','TrophyCabinet']`: `lt.chessops()` replays the games, and the cabinet must have started so
+`['ChessOps','TrophyCabinet','Dialog','EmitContentLoaded']`: `lt.chessops()` replays the games, and the cabinet must have started so
 `options.enabled` is settled. The manifests list the tool right after `tools/trophyCabinet/tool.js`.
 The chess-metrics read of a chessops board comes from `LiChessTools.PositionFacts`, one of the core
 scripts loaded before any tool, so it needs no dependency of its own.
@@ -119,9 +119,10 @@ players have accounts that are not bots - unless the profile is itself a bot.
 ## The cabinet door
 
 `cabinetTrophy` is the one door: it hands one `addTrophy` per kind carrying `count`, and the cabinet
-adds the copies of an icon, label and link it already holds onto that chip, so ten games that earned
-Connect 5 stand as one chip written "10 x Connect 5" rather than ten chips. The cabinet keeps chips
-apart by their link, so copies whose newest earning game moved open a chip of their own.
+adds the copies of a kind it already holds onto that chip, so ten games that earned Connect 5 stand
+as one chip written "10 x Connect 5" rather than ten chips. The `key` it hands over is the trophy id,
+so the chip stays one while its link follows the newest earning game, and `group` puts the Rosen
+trophies in a section of their own.
 
 `keepTrophy` is the store's door: it bumps the count, moves the newest earning game when this game is
 newer, and hands one copy through `handTrophy` the moment the game that earned it is read. A copy the
@@ -135,3 +136,16 @@ which the findings counted themselves into, so a stored total is never handed tw
 A chip links to `/{gameId}[/black]#{ply}` of the newest game that earned it; the tooltip is
 `Rosen trophy - {name}: {description}`. Trophy names and descriptions stay in English, as Rosen Score
 writes them.
+
+## The games of a trophy
+
+`keepTrophy` also keeps every earning game in `trophies[id].games`, as `[gameId, ply, createdAt,
+isBlack, opponent]`. A click on a chip with several copies opens them in a dialog (`openTrophyGames`),
+newest first, each linking to its move; a single copy goes straight to its game. Nothing is fetched.
+
+A store written before the games were kept has no `listed` flag. It keeps working - its list shows the
+newest game and says a scan is needed - and the next scan starts over from an empty entry, because a
+game is read only once. The trophies already in the cabinet are taken back first, so none count twice.
+
+`markGames` puts a trophy icon on each `article.game-row` of your own `/@/{user}` pages, search
+included, whose game is in the store. The icon links to the move and its tooltip names the trophies.

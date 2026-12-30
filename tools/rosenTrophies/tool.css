@@ -18,3 +18,38 @@ body.lichessTools div.trophies[data-lt-trophies] > .lichessTools-rosenProgress {
   display: inline-flex;
   order: 1;
 }
+
+/* the icon of a game that earned a trophy sits over the link that covers the whole row */
+body.lichessTools article.game-row {
+  position: relative;
+}
+
+body.lichessTools article.game-row > .lichessTools-rosenGame {
+  position: absolute;
+  top: .5em;
+  right: .5em;
+  z-index: 3;
+  font-size: 1.5em;
+  line-height: 1;
+  color: var(--c-brag,#d8a94e);
+  text-decoration: none;
+}
+
+body.lichessTools dialog.lichessTools-rosenGames .dialog-content {
+  padding: 1em 2em;
+  max-height: 70vh;
+  overflow: auto;
+}
+
+body.lichessTools .lichessTools-rosenGameList a {
+  display: grid;
+  grid-template-columns: 7em 1fr auto;
+  gap: 1em;
+  padding: .5em;
+  text-align: left;
+  color: var(--c-font);
+}
+
+body.lichessTools .lichessTools-rosenGameList a:hover {
+  background: #80808040;
+}

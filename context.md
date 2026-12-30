@@ -158,7 +158,8 @@ while it runs stops it), while the row of trophies itself carries the "Rosen tro
 games that can be searched" line for as long as the scan runs. It looks for the Rosen Score
 accomplishments a single standard game can tell - plus the two clock figures, which pay a second,
 pricier read of the PGN - and hands them to the trophy cabinet with `addTrophy`, each chip linking
-to the game that earned it. Results are kept in local storage so a stopped scan loses nothing and
+to the newest game that earned it and opening the list of all of them when there are several. The
+games of your own lists that earned a trophy get a trophy icon. Results are kept in local storage so a stopped scan loses nothing and
 the next scan resumes there, and a Web Lock keeps it to one scan at a time across tabs.
 
 ## Global Switch

@@ -1,5 +1,9 @@
 History of features added to LiChess Tools in time (reversed order)
 
+30 Dec
+
+- All the games of a Rosen trophy, trophy icon in the game list, separate sections in the trophy cabinet
+
 14 Dec
 
 - Color balance in Position info

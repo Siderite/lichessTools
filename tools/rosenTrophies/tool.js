@@ -1,7 +1,7 @@
 (() => {
   class RosenTrophiesTool extends LiChessTools.Tools.ToolBase {
 
-    dependencies = ['ChessOps','TrophyCabinet'];
+    dependencies = ['ChessOps','TrophyCabinet','Dialog','EmitContentLoaded'];
 
     preferences = [
       {
@@ -27,7 +27,10 @@
         'rosenScanProgressText': 'Rosen trophies: %1$s / %2$s games',
         'rosenScanStopTitle': 'LiChess Tools - click to stop the scan',
         'rosenScanBusyText': 'Already scanning in another tab',
-        'rosenScanErrorText': 'Rosen trophies: the scan failed, try again later'
+        'rosenScanErrorText': 'Rosen trophies: the scan failed, try again later',
+        'rosenRescanTitle': 'LiChess Tools - scan your games again, to list every game of each Rosen trophy',
+        'rosenGamesMissingText': 'Only the last game is known. Use "Find Rosen trophies" in the profile menu to list them all.',
+        'rosenGameMoveText': 'move %s'
       },
       'ro-RO': {
         'options.appearance': 'Aspect',
@@ -39,7 +42,10 @@
         'rosenScanProgressText': 'Trofee Rosen: %1$s / %2$s partide',
         'rosenScanStopTitle': 'LiChess Tools - clic pentru a opri c\u0103utarea',
         'rosenScanBusyText': 'C\u0103utarea ruleaz\u0103 deja \u00een alt tab',
-        'rosenScanErrorText': 'Trofee Rosen: c\u0103utarea a e\u015fuat, \u00eencearc\u0103 mai t\u00cerziu'
+        'rosenScanErrorText': 'Trofee Rosen: c\u0103utarea a e\u015fuat, \u00eencearc\u0103 mai t\u00cerziu',
+        'rosenRescanTitle': 'LiChess Tools - caut\u0103 din nou, pentru a lista toate partidele fiec\u0103rui trofeu Rosen',
+        'rosenGamesMissingText': 'Doar ultima partid\u0103 este cunoscut\u0103. Folose\u015fte "Caut\u0103 trofee Rosen" din meniul profilului pentru a le lista pe toate.',
+        'rosenGameMoveText': 'mutarea %s'
       }
     }
 
@@ -694,6 +700,100 @@
       return this._defById;
     }
 
+    gameUrl = (gameId, isBlack, ply) => '/' + gameId + (isBlack ? '/black' : '') + '#' + ply;
+
+    // the games kept for a trophy, newest first; a store written before the games were kept only
+    // knows the newest one
+    getTrophyGames = (id) => {
+      const kept = this.entry?.trophies?.[id];
+      if (!kept) return [];
+      const rows = kept.games || [[kept.gameId, kept.ply, kept.at, kept.color == 'black' ? 1 : 0]];
+      return rows
+        .map(([gameId, ply, at, isBlack, opponent]) => ({ gameId, ply, at, isBlack: !!isBlack, opponent }))
+        .sort((a, b) => b.at - a.at);
+    };
+
+    // a trophy earned once goes straight to its game, as the chip's own link does, and so does a
+    // click that asks for a tab or a window of its own
+    trophyClick = (ev, id) => {
+      if (ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+      if (!(this.entry?.trophies?.[id]?.count > 1)) return;
+      ev.preventDefault();
+      this.openTrophyGames(id);
+    };
+
+    // every game that earned one trophy, each linking to the move that did
+    openTrophyGames = async (id) => {
+      const lt = this.lichessTools;
+      const $ = lt.$;
+      const trans = lt.translator;
+      const def = this.defById[id];
+      const games = this.getTrophyGames(id);
+      if (!def || !games.length) return;
+      $('dialog.lichessTools-rosenGames').remove();
+      const dialog = await lt.dialog({
+        header: $('<h2>').textSafe(def.text),
+        noDrag: true
+      });
+      const $dialog = $(dialog).addClass('lichessTools-rosenGames');
+      const content = $dialog.find('.dialog-content');
+      $('<p>').textSafe(def.desc).appendTo(content);
+      const list = $('<div class="lichessTools-rosenGameList">').appendTo(content);
+      for (const game of games) {
+        const row = $('<a target="_blank">')
+          .attrSafe('href', this.gameUrl(game.gameId, game.isBlack, game.ply))
+          .appendTo(list);
+        $('<span>').textSafe(new lt.global.Date(game.at).toLocaleDateString(lt.intl?.lang)).appendTo(row);
+        $('<strong>').textSafe(game.opponent ? 'vs ' + game.opponent : game.gameId).appendTo(row);
+        $('<span>').textSafe(trans.format(trans.noarg('rosenGameMoveText'), [lt.getMoveNumber(game.ply)])).appendTo(row);
+      }
+      if (games.length < this.entry.trophies[id].count) {
+        $('<p>').textSafe(trans.noarg('rosenGamesMissingText')).appendTo(content);
+      }
+      $dialog.find('button.close-button').on('click', () => {
+        $dialog.each((i, e) => e.close('cancel')).remove();
+      });
+      dialog.showModal();
+    };
+
+    // the games of your own lists that earned a trophy get its icon, linking to the move; the
+    // store is keyed by trophy, so it is turned around once for a whole pass
+    markGamesDirect = () => {
+      const lt = this.lichessTools;
+      const $ = lt.$;
+      if (!this.listEntry) return;
+      const rows = $('article.game-row');
+      if (!rows.length) return;
+      const byGame = new Map();
+      for (const def of this.trophies) {
+        const kept = this.listEntry.trophies[def.id];
+        if (!kept) continue;
+        for (const [gameId, ply, , isBlack] of kept.games || [[kept.gameId, kept.ply, 0, kept.color == 'black']]) {
+          if (!byGame.has(gameId)) byGame.set(gameId, { url: this.gameUrl(gameId, isBlack, ply), names: [] });
+          byGame.get(gameId).names.push(def.text);
+        }
+      }
+      rows.each((i, e) => {
+        const href = $(e).find('.game-row__overlay').attr('href');
+        const gameId = /^(?:\/game)?\/(?<gameId>[^\/#\?]{8})/.exec(href)?.groups?.gameId;
+        const found = byGame.get(gameId);
+        let icon = $(e).children('.lichessTools-rosenGame');
+        if (!found) {
+          icon.remove();
+          return;
+        }
+        if (!icon.length) {
+          icon = $('<a class="lichessTools-rosenGame" target="_blank">')
+            .attrSafe('data-icon', lt.icon.Trophy)
+            .appendTo(e);
+        }
+        icon
+          .attrSafe('href', found.url)
+          .attrSafe('title', lt.translator.noarg('options.rosenTrophies') + ': ' + found.names.join(', '));
+      });
+    };
+    markGames = this.lichessTools.debounce(this.markGamesDirect, 100);
+
     // the door every Rosen trophy goes through: the chip names the kind, answers the newest game that
     // earned it and carries the number of copies being handed in, so ten copies of a kind stand as one
     // chip written "10 x" rather than ten chips
@@ -704,9 +804,12 @@
       const def = this.defById[id];
       if (!cabinet || !def || !(count > 0) || !kept?.gameId) return;
       cabinet.addTrophy({
+        key: 'rosen:' + id,
+        group: trans.noarg('options.rosenTrophies'),
         text: def.text,
         title: trans.format(trans.noarg('rosenTrophyTitle'), [def.text, def.desc]),
-        linkUrl: '/' + kept.gameId + (kept.color == 'black' ? '/black' : '') + '#' + kept.ply,
+        linkUrl: this.gameUrl(kept.gameId, kept.color == 'black', kept.ply),
+        onClick: (ev) => this.trophyClick(ev, id),
         count
       });
     };
@@ -746,6 +849,9 @@
         kept.color = color;
         kept.ply = ply;
       }
+      const opponent = game.players?.[color == 'white' ? 'black' : 'white']?.user?.name;
+      kept.games = kept.games || [];
+      kept.games.push([game.id, ply, game.createdAt, color == 'black' ? 1 : 0, opponent]);
       entry.trophies[id] = kept;
       this.handTrophy(id, kept);
     };
@@ -811,10 +917,18 @@
       if (!co?.Chess || !co?.san) throw new Error('chessops is not available');
       // read again now: another tab may have scanned since this page loaded
       const store = this.loadStore();
-      const entry = store[userId] || { trophies: {}, games: 0 };
+      let entry = store[userId];
+      // a store from before the games were kept only has the counts, and a game is read once: the
+      // history has to be read again from the start for the lists to be whole
+      if (!entry?.listed) {
+        entry = { trophies: {}, games: 0, listed: true };
+        this.shown = {};
+        lt.tools.TrophyCabinetTool?.removeTrophyGroup(lt.translator.noarg('options.rosenTrophies'));
+      }
       store[userId] = entry;
       scan.entry = entry;
       this.entry = entry;
+      this.listEntry = entry;
 
       // one batch of games: what it found goes to the store and the cabinet straight away, and the
       // games that could still earn a clock figure pay their second read once the batch is in
@@ -848,6 +962,7 @@
         this.saveStore(store);
         this.showTrophies(userId, entry);
         this.updateScanUi();
+        this.markGames();
       };
 
       if (entry.newest) {
@@ -957,6 +1072,7 @@
       let title;
       if (scan?.running) title = trans.noarg('rosenScanStopTitle');
       else if (scan?.message) title = trans.noarg(scan.message);
+      else if (this.entry?.games && !this.entry.listed) title = trans.noarg('rosenRescanTitle');
       else title = this.entry?.games
         ? trans.format(trans.noarg('rosenScanLastTitle'), [this.entry.games])
         : trans.noarg('rosenScanTitle');
@@ -1052,6 +1168,18 @@
         if (this.entry) this.showTrophies(userId, this.entry);
       }
       this.renderScanAction();
+
+      // the icons go on every list of your own games, the search page included
+      const me = lt.getUserId()?.toLowerCase();
+      const isOwnPage = !!value && !!me && lt.location.getUrlUser() == me;
+      this.listEntry = isOwnPage ? (this.entry && userId ? this.entry : this.loadStore()[me]) : undefined;
+      lt.pubsub.off('lichessTools.redraw', this.markGames);
+      lt.pubsub.off('lichessTools.contentLoaded', this.markGames);
+      lt.$('.lichessTools-rosenGame').remove();
+      if (!isOwnPage) return;
+      lt.pubsub.on('lichessTools.redraw', this.markGames);
+      lt.pubsub.on('lichessTools.contentLoaded', this.markGames);
+      this.markGames();
     }
 
   }
