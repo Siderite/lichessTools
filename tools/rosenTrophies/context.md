@@ -81,7 +81,11 @@ players have accounts that are not bots - unless the profile is itself a bot.
 
 - Your own profile only: `lt.location.getPersonPage()` must be the bare profile (`route == 'profile'`)
   of `lt.getUserId()`. Other players' profiles get nothing, and no action is drawn there.
-- Nothing is fetched on its own. `start` adds one link to the More dropdown of the profile's button
+- Nothing is fetched on its own. `start` adds an icon to the row of trophies
+  (`button.lichessTools-rosenScanIcon`, a reload that turns into a cancel while a scan runs) with the
+  same click and tooltip as the menu action. It only shows while a scan runs or when one is due
+  (`isScanDue`): the history was never read to its end, or the count on the profile's games tab is
+  higher than the one the last finished scan covered (`entry.total`). `start` also adds one link to the More dropdown of the profile's button
   rack, in the `.dropdown-window` of the profile's `.menu-container` - the desktop rack tags its
   parts with `btn-rack` classes, the mobile menu only shows a `dropdown visible` - so the window is
   what both layouts have, and the action goes into it as `<a class="text lichessTools-rosenScan">`

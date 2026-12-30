@@ -89,3 +89,28 @@ body.lichessTools .lichessTools-rosenMeta small {
   display: block;
   opacity: .7;
 }
+
+/* the scan icon closes the row of trophies, after the pill and the progress, folded or not. It only
+   shows when there are games to scan, or a scan to stop */
+body.lichessTools div.trophies > .lichessTools-rosenScanIcon:not(.lichessTools-rosenScanDue) {
+  display: none;
+}
+
+body.lichessTools div.trophies > .lichessTools-rosenScanIcon.lichessTools-rosenScanDue {
+  display: inline-flex;
+  align-items: center;
+  order: 2;
+  flex: none;
+  margin: 0;
+  padding: .3em;
+  border: none;
+  background: none;
+  font-size: 1.2em;
+  color: var(--c-font-dim,#999);
+  text-shadow: none;
+  cursor: pointer;
+}
+
+body.lichessTools div.trophies > .lichessTools-rosenScanIcon:hover {
+  color: var(--c-link,#3692e7);
+}

@@ -1031,6 +1031,12 @@
         if (games.length < this.batchSize) entry.complete = true;
         save();
       }
+      // the game count a finished scan covers: the account can count games the games route leaves
+      // out, so this is what tells whether there is anything new, rather than the games read
+      if (!scan.stop && scan.total) {
+        entry.total = scan.total;
+        save();
+      }
     };
 
     // how many games the scan can go through: the finished games of the account, which is what the
@@ -1107,14 +1113,28 @@
       }
     };
 
+    // the number of games the profile writes on its games tab, so knowing it costs no request
+    getProfileGameCount = () => {
+      const digits = this.lichessTools.$('.angles .to-games').text()?.replace(/\D/g, '');
+      return digits ? +digits : undefined;
+    };
+
+    // whether a scan would find games it has not read; when the page does not say, it might
+    isScanDue = () => {
+      const entry = this.entry;
+      if (!entry?.listed || !entry.complete) return true;
+      const count = this.getProfileGameCount();
+      if (count === undefined) return true;
+      // the page may be older than the scan, so only a higher count means new games
+      return entry.total ? count > entry.total : count != entry.games;
+    };
+
     // the action of the More dropdown keeps one label - the words of a dropdown name what a click
     // does, not which state the scan is in - and the tooltip is what says that
     updateScanAction = () => {
       const lt = this.lichessTools;
       const $ = lt.$;
       const trans = lt.translator;
-      const action = $('.lichessTools-rosenScan');
-      if (!action.length) return;
       const scan = this.scan?.userId == this.userId ? this.scan : null;
       let title;
       if (scan?.running) title = trans.noarg('rosenScanStopTitle');
@@ -1123,9 +1143,14 @@
       else title = this.entry?.games
         ? trans.format(trans.noarg('rosenScanLastTitle'), [this.entry.games])
         : trans.noarg('rosenScanTitle');
-      action
+      $('.lichessTools-rosenScan')
         .textSafe(trans.noarg('rosenScanText'))
         .attrSafe('title', title);
+      $('.lichessTools-rosenScanIcon')
+        .attrSafe('data-icon', scan?.running ? lt.icon.Cancel : lt.icon.Reload)
+        .attrSafe('title', title)
+        .attrSafe('aria-label', title)
+        .toggleClassSafe('lichessTools-rosenScanDue', !!(scan?.running || scan?.message) || this.isScanDue());
     };
 
     // how far the scan got is written into the row of trophies, beside the pill the cabinet folds
@@ -1156,16 +1181,23 @@
       this.updateScanProgress();
     };
 
-    // the scan gets no control of its own: it rides the More dropdown of the profile's button rack,
-    // as one more of the utility links the account page already offers there. Both layouts keep the
+    // the scan is started from an icon in the row of trophies, beside their number, and from the
+    // More dropdown of the profile's button rack, as one more of the utility links there. Both layouts keep the
     // window of that dropdown inside the profile's menu container: the desktop rack names its parts
     // with btn-rack classes, the mobile menu only shows a visible dropdown, so the window itself is
     // what both have in common and is what gets asked for
     renderScanAction = () => {
       const lt = this.lichessTools;
       const $ = lt.$;
-      $('.lichessTools-rosenScan').remove();
+      $('.lichessTools-rosenScan,.lichessTools-rosenScanIcon').remove();
       if (!this.userId) return;
+      $('<button type="button" class="lichessTools-rosenScanIcon">')
+        .on('click', (ev) => {
+          ev.stopPropagation();
+          this.scanClick(ev);
+        })
+        .appendTo($('body .box__top > .trophies').eq(0));
+      this.updateScanUi();
       const windows = $('.menu-container .dropdown-window');
       if (!windows.length) {
         lt.global.console.debug('Rosen trophies: no More dropdown on the page to hold the action');

@@ -152,7 +152,8 @@ actually belongs; your own updates get no link, as your inbox chat answers nothi
 ## Rosen Trophies
 
 `rosenTrophies` (off by default) - on your own profile page, the More dropdown of the menu that
-holds its account links gains a "Find Rosen trophies" link among its utility links; a click starts a
+holds its account links gains a "Find Rosen trophies" link among its utility links, and the row of
+trophies an icon that does the same when there are games to scan; a click starts a
 scan of your games (newer games first, then back through the history, 100 per request, and a click
 while it runs stops it), while the row of trophies itself carries the "Rosen trophies: games read /
 games that can be searched" line for as long as the scan runs. It looks for the Rosen Score
