@@ -879,7 +879,7 @@
     getSearchableGames = async (userId) => {
       const lt = this.lichessTools;
       try {
-        return lt.api.user.getUserPublicData(userId)?.count?.all;
+        return (await lt.api.user.getUserPublicData(userId))?.count?.all;
       } catch (e) {
         lt.global.console.debug('Rosen trophies: could not get the game count', e);
       }
