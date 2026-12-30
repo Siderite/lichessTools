@@ -159,7 +159,8 @@ games that can be searched" line for as long as the scan runs. It looks for the 
 accomplishments a single standard game can tell - plus the two clock figures, which pay a second,
 pricier read of the PGN - and hands them to the trophy cabinet with `addTrophy`, each chip linking
 to the newest game that earned it and opening the list of all of them when there are several. The
-games of your own lists that earned a trophy get a trophy icon. Results are kept in local storage so a stopped scan loses nothing and
+games of your own lists that earned a trophy get a trophy icon, and the page of such a game names its
+trophies in the side panel. Results are kept in local storage so a stopped scan loses nothing and
 the next scan resumes there, and a Web Lock keeps it to one scan at a time across tabs.
 
 ## Global Switch

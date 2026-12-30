@@ -53,3 +53,39 @@ body.lichessTools .lichessTools-rosenGameList a {
 body.lichessTools .lichessTools-rosenGameList a:hover {
   background: #80808040;
 }
+
+/* the trophies of the shown game stay last in the side panel, whenever the other tools add their
+   lines; the opening then gives up the room it keeps for a second line */
+body.lichessTools div.game__meta section:has(> .lichessTools-rosenMeta) {
+  display: flex;
+  flex-direction: column;
+}
+
+body.lichessTools div.game__meta section:has(> .lichessTools-rosenMeta) > .lichessTools-opening {
+  height: auto;
+}
+
+body.lichessTools .lichessTools-rosenMeta {
+  order: 1;
+  margin-top: .4em;
+}
+
+body.lichessTools .lichessTools-rosenMeta a {
+  display: flex;
+  align-items: baseline;
+  color: var(--c-font);
+}
+
+body.lichessTools .lichessTools-rosenMeta a:hover {
+  color: var(--c-link,#3692e7);
+}
+
+body.lichessTools .lichessTools-rosenMeta a::before {
+  margin-inline-end: .4em;
+  color: var(--c-brag,#d8a94e);
+}
+
+body.lichessTools .lichessTools-rosenMeta small {
+  display: block;
+  opacity: .7;
+}

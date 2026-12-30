@@ -149,3 +149,8 @@ game is read only once. The trophies already in the cabinet are taken back first
 
 `markGames` puts a trophy icon on each `article.game-row` of your own `/@/{user}` pages, search
 included, whose game is in the store. The icon links to the move and its tooltip names the trophies.
+
+`showGameTrophies` names the trophies of the shown game, with their descriptions, in the first section
+of `div.game__meta`. A click goes to the move in place on the analysis board (`jumpToMain`); on a page
+without one it follows the link. Only games already scanned are known, so a game just played shows
+nothing until the next scan.

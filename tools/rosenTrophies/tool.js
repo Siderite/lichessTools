@@ -30,7 +30,8 @@
         'rosenScanErrorText': 'Rosen trophies: the scan failed, try again later',
         'rosenRescanTitle': 'LiChess Tools - scan your games again, to list every game of each Rosen trophy',
         'rosenGamesMissingText': 'Only the last game is known. Use "Find Rosen trophies" in the profile menu to list them all.',
-        'rosenGameMoveText': 'move %s'
+        'rosenGameMoveText': 'move %s',
+        'rosenGameTrophyTitle': 'LiChess Tools - Rosen trophy'
       },
       'ro-RO': {
         'options.appearance': 'Aspect',
@@ -45,7 +46,8 @@
         'rosenScanErrorText': 'Trofee Rosen: c\u0103utarea a e\u015fuat, \u00eencearc\u0103 mai t\u00cerziu',
         'rosenRescanTitle': 'LiChess Tools - caut\u0103 din nou, pentru a lista toate partidele fiec\u0103rui trofeu Rosen',
         'rosenGamesMissingText': 'Doar ultima partid\u0103 este cunoscut\u0103. Folose\u015fte "Caut\u0103 trofee Rosen" din meniul profilului pentru a le lista pe toate.',
-        'rosenGameMoveText': 'mutarea %s'
+        'rosenGameMoveText': 'mutarea %s',
+        'rosenGameTrophyTitle': 'LiChess Tools - trofeu Rosen'
       }
     }
 
@@ -756,23 +758,68 @@
       dialog.showModal();
     };
 
-    // the games of your own lists that earned a trophy get its icon, linking to the move; the
-    // store is keyed by trophy, so it is turned around once for a whole pass
+    // the store is keyed by trophy; this turns it around: game id -> the trophies it earned
+    getTrophiesByGame = () => {
+      const byGame = new Map();
+      for (const def of this.trophies) {
+        const kept = this.listEntry?.trophies?.[def.id];
+        if (!kept) continue;
+        for (const [gameId, ply, , isBlack] of kept.games || [[kept.gameId, kept.ply, 0, kept.color == 'black']]) {
+          if (!byGame.has(gameId)) byGame.set(gameId, []);
+          byGame.get(gameId).push({ def, ply, url: this.gameUrl(gameId, isBlack, ply) });
+        }
+      }
+      return byGame;
+    };
+
+    // the id of the game the page shows; a player's own link carries four more characters. Other
+    // eight letter paths match too, but no trophy is stored under them
+    getPageGameId = () => {
+      const lt = this.lichessTools;
+      return /^\/(?:game\/)?(?<gameId>\w{8})(?:\w{4})?(?:\/(?:white|black))?\/?$/.exec(lt.location.pathname)?.groups?.gameId;
+    };
+
+    // the trophies the shown game earned, under the players and the opening name of its side panel
+    showGameTrophies = () => {
+      const lt = this.lichessTools;
+      const $ = lt.$;
+      const section = $('div.game__meta section').eq(0);
+      if (!section.length || section.children('.lichessTools-rosenMeta').length) return;
+      const found = this.getTrophiesByGame().get(this.getPageGameId());
+      if (!found) return;
+      const box = $('<div class="lichessTools-rosenMeta">').appendTo(section);
+      for (const { def, ply, url } of found) {
+        const link = $('<a>')
+          .attrSafe('href', url)
+          .attrSafe('data-icon', lt.icon.Trophy)
+          .attrSafe('title', lt.translator.noarg('rosenGameTrophyTitle'))
+          .on('click', (ev) => this.gameTrophyClick(ev, ply))
+          .appendTo(box);
+        const text = $('<span>').appendTo(link);
+        $('<strong>').textSafe(def.text).appendTo(text);
+        $('<small>').textSafe(def.desc).appendTo(text);
+      }
+    };
+
+    // the analysis board goes to the move in place; anywhere else the link opens it there
+    gameTrophyClick = (ev, ply) => {
+      if (ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+      const analysis = this.lichessTools.lichess?.analysis;
+      if (!analysis?.jumpToMain) return;
+      ev.preventDefault();
+      analysis.jumpToMain(ply);
+      analysis.redraw();
+    };
+
+    // the games of your own lists that earned a trophy get its icon, linking to the move
     markGamesDirect = () => {
       const lt = this.lichessTools;
       const $ = lt.$;
       if (!this.listEntry) return;
+      this.showGameTrophies();
       const rows = $('article.game-row');
       if (!rows.length) return;
-      const byGame = new Map();
-      for (const def of this.trophies) {
-        const kept = this.listEntry.trophies[def.id];
-        if (!kept) continue;
-        for (const [gameId, ply, , isBlack] of kept.games || [[kept.gameId, kept.ply, 0, kept.color == 'black']]) {
-          if (!byGame.has(gameId)) byGame.set(gameId, { url: this.gameUrl(gameId, isBlack, ply), names: [] });
-          byGame.get(gameId).names.push(def.text);
-        }
-      }
+      const byGame = this.getTrophiesByGame();
       rows.each((i, e) => {
         const href = $(e).find('.game-row__overlay').attr('href');
         const gameId = /^(?:\/game)?\/(?<gameId>[^\/#\?]{8})/.exec(href)?.groups?.gameId;
@@ -788,8 +835,8 @@
             .appendTo(e);
         }
         icon
-          .attrSafe('href', found.url)
-          .attrSafe('title', lt.translator.noarg('options.rosenTrophies') + ': ' + found.names.join(', '));
+          .attrSafe('href', found[0].url)
+          .attrSafe('title', lt.translator.noarg('options.rosenTrophies') + ': ' + found.map((t) => t.def.text).join(', '));
       });
     };
     markGames = this.lichessTools.debounce(this.markGamesDirect, 100);
@@ -1169,13 +1216,14 @@
       }
       this.renderScanAction();
 
-      // the icons go on every list of your own games, the search page included
+      // the icons go on every list of your own games, the search page included, and the page of a
+      // single game names the trophies you earned in it
       const me = lt.getUserId()?.toLowerCase();
-      const isOwnPage = !!value && !!me && lt.location.getUrlUser() == me;
+      const isOwnPage = !!value && !!me && (lt.location.getUrlUser() == me || !!this.getPageGameId());
       this.listEntry = isOwnPage ? (this.entry && userId ? this.entry : this.loadStore()[me]) : undefined;
       lt.pubsub.off('lichessTools.redraw', this.markGames);
       lt.pubsub.off('lichessTools.contentLoaded', this.markGames);
-      lt.$('.lichessTools-rosenGame').remove();
+      lt.$('.lichessTools-rosenGame,.lichessTools-rosenMeta').remove();
       if (!isOwnPage) return;
       lt.pubsub.on('lichessTools.redraw', this.markGames);
       lt.pubsub.on('lichessTools.contentLoaded', this.markGames);
