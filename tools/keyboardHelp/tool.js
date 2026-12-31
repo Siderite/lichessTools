@@ -196,7 +196,11 @@
           if (key.startsWith('!')) {
             tdKeys.append($('<then>').text(trans.noarg(key.substr(1))));
           } else {
-            tdKeys.append($('<kbd>').html(key));
+            const htmlKey = {
+              '&rarr;': '&rarr;',
+              '&larr;': '&larr;'
+            }[key];
+            tdKeys.append(htmlKey ? $('<kbd>').html(htmlKey) : $('<kbd>').text(key));
           }
         }
         $('td.desc', row).text(trans.noarg(text));
@@ -242,8 +246,10 @@
           }
         }
         if (lt.currentOptions.getValue('ctrlArrows')) {
-          row(['ctrl', '&rarr;'], 'randomMove');
-          row(['ctrl', '&larr;'], 'previousPosition');
+          const forward = (lt.currentOptions.getValue('ctrlArrowsForward') || '').trim();
+          const back = (lt.currentOptions.getValue('ctrlArrowsBack') || '').trim();
+          if (forward) row(lt.getKeysFromShortcut(forward), 'randomMove');
+          if (back) row(lt.getKeysFromShortcut(back), 'previousPosition');
         }
         if (lt.currentOptions.getValue('spaceDisabled')) {
           row(['ctrl', 'space'], 'bestCevalLine');
