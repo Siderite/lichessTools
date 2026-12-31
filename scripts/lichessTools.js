@@ -515,6 +515,17 @@
       });
     };
 
+    getKeysFromShortcut(shortcut) {
+      return shortcut
+        .split('+')
+        .map(key => key.trim())
+        .filter(Boolean)
+        .map(key => ({
+          right: '&rarr;',
+          left: '&larr;'
+        }[key] || key));
+    }
+
     getKeyHandler(combo, onlyMine) {
       const mousetrap = this.lichess.mousetrap;
       if (!mousetrap) return null;
